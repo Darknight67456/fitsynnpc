@@ -264,7 +264,7 @@ export default function Colors() {
                         onClick={() => navigate(`/visualizer?items=${encodeURIComponent(`${anchor.id},${it.id}`)}`)}
                         className='mt-1 inline-block text-xs font-medium text-brand hover:underline'
                       >
-                        Preview pair in 3D Try-on →
+                        Preview pair in the fitting room →
                       </button>
                     </div>
                   )
@@ -289,7 +289,7 @@ export default function Colors() {
                   variant='secondary'
                   onClick={() => navigate(`/visualizer?items=${encodeURIComponent(picked.join(','))}`)}
                 >
-                  Preview in 3D Try-on
+                  Preview in the fitting room
                 </Button>
               )}
             </div>

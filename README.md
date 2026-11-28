@@ -1,6 +1,6 @@
 # FitSync
 
-**FitSync** is a personal-use web app that helps you choose outfits from clothes you already own: catalogue your wardrobe, get occasion-based outfit ideas, mix and match with colour theory, and preview outfits on a 3D mannequin built from your body measurements — no body photo or scan required.
+**FitSync** is a personal-use web app that helps you choose outfits from clothes you already own: catalogue your wardrobe, get occasion-based outfit ideas, mix and match with colour theory, and see outfits on yourself: live on your camera, or as a realistic AI try-on photo made from your own picture.
 
 Built by **Group 8** for Workshop 2 (BAXU 3923), Faculty of AI and Cyber Security, UTeM. This is a **non-commercial academic prototype**.
 
@@ -13,14 +13,15 @@ Built by **Group 8** for Workshop 2 (BAXU 3923), Faculty of AI and Cyber Securit
 | 1 | **Digital Wardrobe** — upload clothing photos, background removal, auto-tagging (category, colour, pattern, fabric, season) | `/` | ✅ |
 | 2 | **Occasion & Theme Outfits** — complete outfits for an event or theme, plus an AI stylist | `/outfits`, `/stylist` | ✅ |
 | 3 | **Colour Theory Mix & Match** — complementary / analogous / triadic / neutral scoring, skin-undertone aware | `/colors` | ✅ |
-| 4 | **Outfit Visualization (Virtual Try-On)** — measurement-based 3D mannequin (female / male) in a fitting room, demo clothing catalog, AI try-on photo with CatVTON | `/visualizer`, `/catalog` | ✅ |
+| 4 | **Outfit Visualization (Virtual Try-On)** — live camera try-on (MediaPipe), AI try-on photo of your own picture with FASHN.ai (CatVTON as fallback), demo clothing catalog | `/visualizer`, `/catalog` | ✅ |
 | 5 | **Size & Fit Recommendation** | `/size` | 🚧 coming soon |
 | 6 | **Wardrobe Insights & Smart Shopping** | `/insights` | 🚧 coming soon |
 
 ### Module 4 in short
-- **3D fitting room**: a MakeHuman-based mannequin shaped by your height, weight, chest, waist, hips and shoulders. Garments are approximate 3D shapes coloured from the garment photo.
-- **Clothes sources**: *My wardrobe* (your Supabase items), *Catalog* (33 team-selected garments: 13 tops, 16 bottoms, 4 outerwear), *Samples* (colour-block placeholders).
-- **AI try-on photo**: the front view of the mannequin plus the real garment photo are sent to **CatVTON** on a **RunPod** serverless GPU through a Supabase Edge Function. One garment per photo. It is a visual preview only — it does not prove fit or size.
+- **Live Try-On**: the laptop or phone camera with MediaPipe pose tracking; garment cut-outs follow your body on screen.
+- **My Photo**: upload a full-body photo of yourself (kept in the browser tab only) and pick clothes from the catalog or your wardrobe.
+- **Clothes sources**: *My wardrobe* (your Supabase items) and the *Catalog* (team demo garments), filtered for women's or men's clothes.
+- **AI try-on photo**: your photo (or a clean camera frame) plus the real garment photo are sent to **FASHN.ai** (Try-On v1.6) — or to our **CatVTON** worker on **RunPod** — through a Supabase Edge Function. One garment per run; outerwear goes on last. It is a visual preview only — it does not prove fit or size.
 - **Saved looks**: looks made of wardrobe items are saved to your account; looks that include catalog items are saved on the device.
 
 ---
@@ -32,20 +33,22 @@ Browser (React + Vite, Netlify)
  ├─ Supabase: Auth, Postgres (RLS), Storage (wardrobe-images)
  ├─ FitSync AI service (FastAPI, Google Cloud Run)  ← VITE_AI_URL
  │    /tag /embed /recommend /assist /color-match /color-score /undertone /color-selfie
- └─ Supabase Edge Function "catvton-tryon"           ← AI try-on (Module 4)
+ ├─ Supabase Edge Function "fashn-tryon"            ← AI try-on (Module 4, default)
+ │      └─ FASHN.ai API (Try-On v1.6)
+ └─ Supabase Edge Function "catvton-tryon"           ← AI try-on (fallback)
         └─ RunPod Serverless GPU: CatVTON + AutoMasker (runpod-worker/)
 ```
 
-The RunPod API key lives only in Supabase Edge Function secrets. Nothing secret is shipped to the browser.
+The FASHN and RunPod API keys live only in Supabase Edge Function secrets (or, on localhost, in `.env.local` without a `VITE_` prefix). Nothing secret is shipped to the browser.
 
 ---
 
 ## Tech stack
 
-- **Frontend**: React 19, TypeScript, Vite, Tailwind CSS 4, React Router, three.js / React Three Fiber / drei
+- **Frontend**: React 19, TypeScript, Vite, Tailwind CSS 4, React Router, MediaPipe Tasks Vision
 - **Backend**: Supabase (Auth, Postgres with RLS, Storage, Edge Functions)
 - **AI service**: Python, FastAPI, Fashion-CLIP, SegFormer clothes segmentation, scikit-learn models (`ai/`)
-- **Virtual try-on**: CatVTON (diffusion) + DensePose + SCHP, on RunPod Serverless (`runpod-worker/`)
+- **Virtual try-on**: FASHN.ai API; fallback CatVTON (diffusion) + DensePose + SCHP on RunPod Serverless (`runpod-worker/`)
 - **Hosting**: Netlify (frontend), Google Cloud Run (AI service), RunPod (GPU)
 
 ---
@@ -73,9 +76,19 @@ npm run dev            # http://localhost:5173
 | `VITE_SUPABASE_URL` | ✅ | Supabase project URL |
 | `VITE_SUPABASE_ANON_KEY` | ✅ | Supabase anon (public) key |
 | `VITE_AI_URL` | for Modules 1–3 AI features | FitSync AI service URL (default `http://localhost:8000`) |
-| `VITE_TRYON_MODE` | optional | `mock` (default, no GPU) or `edge_function` (real CatVTON on RunPod) |
+| `VITE_TRYON_MODE` | optional | `mock` (default, no AI) or `edge_function` (real AI try-on) |
+| `VITE_TRYON_PROVIDER` | optional | `catvton` (default) or `fashn` |
 
-> ⚠️ Every `VITE_*` value is visible in the browser. Never put RunPod keys or the Supabase service-role key in `.env`.
+> ⚠️ Every `VITE_*` value is visible in the browser. Never put FASHN or RunPod keys, or the Supabase service-role key, in a `VITE_*` variable.
+
+### FASHN try-on on localhost (no deploy)
+Put these in `.env.local` (git-ignored) and restart `npm run dev`:
+```
+VITE_TRYON_MODE=edge_function
+VITE_TRYON_PROVIDER=fashn
+FASHN_API_KEY=your-key-from-app.fashn.ai
+```
+In `npm run dev` the dev server calls FASHN itself (`/__dev/fashn-tryon`, same code as the edge function, this computer only). Each photo uses 1 FASHN credit (USD 0.075). Production builds always use the `fashn-tryon` edge function.
 
 ### Scripts
 | Command | What it does |
@@ -96,7 +109,10 @@ Extra SQL to run once in **SQL Editor** (in `supabase/`):
 
 **Authentication → URL Configuration**: add your local URL and the Netlify site URL to *Site URL* / *Redirect URLs*, otherwise Google sign-in and email links will not return to the app.
 
-### AI try-on edge function (Module 4)
+### AI try-on edge functions (Module 4)
+**FASHN (default):** deploy `supabase/functions/fashn-tryon/` (both `index.ts` and `fashn.ts`) as **`fashn-tryon`** with *Verify JWT* on, add the secret `FASHN_API_KEY`, then set `VITE_TRYON_MODE=edge_function` and `VITE_TRYON_PROVIDER=fashn`.
+
+**CatVTON (fallback):**
 1. Deploy `supabase/functions/catvton-tryon/index.ts` as an Edge Function named **`catvton-tryon`** (dashboard editor or `supabase functions deploy catvton-tryon`). Keep *Verify JWT* on.
 2. Add the secrets (**Edge Functions → Secrets**):
    - `RUNPOD_API_KEY` — your RunPod API key
@@ -146,25 +162,12 @@ Usage rights for catalog photos are tracked per item in **Catalog → Review**; 
 
 ---
 
-## 3D mannequin assets
-
-`public/models/fashion-mannequin.glb` (female) and `fashion-mannequin-male.glb` (male) are generated from the CC0 MakeHuman / MPFB2 HM08 base mesh, including the fitted garment meshes and 5 measurement morph targets:
-
-```bash
-node scripts/buildMannequinGlb.mjs                          # female
-MANNEQUIN_GENDER=male node scripts/buildMannequinGlb.mjs    # male
-```
-
-Optional: put a real photo of an empty fitting room at `public/fitting-room/backdrop.jpg` to use it as the 3D viewer background instead of the built-in room.
-
----
-
 ## Deploying to Netlify
 
 `netlify.toml` builds with `npm run build` and publishes `dist/` (single-page-app redirect included).
 
 1. Connect the GitHub repository in Netlify.
-2. Set `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY`, `VITE_AI_URL` and `VITE_TRYON_MODE` under **Site configuration → Environment variables**.
+2. Set `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY`, `VITE_AI_URL`, `VITE_TRYON_MODE` and `VITE_TRYON_PROVIDER` under **Site configuration → Environment variables**.
 3. Add the Netlify URL to Supabase **Authentication → URL Configuration**.
 
 > **Private repo on Netlify's free plan:** builds are blocked with *"Unrecognized Git contributor"* when the commit author is not a member of the Netlify team. Merge pull requests from a Netlify team member's GitHub account using **"Create a merge commit"** (not squash or rebase), or upload `dist/` manually under **Deploys**.
@@ -178,16 +181,16 @@ src/
   pages/               Wardrobe, Outfits, Stylist, Colors, Visualizer (fitting room), DemoCatalog, Login…
   modules/
     wardrobe/          upload, photo tools (colour, background removal), wardrobe hooks
-    avatar/            3D mannequin, garments, fitting-room scene
+    liveTryOn/         camera, MediaPipe pose tracking, 2D garment overlay
     catalog/           demo catalog loading, review, colours
-    fittingRoom/       garment picker, device-saved looks
+    fittingRoom/       garment picker, photo upload, device-saved looks
     tryon/             AI try-on panel and service (mock / edge function)
   lib/                 Supabase client, auth actions, AI service client
 ai/                    FastAPI AI service, training notebooks and scripts
 runpod-worker/         CatVTON serverless worker (Docker)
-supabase/              SQL migrations and the catvton-tryon edge function
-scripts/               catalog build/trim, mannequin GLB builder
-public/                3D models, demo catalog, icons
+supabase/              SQL migrations and the fashn-tryon / catvton-tryon edge functions
+scripts/               catalog build/trim
+public/                MediaPipe models, demo catalog, live try-on garments, icons
 ```
 
 ---

@@ -1,11 +1,12 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { useBodyProfile } from '../modules/profile/useBodyProfile'
 import BodyMeasurementsEditor from '../modules/profile/BodyMeasurementsEditor'
-import Avatar3D, { type FrontCaptureFn } from '../modules/avatar/Avatar3D'
-import { PREVIEW_FRAME_HEIGHT } from '../modules/avatar/previewFrame'
+import PersonPhotoInput from '../modules/fittingRoom/PersonPhotoInput'
+import { setMannequinGender as setClothesFor } from '../modules/fittingRoom/mannequinGenderStore'
+import { PREVIEW_FRAME_HEIGHT } from '../modules/fittingRoom/previewFrame'
 import AiTryOnPanel from '../modules/tryon/AiTryOnPanel'
-import GarmentPicker, { type GarmentSourceId } from '../modules/fittingRoom/GarmentPicker'
+import GarmentPicker, { type GarmentSource, type GarmentSourceId } from '../modules/fittingRoom/GarmentPicker'
 import { useFittingRoomItems } from '../modules/fittingRoom/useFittingRoomItems'
 import { useSavedLooks } from '../modules/fittingRoom/useSavedLooks'
 import { setRightsConfirmed } from '../modules/catalog/catalogReview'
@@ -14,8 +15,14 @@ import SidePanel from '../components/SidePanel'
 import Card from '../components/Card'
 import Button from '../components/Button'
 import type { Category, ClothingItem } from '../types'
+import type { CameraCaptureFn } from '../modules/liveTryOn/LiveTryOnStage'
 
-// Order garments are layered on the mannequin and listed in the outfit name.
+// Camera + MediaPipe code is only downloaded when someone opens Live Try-On.
+const LiveTryOnStage = lazy(() => import('../modules/liveTryOn/LiveTryOnStage'))
+
+type RoomMode = 'photo' | 'live'
+
+// Order garments are layered and listed in the outfit name.
 const WEARABLE: Category[] = ['dress', 'top', 'bottom', 'outerwear', 'shoes', 'accessory']
 // The current outfit survives a visit to another page for this browser tab.
 const OUTFIT_KEY = 'fitsync.fittingRoom.outfit'
@@ -75,14 +82,19 @@ export default function Visualizer() {
   const { saveLook } = useSavedLooks()
 
   const [wearing, setWearing] = useState<Outfit>({})
-  const [spin, setSpin] = useState(false)
   const [message, setMessage] = useState('')
   const [pickerOpen, setPickerOpen] = useState(false)
   const [pickerSource, setPickerSource] = useState<GarmentSourceId | null>(null)
   const [measureOpen, setMeasureOpen] = useState(false)
-  const [mobileView, setMobileView] = useState<'3d' | 'ai'>('3d')
+  const [mode, setMode] = useState<RoomMode>(() => (searchParams.get('mode') === 'live' ? 'live' : 'photo'))
+  const [cameraLive, setCameraLive] = useState(false)
+  // Clean frame of the photo captured in Live Try-On (memory only) and the user's "Generate" clicks.
+  const [cameraShot, setCameraShot] = useState<string | null>(null)
+  const [fitRequest, setFitRequest] = useState(0)
   const appliedRef = useRef('')
-  const captureFrontRef = useRef<FrontCaptureFn | null>(null)
+  // The user's own photo for My Photo mode: memory only, never stored.
+  const [personPhoto, setPersonPhoto] = useState<string | null>(null)
+  const captureCameraRef = useRef<CameraCaptureFn | null>(null)
 
   useEffect(() => {
     if (!ready) return
@@ -150,12 +162,16 @@ export default function Visualizer() {
     setMessage(msg)
   }
 
-  const handleRegisterFrontCapture = useCallback((captureFn: FrontCaptureFn) => {
-    captureFrontRef.current = captureFn
+  const handleRegisterCameraCapture = useCallback((captureFn: CameraCaptureFn | null) => {
+    captureCameraRef.current = captureFn
   }, [])
-  const captureFrontMannequin = useCallback<FrontCaptureFn>(async options => {
-    if (!captureFrontRef.current) throw new Error('The 3D mannequin is still loading. Try again in a moment.')
-    return captureFrontRef.current(options)
+  const captureCameraFrame = useCallback(async () => {
+    if (!captureCameraRef.current) throw new Error('Start the live camera first, then capture again.')
+    return captureCameraRef.current()
+  }, [])
+  const requestRealisticFit = useCallback((cleanFrame: string) => {
+    setCameraShot(cleanFrame)
+    setFitRequest(n => n + 1)
   }, [])
 
   const confirmGarmentRights = useCallback(
@@ -169,10 +185,55 @@ export default function Visualizer() {
   const closePicker = useCallback(() => setPickerOpen(false), [])
   const closeMeasure = useCallback(() => setMeasureOpen(false), [])
   const primaryThumb = primary ? thumbOf(primary) : null
-  const tab = (on: boolean) =>
-    `rounded-md px-3 py-1.5 text-sm font-medium transition ${on ? 'bg-brand text-white' : 'text-ink hover:bg-ink/5'}`
-  // On phones only one view shows; the other stays rendered off-screen so the 3D capture still works.
-  const mobileHidden = 'max-md:pointer-events-none max-md:absolute max-md:-left-[200vw] max-md:w-[calc(100vw-2rem)]'
+
+  // The catalog tab only shows while it is loading or has clothes; otherwise My Wardrobe is the list.
+  const hasCatalog = demoCatalog.state === 'loading' || demoCatalog.items.length > 0
+  const allSources: GarmentSource[] = [
+    {
+      id: 'catalog',
+      label: 'Catalog',
+      items: catalog.forMannequin,
+      loading: demoCatalog.state === 'loading',
+      note: (
+        <>
+          Unisex and {mannequinGender === 'female' ? "women's" : "men's"} clothes
+          {catalog.hiddenForGender > 0 && ` (${catalog.hiddenForGender} others hidden)`}. Tap to wear, tap again to take off. The full
+          collection is in the{' '}
+          <Link to='/catalog' className='font-medium text-brand underline'>
+            Catalog
+          </Link>
+          .
+        </>
+      ),
+      empty: 'The catalog is not available on this build.',
+    },
+    {
+      id: 'wardrobe',
+      label: 'My Wardrobe',
+      items: wardrobe.items,
+      loading: wardrobe.loading,
+      empty: (
+        <>
+          Your wardrobe is empty.{' '}
+          <Link to='/' className='font-medium text-brand underline'>
+            Add your clothes
+          </Link>{' '}
+          or pick from the Catalog.
+        </>
+      ),
+    },
+  ]
+  const pickerSources = hasCatalog ? allSources : allSources.filter(s => s.id !== 'catalog')
+  const picker = (
+    <GarmentPicker
+      activeSource={pickerSource ?? 'catalog'}
+      onSourceChange={setPickerSource}
+      wornIds={wornIds}
+      onToggle={toggle}
+      thumbs={catalog.thumbs}
+      sources={pickerSources}
+    />
+  )
 
   return (
     <div className='space-y-4'>
@@ -195,9 +256,11 @@ export default function Visualizer() {
           </div>
         </div>
         <div className='flex flex-wrap gap-2'>
-          <Button variant='secondary' onClick={openPicker}>
-            Change outfit
-          </Button>
+          {mode === 'live' && (
+            <Button variant='secondary' onClick={openPicker}>
+              Change outfit
+            </Button>
+          )}
           <Button onClick={() => void onSaveLook()} disabled={worn.length === 0}>
             Save look
           </Button>
@@ -214,58 +277,149 @@ export default function Visualizer() {
         </p>
       )}
 
-      {/* Phone: one view at a time */}
-      <div className='grid grid-cols-2 rounded-lg border border-ink/15 p-0.5 md:hidden' role='tablist' aria-label='Preview'>
-        <button type='button' role='tab' aria-selected={mobileView === '3d'} className={tab(mobileView === '3d')} onClick={() => setMobileView('3d')}>
-          3D Preview
-        </button>
-        <button type='button' role='tab' aria-selected={mobileView === 'ai'} className={tab(mobileView === 'ai')} onClick={() => setMobileView('ai')}>
-          AI Photo
-        </button>
+      {/* Try-on mode: live camera overlay, or the user's own photo + AI try-on */}
+      <div className='grid grid-cols-2 gap-2 sm:gap-3' role='tablist' aria-label='Try-on mode'>
+        {(
+          [
+            { id: 'live', title: 'Live Try-On', detail: 'Camera + MediaPipe', icon: 'camera' },
+            { id: 'photo', title: 'My Photo', detail: 'Upload a photo + AI try-on', icon: 'sparkle' },
+          ] as const
+        ).map(m => {
+          const on = mode === m.id
+          return (
+            <button
+              key={m.id}
+              type='button'
+              role='tab'
+              aria-selected={on}
+              data-testid={`mode-${m.id}`}
+              onClick={() => {
+                setMode(m.id)
+                // The photo preview lives in Live Try-On; leaving it discards the captured photo.
+                if (m.id !== 'live') setCameraShot(null)
+              }}
+              className={`flex flex-col items-center gap-1 rounded-xl border px-3 py-3 text-center transition sm:py-4 ${
+                on ? 'border-brand bg-brand/5 text-ink shadow-sm' : 'border-ink/10 bg-surface text-ink hover:bg-ink/5'
+              }`}
+            >
+              <svg viewBox='0 0 24 24' className={`h-5 w-5 ${on ? 'text-brand' : 'text-muted'}`} fill='none' stroke='currentColor' strokeWidth='1.7' aria-hidden='true'>
+                {m.icon === 'camera' ? (
+                  <>
+                    <path d='M15 10.5 20 7v10l-5-3.5' strokeLinejoin='round' />
+                    <rect x='3' y='6' width='12' height='12' rx='2' />
+                  </>
+                ) : (
+                  <path d='M12 3l1.8 4.7L18.5 9.5l-4.7 1.8L12 16l-1.8-4.7L5.5 9.5l4.7-1.8L12 3zM18.5 15l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8.8-2z' strokeLinejoin='round' />
+                )}
+              </svg>
+              <span className='text-sm font-semibold sm:text-base'>{m.title}</span>
+              <span className='text-xs text-muted'>{m.detail}</span>
+            </button>
+          )
+        })}
       </div>
 
-      <div className='relative grid items-start gap-4 md:grid-cols-2'>
-        <Card className={`space-y-3 ${mobileView === '3d' ? '' : mobileHidden}`} aria-labelledby='preview-3d-heading'>
-          <div className='flex items-center justify-between gap-2'>
-            <h2 id='preview-3d-heading' className='font-semibold'>
-              3D Preview
+      {mode === 'live' ? (
+        <div className='grid items-start gap-4 md:grid-cols-2'>
+          <Card>
+            <Suspense fallback={<p className='p-6 text-center text-sm text-muted'>Loading Live Try-On…</p>}>
+              <LiveTryOnStage
+                garments={worn}
+                onRegisterCapture={handleRegisterCameraCapture}
+                onLiveChange={setCameraLive}
+                onShotChange={setCameraShot}
+                onRequestRealisticFit={requestRealisticFit}
+              />
+            </Suspense>
+          </Card>
+          <Card>
+            <AiTryOnPanel
+              variant='camera'
+              captureReady={cameraLive || cameraShot !== null}
+              capturedPersonImage={cameraShot}
+              generateRequest={fitRequest}
+              garments={worn}
+              outfitName={outfitName}
+              originOf={originOf}
+              demoMeta={catalog.meta}
+              onConfirmRights={confirmGarmentRights}
+              onCapturePerson={captureCameraFrame}
+              frameClassName={PREVIEW_FRAME_HEIGHT}
+            />
+          </Card>
+        </div>
+      ) : (
+        <div className='grid items-start gap-4 md:grid-cols-2 xl:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_minmax(0,1fr)]'>
+          {/* 1. Clothes list */}
+          <Card className='space-y-2 md:col-span-2 xl:col-span-1' aria-labelledby='clothes-heading'>
+            <div className='flex items-center justify-between gap-2'>
+              <h2 id='clothes-heading' className='font-semibold'>
+                Choose clothes
+              </h2>
+              {hasCatalog && (
+              <div className='flex rounded-lg border border-ink/15 p-0.5' role='group' aria-label='Show clothes for'>
+                {(
+                  [
+                    ['female', 'Women'],
+                    ['male', 'Men'],
+                  ] as const
+                ).map(([g, label]) => (
+                  <button
+                    key={g}
+                    type='button'
+                    aria-pressed={mannequinGender === g}
+                    onClick={() => setClothesFor(g)}
+                    className={`rounded-md px-3 py-1 text-xs font-medium transition ${
+                      mannequinGender === g ? 'bg-brand text-white' : 'text-ink hover:bg-ink/5'
+                    }`}
+                  >
+                    {label}
+                  </button>
+                ))}
+              </div>
+              )}
+            </div>
+            <div className='max-h-[60vh] overflow-y-auto pr-1 xl:max-h-[600px]'>{picker}</div>
+          </Card>
+
+          {/* 2. The user's own full-body photo (replaces the mannequin) */}
+          <Card className='space-y-3' aria-labelledby='person-heading'>
+            <h2 id='person-heading' className='font-semibold'>
+              Your photo
             </h2>
-            <Button variant='ghost' className='px-2 py-1 text-xs' onClick={() => setSpin(!spin)} aria-pressed={spin}>
-              {spin ? 'Stop rotating' : 'Rotate'}
-            </Button>
-          </div>
-          <Avatar3D
-            profile={profile}
-            worn={worn}
-            autoRotate={spin}
-            onAutoRotateChange={setSpin}
-            onRegisterFrontCapture={handleRegisterFrontCapture}
-            showProfileBadge={false}
-            note={worn.length > 0 ? 'Approximate 3D Preview' : undefined}
-          />
-          <div className='flex flex-wrap items-center justify-between gap-2 text-sm'>
-            <span className='text-muted'>
-              <span className='font-medium text-ink'>{profile.height_cm} cm</span> ·{' '}
-              <span className='capitalize'>{profile.fit_pref}</span> fit · {mannequinGender} mannequin
-            </span>
-            <Button variant='secondary' className='px-3 py-1.5' onClick={() => setMeasureOpen(true)}>
-              Edit measurements
-            </Button>
-          </div>
-        </Card>
+            <PersonPhotoInput
+              photo={personPhoto}
+              onPhotoChange={setPersonPhoto}
+              frameClassName={PREVIEW_FRAME_HEIGHT}
+              onUseCamera={() => setMode('live')}
+            />
+            <div className='flex flex-wrap items-center justify-between gap-2 text-sm'>
+              <span className='text-muted'>
+                <span className='font-medium text-ink'>{profile.height_cm} cm</span> ·{' '}
+                <span className='capitalize'>{profile.fit_pref}</span> fit
+              </span>
+              <Button variant='secondary' className='px-3 py-1.5' onClick={() => setMeasureOpen(true)}>
+                Edit measurements
+              </Button>
+            </div>
+          </Card>
 
-        <Card className={mobileView === 'ai' ? '' : mobileHidden}>
-          <AiTryOnPanel
-            garments={worn}
-            outfitName={outfitName}
-            originOf={originOf}
-            demoMeta={catalog.meta}
-            onConfirmRights={confirmGarmentRights}
-            onCaptureFrontMannequin={captureFrontMannequin}
-            frameClassName={PREVIEW_FRAME_HEIGHT}
-          />
-        </Card>
-      </div>
+          {/* 3. Realistic AI try-on photo of the user in the outfit */}
+          <Card>
+            <AiTryOnPanel
+              variant='photo'
+              captureReady={personPhoto !== null}
+              capturedPersonImage={personPhoto}
+              garments={worn}
+              outfitName={outfitName}
+              originOf={originOf}
+              demoMeta={catalog.meta}
+              onConfirmRights={confirmGarmentRights}
+              frameClassName={PREVIEW_FRAME_HEIGHT}
+            />
+          </Card>
+        </div>
+      )}
 
       <SidePanel
         open={pickerOpen}
@@ -279,48 +433,7 @@ export default function Visualizer() {
           </div>
         }
       >
-        <GarmentPicker
-          activeSource={pickerSource ?? 'catalog'}
-          onSourceChange={setPickerSource}
-          wornIds={wornIds}
-          onToggle={toggle}
-          thumbs={catalog.thumbs}
-          sources={[
-            {
-              id: 'catalog',
-              label: 'Catalog',
-              items: catalog.forMannequin,
-              loading: demoCatalog.state === 'loading',
-              note: (
-                <>
-                  Showing unisex and {mannequinGender} clothes for the {mannequinGender} mannequin
-                  {catalog.hiddenForGender > 0 && ` (${catalog.hiddenForGender} for the other mannequin hidden)`}. The
-                  full collection is in the{' '}
-                  <Link to='/catalog' className='font-medium text-brand underline'>
-                    Catalog
-                  </Link>
-                  .
-                </>
-              ),
-              empty: 'The catalog is not available on this build.',
-            },
-            {
-              id: 'wardrobe',
-              label: 'My Wardrobe',
-              items: wardrobe.items,
-              loading: wardrobe.loading,
-              empty: (
-                <>
-                  Your wardrobe is empty.{' '}
-                  <Link to='/' className='font-medium text-brand underline'>
-                    Add your clothes
-                  </Link>{' '}
-                  or pick from the Catalog.
-                </>
-              ),
-            },
-          ]}
-        />
+        {picker}
       </SidePanel>
 
       <SidePanel open={measureOpen} title='Body measurements' onClose={closeMeasure}>
@@ -330,7 +443,7 @@ export default function Visualizer() {
           onSaved={p => {
             setProfile(p)
             setMeasureOpen(false)
-            setMessage('Measurements saved. The mannequin now uses them.')
+            setMessage('Measurements saved. Size suggestions now use them.')
           }}
           onCancel={closeMeasure}
         />

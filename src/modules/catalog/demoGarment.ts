@@ -39,12 +39,12 @@ export function toTryOnClothingItem(item: CatalogItem, color?: string, lowerColo
     season: 'all',
     formality: 3,
     formality_levels: null,
-    // The sleeve tag lets the 3D mannequin pick a short- or long-sleeve garment shape.
+    // The sleeve tag tells the garment overlay and CatVTON whether the sleeves are short or long.
     tags: [
       'demo-catalog',
       item.source_group,
       ...(item.sleeveLength ? [sleeveTag(item.sleeveLength)] : []),
-      // e.g. "type:kurta_set": lets the 3D preview pick a matching garment shape.
+      // e.g. "type:kurta_set": keeps the garment type for search and styling.
       ...(item.details ? [`type:${item.details.garment_type}`] : []),
       // Color of the trousers or skirt of a two-piece outfit, when it differs from the tunic.
       ...(lowerColor ? [`lower-color:${lowerColor}`] : []),

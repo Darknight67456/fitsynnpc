@@ -101,12 +101,16 @@ export function outfitKey(ids: string[]): string {
   return [...ids].sort().join('|')
 }
 
-export function setTryOnEntry(key: string, entry: TryOnEntry | null) {
+/**
+ * persist: false keeps a finished photo in memory only (used for live-camera photos,
+ * which are never written to browser storage automatically).
+ */
+export function setTryOnEntry(key: string, entry: TryOnEntry | null, options: { persist?: boolean } = {}) {
   const before = entries.get(key)
   if (entry) entries.set(key, entry)
   else entries.delete(key)
   listeners.forEach(fn => fn())
-  if (entry?.status === 'success') void persist(key, entry)
+  if (entry?.status === 'success' && options.persist !== false) void persist(key, entry)
   // A cancelled re-run keeps nothing; drop a stored photo only when the entry is cleared.
   else if (!entry && before?.status === 'success') forget(key)
 }

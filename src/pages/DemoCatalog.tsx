@@ -107,7 +107,7 @@ export default function DemoCatalog() {
         title='Demo catalog'
         subtitle='Prepared team clothing dataset for demos and AI Try-On. Separate from your private wardrobe.'
       >
-        {state === 'ready' && (
+        {state === 'ready' && items.length > 0 && (
           <>
             <Button variant='secondary' onClick={exportReview}>
               Export review
@@ -140,7 +140,24 @@ export default function DemoCatalog() {
         </Card>
       )}
 
-      {state === 'ready' && file && (
+      {state === 'ready' && file && items.length === 0 && (
+        <Card className='space-y-2 text-sm' data-testid='catalog-empty'>
+          <p className='font-semibold'>No clothes in the catalog yet.</p>
+          <p className='text-muted'>
+            The earlier demo photos were removed. Until new catalog clothes are added, use your own clothes:{' '}
+            <Link to='/' className='font-medium text-brand underline'>
+              add them to your wardrobe
+            </Link>{' '}
+            and try them on in the{' '}
+            <Link to='/visualizer' className='font-medium text-brand underline'>
+              fitting room
+            </Link>
+            .
+          </p>
+        </Card>
+      )}
+
+      {state === 'ready' && file && items.length > 0 && (
         <div className='space-y-4'>
           <div className='rounded-xl border border-amber-300 bg-amber-50 p-3 text-xs text-amber-950'>
             <p className='font-semibold'>Review required before any production import</p>

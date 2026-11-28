@@ -137,6 +137,9 @@ Deno.serve(async req => {
     const steps = Math.min(50, Math.max(10, Number(body.num_inference_steps) || 25))
     const guidance = Math.min(7.5, Math.max(0, Number(body.guidance_scale) || 2.5))
     const seed = Number.isInteger(body.seed) ? body.seed : 42
+    // Live Try-On sends a real camera photo. The worker's reframing step finds a mannequin in a
+    // 3D-viewer screenshot, so it is skipped for camera photos. Missing = old clients = mannequin.
+    const personSource = body.person_source === 'camera' ? 'camera' : 'mannequin'
 
     const started = await runpod(`${endpointId}/run`, apiKey, {
       method: 'POST',
@@ -148,7 +151,7 @@ Deno.serve(async req => {
           sleeve_length: sleeve,
           masking_strategy: 'auto',
           mask_refinement: 'fitsync',
-          reframe_person: true,
+          reframe_person: personSource === 'mannequin',
           repaint: true,
           num_inference_steps: steps,
           guidance_scale: guidance,
