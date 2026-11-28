@@ -68,6 +68,16 @@ SUBJECTS: dict[str, list[str]] = {
         "a satin tudung bawal in sage green styled with a long cardigan",
         "a printed tudung bawal paired with a neutral modest office outfit",
     ],
+    "jubah": [
+        "a woman in a flowing modern jubah in dusty rose with a matching tudung",
+        "a man in a simple ivory jubah with a kopiah",
+        "an embroidered navy jubah with a long chiffon shawl",
+    ],
+    "baju raya": [
+        "a family-style Hari Raya look: a woman in a pastel baju kurung with a matching tudung",
+        "a man in a pastel baju melayu with a songket samping for Hari Raya",
+        "a festive kebaya in soft gold for Hari Raya visiting",
+    ],
     "oversized blazer": [
         "an oversized beige blazer worn over a white tee and straight trousers",
         "a relaxed oversized black blazer with wide trousers and loafers",

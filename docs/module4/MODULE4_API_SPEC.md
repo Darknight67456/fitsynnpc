@@ -110,12 +110,12 @@ All Modules 1–3 legacy endpoints (`/health`, `/embed`, `/tag`, `/assist`, `/re
 ---
 
 ## Malaysian Fashion Trend Radar (`GET /api/v1/fashion/trends`)
-- Tracks **15 Malaysian, style, and colour keywords** batched into **3 comma-separated Google Trends groups × 5 keywords** (`q="kw1,kw2,kw3,kw4,kw5"`):
-  - Group 1 (Malaysian wear): `baju kurung moden, baju melayu, batik shirt, kebaya modern, modest fashion`
-  - Group 2 (Styles): `oversized blazer, quiet luxury, linen shirt, wide leg trousers, smart casual`
-  - Group 3 (Colours): `sage green outfit, burgundy outfit, brown outfit, cream outfit, navy outfit`
-- Refreshing all 15 keywords consumes only **3 SerpApi requests/day (~90/month)** — well within SerpApi's 250/month free tier.
-- `momentum = (avg_last_2_weeks - avg_prev_4_weeks) / max(avg_prev_4_weeks, 1.0)`: `Rising` (`>= +20%`), `Stable` (`-20%..+20%`), `Cooling` (`<= -20%`).
+- Tracks **15 keywords** (source of truth: `ai/service/smart_fashion/trend_keywords.py`):
+  - Group 1 (Malaysian wear): `baju kurung moden, baju melayu, kebaya, batik, tudung bawal`
+  - Group 2 (Styles): `jubah, baju raya, linen shirt, smart casual, old money style`
+  - Group 3 (Colours): `sage green outfit, brown outfit, navy outfit, beige outfit, black outfit`
+- Every SerpApi request holds the anchor `batik` plus 4 keywords, so a refresh is **4 requests (~120/month at one a day)** and all scores share one scale.
+- Daily points from `date=today 3-m` are grouped into weeks (the unfinished day is skipped). `momentum = (avg_last_4_weeks - avg_prev_4_weeks) / max(avg_prev_4_weeks, 1.0)`: `Rising` (`>= +20%`), `Stable`, `Cooling` (`<= -20%`); scores under 5 are `Low`.
 - Optional FastAPI `lifespan` scheduler (`ENABLE_TREND_SCHEDULER=1`) runs daily at `03:13 MYT` (`Asia/Kuala_Lumpur`) and generates a weekly bilingual Gemini summary on Mondays. Fetch errors retry once and retain the last known good snapshot.
 
 ---

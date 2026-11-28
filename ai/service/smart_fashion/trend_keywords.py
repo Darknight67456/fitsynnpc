@@ -24,8 +24,8 @@ TREND_KEYWORDS: dict[str, dict[str, Any]] = {
     "batik":             {"group": 1, "match": {"pattern": ["batik"]}},
     "tudung bawal":      {"group": 1, "match": {}, "illustration": "tudung_bawal.jpg"},
     # Group 2 — styles
-    "oversized blazer":  {"group": 2, "match": {"subtype": ["blazer"]}},
-    "wide leg pants":    {"group": 2, "match": {"subtype": ["trousers", "jumpsuit"]}},
+    "jubah":             {"group": 2, "match": {"subtype": ["jubah", "abaya", "kaftan", "maxi_dress"]}},
+    "baju raya":         {"group": 2, "match": {"subtype": ["baju_kurung", "kebaya", "baju melayu"]}},
     "linen shirt":       {"group": 2, "match": {"subtype": ["shirt"], "fabric": ["linen"]}},
     "smart casual":      {"group": 2, "match": {"occasions": ["smart-casual"]}},
     "old money style":   {"group": 2, "match": {"formality_min": 4, "color_family": ["neutral"]}, "illustration": "old_money.jpg"},
@@ -104,16 +104,16 @@ TRACKED_KEYWORDS: tuple[TrackedTrendKeyword, ...] = (
     ),
     # Group 2 — Styles (5 keywords)
     _kw(
-        keyword="oversized blazer",
+        keyword="jubah",
         bucket="style",
-        match_terms=("blazer", "suit jacket", "tailored jacket"),
-        categories=("outerwear",),
+        match_terms=("jubah", "abaya", "kaftan", "maxi dress", "robe"),
+        categories=("dress",),
     ),
     _kw(
-        keyword="wide leg pants",
+        keyword="baju raya",
         bucket="style",
-        match_terms=("wide leg", "wide-leg", "palazzo", "trousers", "slacks", "jumpsuit"),
-        categories=("bottom", "one-piece"),
+        match_terms=("baju raya", "raya", "baju kurung", "kebaya", "baju melayu", "songket"),
+        categories=("dress", "top"),
     ),
     _kw(
         keyword="linen shirt",

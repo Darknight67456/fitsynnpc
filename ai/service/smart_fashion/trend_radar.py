@@ -127,10 +127,10 @@ def _default_demo_seed() -> tuple[dict[str, TrendKeywordItem], TrendSummaryRecor
         ("baju melayu", 54, -0.08),
         ("kebaya", 52, 0.12),
         # Group 2 — Styles
-        ("oversized blazer", 78, 0.22),
+        ("jubah", 78, 0.22),
         ("smart casual", 74, 0.14),
         ("linen shirt", 69, 0.25),
-        ("wide leg pants", 66, 0.08),
+        ("baju raya", 66, 0.08),
         ("old money style", 61, 0.15),
         # Group 3 — Colours
         ("black outfit", 86, 0.04),
@@ -307,7 +307,8 @@ class TrendStore:
         with self._lock:
             if allow_dev_seed:
                 self._ensure_dev_seed_if_empty()
-            items = list(self._keywords.values())
+            # Rows for keywords removed from the registry stay in old caches; hide them.
+            items = [k for k in self._keywords.values() if k.keyword in KEYWORDS_BY_NAME]
         items.sort(key=lambda x: (-x.trend_score, x.keyword))
         return items
 
