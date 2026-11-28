@@ -7,6 +7,7 @@ import { useEffect, useRef, type ReactNode } from 'react'
 export default function SidePanel({
   open,
   title,
+  header,
   onClose,
   children,
   footer,
@@ -14,6 +15,7 @@ export default function SidePanel({
 }: {
   open: boolean
   title: string
+  header?: ReactNode
   onClose: () => void
   children: ReactNode
   footer?: ReactNode
@@ -62,13 +64,13 @@ export default function SidePanel({
         className={`flex h-full w-full flex-col bg-surface shadow-xl ${width}`}
         onClick={e => e.stopPropagation()}
       >
-        <div className='flex items-center justify-between border-b border-ink/10 px-4 py-3'>
-          <h2 className='text-lg font-bold'>{title}</h2>
+        <div className='flex items-center justify-between gap-3 border-b border-ink/10 px-4 py-3'>
+          {header ?? <h2 className='text-lg font-bold'>{title}</h2>}
           <button
             type='button'
             data-close
             onClick={onClose}
-            className='rounded-lg px-2 py-1 text-sm font-medium text-muted hover:bg-ink/5 hover:text-ink'
+            className='shrink-0 rounded-lg px-2 py-1 text-sm font-medium text-muted hover:bg-ink/5 hover:text-ink'
           >
             Close
           </button>

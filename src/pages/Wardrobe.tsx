@@ -10,6 +10,7 @@ import WearModal from '../modules/wardrobe/WearModal'
 import Button from '../components/Button'
 import Card from '../components/Card'
 import { Input, Select } from '../components/Field'
+import { invalidateTrendVisualsCache } from '../modules/fashionChat/chatService'
 import type { ClothingItem } from '../types'
 
 // "today", "yesterday" or "5 days ago" from a date saved as YYYY-MM-DD
@@ -37,6 +38,7 @@ export default function Wardrobe() {
     const path = item.image_url?.split('/wardrobe-images/')[1]
     if (path) await supabase.storage.from('wardrobe-images').remove([path])
     await supabase.from('clothing_items').delete().eq('id', item.id)
+    void invalidateTrendVisualsCache()
     void reload()
   }
 

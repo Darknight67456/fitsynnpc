@@ -486,7 +486,37 @@ class TestCatVTONWorkerPhase2(unittest.TestCase):
         )
         self.assertIn("sleeve_length", err)
 
+    def test_07_mode_b_human_photo_defaults_and_mask_validation(self):
+        """Mode B (ESP32-CAM human photo) disables mannequin reframing & mannequin-only head boxes."""
+        img_b64 = encode_image_to_base64(Image.new("RGB", (640, 480), (210, 200, 195)))
+        cfg, err = validate_input_payload(
+            {
+                "person_image": img_b64,
+                "garment_image": img_b64,
+                "person_source": "human_photo",
+                "category": "upper_body",
+            }
+        )
+        self.assertIsNone(err)
+        self.assertEqual(cfg["person_source"], "human_photo")
+        self.assertFalse(cfg["reframe_person"])
+        self.assertEqual(cfg["mask_refinement"], "official")
+
+        # Invalid person_source rejected
+        _, bad_err = validate_input_payload(
+            {"person_image": img_b64, "garment_image": img_b64, "person_source": "cartoon"}
+        )
+        self.assertIn("person_source", bad_err)
+
+        # Closer-cropped human photo whose collar starts at 12% height still passes Mode B verification
+        mask = Image.new("L", (CANONICAL_WIDTH, CANONICAL_HEIGHT), 0)
+        ImageDraw.Draw(mask).rectangle((220, 120, 540, 560), fill=255)
+        res = verify_mask_torso_and_head_regions(mask, category="upper_body", person_source="human_photo")
+        self.assertTrue(res["valid"])
+        self.assertEqual(res["person_source"], "human_photo")
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)
+
 

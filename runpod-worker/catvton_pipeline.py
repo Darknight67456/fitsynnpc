@@ -357,11 +357,12 @@ class CatVTONInferenceWrapper:
         sleeve_length: str = "auto",
         mask_refinement: str = "fitsync",
         hem_extend_ratio: float = 0.04,
+        person_source: str = "mannequin",
     ) -> Image.Image:
         """
         Generates a cloth-agnostic mask automatically using CatVTON's `AutoMasker` (DensePose + SCHP),
-        matching the Google Colab Gradio proof-of-concept (`app.py` lines 163-166), and enforces
-        faceless mannequin head protection using DensePose anatomical landmarks.
+        matching the Google Colab Gradio proof-of-concept (`app.py` lines 163-166).
+        Applies faceless mannequin head protection ONLY for `person_source == 'mannequin'`.
         """
         if self.automasker is None:
             raise RuntimeError(
@@ -379,7 +380,7 @@ class CatVTONInferenceWrapper:
 
         # Phase 3: replace the official convex-hull mask (long sleeves, pointed hem)
         # with a DensePose-part mask that respects sleeve length and cuts a straight hem.
-        self.last_mask_info = {"refinement": "official"}
+        self.last_mask_info = {"refinement": "official", "person_source": person_source}
         if cloth_type == "upper" and mask_refinement == "fitsync":
             raw_mask, info = build_fitsync_upper_mask(
                 densepose_map,
@@ -387,19 +388,22 @@ class CatVTONInferenceWrapper:
                 sleeve_length=sleeve_length,
                 hem_extend_ratio=hem_extend_ratio,
             )
-            self.last_mask_info = {"refinement": "fitsync", **info}
+            self.last_mask_info = {"refinement": "fitsync", "person_source": person_source, **info}
             if not info.get("applied"):
                 print(
                     f"[CatVTON] FitSync mask refinement skipped ({info.get('reason')}); using official AutoMasker mask.",
                     file=sys.stderr,
                 )
 
-        protected_mask = enforce_faceless_mannequin_head_protection(
-            raw_mask,
-            densepose_mask=densepose_map,
-            category=category,
-        )
-        return validate_mask(protected_mask, target_size=(CANONICAL_WIDTH, CANONICAL_HEIGHT))
+        if person_source == "mannequin":
+            final_mask = enforce_faceless_mannequin_head_protection(
+                raw_mask,
+                densepose_mask=densepose_map,
+                category=category,
+            )
+        else:
+            final_mask = raw_mask
+        return validate_mask(final_mask, target_size=(CANONICAL_WIDTH, CANONICAL_HEIGHT))
 
     def infer(
         self,

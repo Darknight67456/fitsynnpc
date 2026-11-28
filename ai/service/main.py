@@ -1,7 +1,11 @@
 """FitSync AI service. Run:  uvicorn main:app --reload --port 8000"""
+import asyncio
+from contextlib import asynccontextmanager
+from datetime import datetime, timedelta
 import io
 import json
 import os
+from zoneinfo import ZoneInfo
 
 import numpy as np
 from fastapi import FastAPI, File, Form, HTTPException, UploadFile
@@ -15,10 +19,55 @@ import features
 import recommend as R
 import stylist
 import tagger
+from iot.router import build_iot_router
+from smart_fashion.key_config import load_service_env
+from smart_fashion.router import build_fashion_router
+from smart_fashion.trend_radar import fetch_trends, summarize_week, trend_store
+from tryon.router import build_tryon_router
 
-app = FastAPI(title='FitSync AI')
+load_service_env()
+
+
+async def _trend_scheduler_loop() -> None:
+    """Run Trend Radar refresh daily at 03:13 MYT (and weekly summary on Mondays)."""
+    myt = ZoneInfo("Asia/Kuala_Lumpur")
+    while True:
+        now = datetime.now(myt)
+        next_run = now.replace(hour=3, minute=13, second=0, microsecond=0)
+        if next_run <= now:
+            next_run += timedelta(days=1)
+        await asyncio.sleep(max(1.0, (next_run - now).total_seconds()))
+        await asyncio.to_thread(fetch_trends, None, trend_store)
+        if datetime.now(myt).weekday() == 0:
+            await asyncio.to_thread(summarize_week, trend_store)
+
+
+@asynccontextmanager
+async def _lifespan(_app: FastAPI):
+    task: asyncio.Task | None = None
+    if os.getenv("ENABLE_TREND_SCHEDULER", "0") == "1":
+        task = asyncio.create_task(_trend_scheduler_loop())
+    try:
+        yield
+    finally:
+        if task is not None:
+            task.cancel()
+
+
+app = FastAPI(
+    title='FitSync AI & Smart Fashion IoT Server',
+    version='1.4.0',
+    description=(
+        'FitSync central FastAPI service hosting Modules 1–3 legacy endpoints and '
+        'Module 4 versioned IoT (/api/v1/iot/*) + Smart Fashion AI (/api/v1/fashion/*) APIs.'
+    ),
+    lifespan=_lifespan,
+)
 app.add_middleware(CORSMiddleware, allow_origins=os.getenv('ALLOW_ORIGINS', '*').split(','),
                    allow_methods=['*'], allow_headers=['*'])
+app.include_router(build_iot_router())
+app.include_router(build_fashion_router())
+app.include_router(build_tryon_router())
 
 
 def flatten_on_white(img: Image.Image) -> Image.Image:

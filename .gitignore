@@ -46,3 +46,8 @@ fitsynnpc-main/
 
 # Local backups of the RunPod worker
 runpod-worker/_backup*/
+
+# ESP32-CAM local Wi-Fi / pairing config and PlatformIO build artifacts
+hardware/esp32-cam/include/fitsync_config.h
+hardware/esp32-cam/.pio/
+

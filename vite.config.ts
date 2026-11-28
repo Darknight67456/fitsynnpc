@@ -6,6 +6,11 @@ import path from 'node:path'
 import type { IncomingMessage, ServerResponse } from 'node:http'
 import { FashnError, handleTryOn } from './supabase/functions/fashn-tryon/fashn.ts'
 
+// Dev-server proxy targets for the FastAPI central server and a local Supabase stack.
+const AI_TARGET = process.env.VITE_PROXY_AI_TARGET || 'http://127.0.0.1:8000'
+const DEV_SUPA_TARGET = process.env.VITE_PROXY_SUPABASE_TARGET || 'http://127.0.0.1:54321'
+const AI_PATHS = ['/api', '/health', '/embed', '/tag', '/assist', '/recommend', '/color-match', '/color-score', '/color-selfie', '/undertone']
+
 const isLocal = (req: IncomingMessage) => ['127.0.0.1', '::1', '::ffff:127.0.0.1'].includes(req.socket.remoteAddress ?? '')
 
 function readBody(req: IncomingMessage, limit: number): Promise<Buffer> {
@@ -114,7 +119,20 @@ export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, process.cwd(), '')
   return {
     plugins: [react(), tailwindcss(), liveTryOnDevWriter(), fashnDevProxy(env.FASHN_API_KEY)],
-    // Files written by the batch step must not reload the page that is running it.
-    server: { watch: { ignored: ['**/public/live-tryon/**'] } },
+    server: {
+      host: true,
+      port: 5173,
+      allowedHosts: true,
+      // Files written by the batch step must not reload the page that is running it.
+      watch: { ignored: ['**/public/live-tryon/**'] },
+      proxy: {
+        ...Object.fromEntries(AI_PATHS.map(p => [p, { target: AI_TARGET, changeOrigin: true }])),
+        '/_dev_supabase': {
+          target: DEV_SUPA_TARGET,
+          changeOrigin: true,
+          rewrite: (p: string) => p.replace(/^\/_dev_supabase/, ''),
+        },
+      },
+    },
   }
 })

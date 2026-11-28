@@ -12,3 +12,7 @@ uvicorn[standard]
 python-multipart
 google-genai
 anthropic
+requests
+httpx
+pytest
+
