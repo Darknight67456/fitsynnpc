@@ -11,6 +11,7 @@ from __future__ import annotations
 import json
 import os
 import threading
+import time
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any, Literal
@@ -222,6 +223,9 @@ class CatalogItemRecord:
         }
 
 
+SUPABASE_CACHE_TTL_S = 60.0
+
+
 class CatalogStore:
     """Thread-safe catalog store supporting Supabase `catalog_items`, in-memory overrides, and local demo JSON."""
 
@@ -230,12 +234,16 @@ class CatalogStore:
         self._override_items: dict[str, CatalogItemRecord] | None = None
         self._local_json_cache: list[CatalogItemRecord] | None = None
         self._change_listeners: list[Any] = []
+        # Short-lived copy of the Supabase result, so one request touching many trends
+        # (Trend Radar, chat) reads the table once instead of once per keyword.
+        self._supabase_cache: tuple[float, list[CatalogItemRecord] | None] | None = None
 
     def add_change_listener(self, cb: Any) -> None:
         with self._lock:
             self._change_listeners.append(cb)
 
     def _notify_changed(self) -> None:
+        self._supabase_cache = None
         for cb in list(self._change_listeners):
             try:
                 cb()
@@ -379,7 +387,12 @@ class CatalogStore:
         with self._lock:
             if self._override_items is not None:
                 return list(self._override_items.values())
-        supa = self._load_supabase_items()
+        cached = self._supabase_cache
+        if cached is not None and time.monotonic() - cached[0] < SUPABASE_CACHE_TTL_S:
+            supa = cached[1]
+        else:
+            supa = self._load_supabase_items()
+            self._supabase_cache = (time.monotonic(), supa)
         if supa is not None:
             return supa
         return self._load_local_demo_json()

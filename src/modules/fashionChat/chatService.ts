@@ -73,6 +73,8 @@ export interface TrendVisual {
   cover_image_url: string | null
   cover_type: TrendCoverType
   items: TrendVisualItem[]
+  /** AI-generated editorial illustrations for this trend. */
+  gallery_urls?: string[]
 }
 
 export interface TrendNote {

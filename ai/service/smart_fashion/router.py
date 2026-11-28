@@ -26,7 +26,7 @@ from .key_config import (
     verify_admin_key_if_required,
 )
 from .pipeline import MODEL_VERSION, inspect_weights_status, run_fashion_analysis_pipeline
-from .trend_images import invalidate_user_trend_visuals, resolve_trend_visuals
+from .trend_images import _load_caller_wardrobe, invalidate_user_trend_visuals, resolve_trend_visuals
 from .trend_radar import TrendsResponse, fetch_trends, summarize_week, trend_store
 from .schemas import (
     AnalysisListItem,
@@ -379,6 +379,8 @@ def build_fashion_router(store: IoTStore = iot_store) -> APIRouter:
                 bearer_token = raw_tok
 
         resp = trend_store.get_response(lang=lang)
+        # Load the caller's wardrobe once for all keywords (it used to be fetched per keyword).
+        wardrobe = _load_caller_wardrobe(user.user_id, bearer_token) if resp.keywords else []
         enriched = [
             kw.model_copy(
                 update={
@@ -386,6 +388,7 @@ def build_fashion_router(store: IoTStore = iot_store) -> APIRouter:
                         kw.keyword,
                         user_id=user.user_id,
                         bearer_token=bearer_token,
+                        wardrobe_items=wardrobe,
                     )
                 }
             )

@@ -52,6 +52,8 @@ class TrendVisual(BaseModel):
     cover_image_url: str | None = None
     cover_type: CoverType
     items: list[TrendVisualItem] = Field(default_factory=list)
+    # AI-generated editorial illustrations for this trend (public URLs), shown as a gallery.
+    gallery_urls: list[str] = Field(default_factory=list)
 
 
 @dataclass
@@ -79,6 +81,29 @@ def get_illustrations_dir() -> Path:
     if env_dir:
         return Path(env_dir)
     return _REPO_ROOT / "public" / "trends" / "illustrations"
+
+
+def trend_slug(keyword: str) -> str:
+    """File-name stem for a trend's illustrations, e.g. 'old money style' -> 'old_money_style'."""
+    return re.sub(r"[^a-z0-9]+", "_", keyword.strip().lower()).strip("_")
+
+
+def trend_illustration_files(keyword: str, configured: str | None = None) -> list[str]:
+    """Existing illustration files for a trend: the configured one, then `<slug>.jpg`, `<slug>_N.jpg`."""
+    folder = get_illustrations_dir()
+    if not folder.is_dir():
+        return []
+    names: list[str] = []
+    if configured and (folder / configured).is_file():
+        names.append(configured)
+    slug = trend_slug(keyword)
+    pattern = re.compile(rf"^{re.escape(slug)}(_\d+)?\.(jpg|jpeg|png|webp)$")
+    extra = sorted(
+        (p.name for p in folder.iterdir() if p.is_file() and pattern.match(p.name)),
+        key=lambda n: (len(n), n),
+    )
+    names.extend(n for n in extra if n not in names)
+    return names
 
 
 def _norm_token(value: str | None) -> str:
@@ -347,7 +372,8 @@ def resolve_trend_visuals(
 
     cfg = TREND_KEYWORDS.get(kw_clean) or TREND_KEYWORDS.get(kw_clean.lower())
     rule: dict[str, Any] = dict(cfg.get("match") or {}) if cfg else {}
-    illustration_file: str | None = cfg.get("illustration") if cfg else None
+    illustration_files = trend_illustration_files(kw_clean, cfg.get("illustration") if cfg else None)
+    gallery_urls = [f"/trends/illustrations/{name}" for name in illustration_files]
 
     # 1. Load strictly the caller's own wardrobe items (never another user's)
     caller_wardrobe = wardrobe_items if wardrobe_items is not None else _load_caller_wardrobe(user_id, bearer_token)
@@ -401,21 +427,18 @@ def resolve_trend_visuals(
             cover_image_url=top_item.thumb_url,
             cover_type="wardrobe" if top_item.source == "wardrobe" else "catalog",
             items=items_out,
+            gallery_urls=gallery_urls,
         )
     else:
         # 4. No garment match -> check curated editorial illustration fallback -> neutral none
-        cover_url: str | None = None
-        cover_type: CoverType = "none"
-        if illustration_file:
-            ill_path = get_illustrations_dir() / illustration_file
-            if ill_path.exists() and ill_path.is_file():
-                cover_type = "illustration"
-                cover_url = f"/trends/illustrations/{illustration_file}"
+        cover_url: str | None = gallery_urls[0] if gallery_urls else None
+        cover_type: CoverType = "illustration" if cover_url else "none"
         visual = TrendVisual(
             keyword=kw_clean,
             cover_image_url=cover_url,
             cover_type=cover_type,
             items=[],
+            gallery_urls=gallery_urls,
         )
 
     if use_cache and wardrobe_items is None:

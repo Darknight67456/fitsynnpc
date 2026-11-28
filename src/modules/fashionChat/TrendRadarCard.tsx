@@ -239,6 +239,7 @@ export default function TrendRadarCard({
               const sourceTag = coverTagLabel(visual?.cover_type, t)
               const isExpanded = expandedKeyword === row.keyword
               const matchedItems = (visual?.items ?? []).slice(0, 4)
+              const gallery = visual?.gallery_urls ?? []
               const firstLetter = (displayLabel.trim()[0] || '?').toUpperCase()
 
               return (
@@ -280,6 +281,32 @@ export default function TrendRadarCard({
 
                   {isExpanded && (
                     <div className='mt-3 space-y-2.5 pl-0 sm:pl-[68px]'>
+                      {gallery.length > 0 && (
+                        <div>
+                          <div className='flex gap-2 overflow-x-auto pb-1' role='list' aria-label={`${displayLabel} illustrations`}>
+                            {gallery.map((url, i) => (
+                              <a
+                                key={url}
+                                href={url}
+                                target='_blank'
+                                rel='noreferrer'
+                                role='listitem'
+                                className='shrink-0 overflow-hidden rounded-lg border border-[var(--studio-hairline)] bg-[var(--studio-canvas)]'
+                              >
+                                <img
+                                  src={url}
+                                  alt={`${displayLabel} ${i + 1}`}
+                                  loading='lazy'
+                                  className='h-36 w-[108px] object-cover sm:h-40 sm:w-[120px]'
+                                />
+                              </a>
+                            ))}
+                          </div>
+                          <p className='mt-1 text-[10px] text-[var(--studio-muted)]'>
+                            {lang === 'ms' ? 'Ilustrasi dijana AI, sebagai inspirasi sahaja.' : 'AI-generated illustrations, for inspiration only.'}
+                          </p>
+                        </div>
+                      )}
                       {matchedItems.length > 0 ? (
                         <div className='grid grid-cols-1 gap-2.5 sm:grid-cols-2'>
                           {matchedItems.map(item => {
