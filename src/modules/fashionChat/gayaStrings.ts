@@ -73,6 +73,12 @@ export interface GayaStringBundle {
     formality: string
     weather: string
   }
+  criteriaStatus: {
+    pass: string
+    caution: string
+    fail: string
+  }
+  sendingLabel: string
   trendTitle: string
   trendSubtitle: string
   trendLastUpdated: string
@@ -150,6 +156,8 @@ export const GAYA_STRINGS: Record<GayaUiLang, GayaStringBundle> = {
       formality: 'Formality',
       weather: 'Weather',
     },
+    criteriaStatus: { pass: 'Good', caution: 'Check', fail: 'Not a fit' },
+    sendingLabel: 'Sending your message',
     trendTitle: 'Malaysian Trend Radar',
     trendSubtitle: 'What people in Malaysia searched for on Google over the last 4 weeks.',
     trendLastUpdated: 'Last updated',
@@ -244,6 +252,8 @@ export const GAYA_STRINGS: Record<GayaUiLang, GayaStringBundle> = {
       formality: 'Tahap formal',
       weather: 'Cuaca',
     },
+    criteriaStatus: { pass: 'Sesuai', caution: 'Semak', fail: 'Kurang sesuai' },
+    sendingLabel: 'Menghantar mesej anda',
     trendTitle: 'Radar Trend Malaysia',
     trendSubtitle: 'Apa yang orang Malaysia cari di Google dalam 4 minggu lepas.',
     trendLastUpdated: 'Dikemas kini',

@@ -25,6 +25,7 @@ import hashlib
 import json
 import logging
 import os
+import re
 import threading
 import time
 from dataclasses import dataclass, field
@@ -562,6 +563,50 @@ def _evaluate_weather(items: list[GroundedItem], weather: str, lang: str) -> tup
     )
 
 
+# Garments that suit an occasion beyond formality: (occasion words, preferred words, avoided words).
+_OCCASION_FIT: tuple[tuple[tuple[str, ...], tuple[str, ...], tuple[str, ...]], ...] = (
+    (
+        ("kenduri", "kahwin", "perkahwinan", "nikah", "bersanding", "resepsi", "raya", "rumah terbuka", "open house"),
+        ("baju kurung", "baju_kurung", "kurung", "baju melayu", "kebaya", "batik", "songket", "jubah"),
+        ("graphic", "cargo", "sweatpants", "denim", "jeans", "crop", "mini", "off-shoulder", "halter"),
+    ),
+    (
+        ("interview", "temuduga", "office", "pejabat", "corporate", "mesyuarat", "presentation", "pembentangan"),
+        ("blazer", "button", "shirt", "blouse", "trousers", "slack", "polo", "knit", "cardigan"),
+        ("graphic", "cargo", "sweatpants", "crop", "mini", "halter", "off-shoulder", "sari", "lehenga"),
+    ),
+    (
+        ("pantai", "beach"),
+        ("linen", "shirt", "shorts", "sundress", "camp", "t-shirt", "tshirt", "skirt"),
+        ("outerwear", "jacket", "coat", "sweatpants", "knit", "sweater", "wool", "gown", "heel"),
+    ),
+)
+_PLACEHOLDER_NAME = re.compile(r"^(top|bottom|dress|outerwear|shoes|accessory|item)\s+[0-9a-f]{6}$", re.I)
+
+
+# Names that describe a complete outfit on their own, so no separate bottom is added.
+_FULL_OUTFIT_WORDS = ("baju kurung", "baju_kurung", "jubah", "sari", "lehenga", "salwar", "kameez", " set", "sarong", "skirt", "trousers", "dress", "gown", "choli")
+
+
+def _is_full_outfit(c: GroundedItem) -> bool:
+    text = f" {c.name} {c.subtype or ''}".lower()
+    return c.category == "dress" or any(w in text for w in _FULL_OUTFIT_WORDS)
+
+
+def _occasion_fit_bonus(c: GroundedItem, occasion_label: str) -> float:
+    occasion = (occasion_label or "").lower()
+    text = f"{c.name} {c.subtype or ''} {c.category}".lower()
+    for occasion_words, preferred, avoided in _OCCASION_FIT:
+        if any(w in occasion for w in occasion_words):
+            if any(w in text for w in avoided):
+                return -20.0
+            if any(w in text for w in preferred):
+                # A matching complete set (kebaya with sarong) beats a lone top.
+                return 24.0 if _is_full_outfit(c) else 18.0
+            return 0.0
+    return 0.0
+
+
 def _rank_candidates(
     active_items: list[GroundedItem],
     candidates: list[GroundedItem],
@@ -575,7 +620,8 @@ def _rank_candidates(
     active_cats = {i.category for i in active_items}
     style_fn = compat.pair_score if compat.available() else None
 
-    pool = [c for c in candidates if c.id and c.id not in active_ids]
+    # Catalog rows still named like "Outerwear 519833" look broken to people; leave them out.
+    pool = [c for c in candidates if c.id and c.id not in active_ids and not _PLACEHOLDER_NAME.match(c.name.strip())]
     if not pool:
         return [], []
 
@@ -612,7 +658,8 @@ def _rank_candidates(
             weather_bonus = 8.0
 
         cat_bonus = 10.0 if parsed.requested_categories and c.category in parsed.requested_categories else 0.0
-        total = max(0.0, min(100.0, 0.45 * c_score + 0.45 * f_score + style_bonus + weather_bonus + cat_bonus))
+        fit_bonus = _occasion_fit_bonus(c, parsed.occasion_label)
+        total = max(0.0, min(100.0, 0.45 * c_score + 0.45 * f_score + style_bonus + weather_bonus + cat_bonus + fit_bonus))
         return total, c_score, scheme, color_reason
 
     def sort_key(pair: tuple[tuple[float, int, str, str], GroundedItem]) -> tuple[float, int]:
@@ -684,11 +731,16 @@ def _rank_candidates(
     rec_items: list[ChatRecommendedItem] = []
     if not active_items:
         # Build a balanced outfit across core categories
-        desired_order = (
-            list(parsed.requested_categories)
-            if parsed.requested_categories
-            else ["top", "bottom", "outerwear", "shoes", "dress", "accessory"]
-        )
+        occasion = (parsed.occasion_label or "").lower()
+        festive_words = _OCCASION_FIT[0][0]
+        occasion_is_festive = any(w in occasion for w in festive_words)
+        if parsed.requested_categories:
+            desired_order = list(parsed.requested_categories)
+        elif occasion_is_festive:
+            # Try complete outfits first (baju kurung, kebaya sets) when the occasion calls for them.
+            desired_order = ["dress", "top", "bottom", "outerwear", "shoes", "accessory"]
+        else:
+            desired_order = ["top", "bottom", "outerwear", "shoes", "dress", "accessory"]
         chosen_so_far: list[GroundedItem] = []
         for cat in desired_order:
             cat_pool = [c for c in pool if c.category == cat]
@@ -696,11 +748,18 @@ def _rank_candidates(
                 continue
             if cat == "dress" and any(x.category in ("top", "bottom") for x in chosen_so_far):
                 continue
+            if cat in ("bottom", "dress") and any(x.category == "top" and _is_full_outfit(x) for x in chosen_so_far):
+                continue
+            if cat in ("top", "bottom") and any(x.category == "dress" for x in chosen_so_far):
+                continue
             ranked = sorted(
                 ((candidate_score(c, chosen_so_far), c) for c in cat_pool),
                 key=sort_key,
             )
             (total, c_score, scheme, color_reason), pick = ranked[0]
+            # Even the best piece in this category does not suit the occasion (a coat for the beach).
+            if _occasion_fit_bonus(pick, parsed.occasion_label) < 0:
+                continue
             chosen_so_far.append(pick)
             rec_items.append(
                 ChatRecommendedItem(

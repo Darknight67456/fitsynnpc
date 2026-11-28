@@ -9,12 +9,7 @@ interface GayaLauncherProps {
   lang: GayaUiLang
 }
 
-/**
- * Floating bottom-right Gaya launcher button visible across all FitSync Studio modes.
- * - 56 px circular Gaya tudung avatar with 3 px #1F2A24 ring.
- * - Desktop hover reveals a plain "Gaya" text label to the left of the button.
- * - Hides while the chat drawer is open, restores focus on close, and binds the `G` key.
- */
+/** Floating Gaya button: hides while the drawer is open, takes focus back on close, opens with `G`. */
 export default function GayaLauncher({
   open,
   onOpen,
@@ -25,7 +20,6 @@ export default function GayaLauncher({
   const btnRef = useRef<HTMLButtonElement | null>(null)
   const wasOpenRef = useRef(open)
 
-  // Restore keyboard focus to the launcher when the Gaya drawer closes
   useEffect(() => {
     if (wasOpenRef.current && !open) {
       btnRef.current?.focus()
@@ -33,7 +27,7 @@ export default function GayaLauncher({
     wasOpenRef.current = open
   }, [open])
 
-  // Global keyboard shortcut: press 'G' when not typing inside a form field
+  // `G` opens Gaya, except while the user is typing in a field.
   useEffect(() => {
     function onKeyDown(e: KeyboardEvent) {
       if (open) return

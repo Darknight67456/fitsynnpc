@@ -726,3 +726,22 @@ def test_20_trends_endpoint_bm_summary_and_refresh_admin_403(monkeypatch: pytest
     assert r_ok.status_code == 200
     assert r_ok.json()["ok"] is True
 
+
+
+def test_occasion_fit_prefers_malaysian_wear_for_kenduri_and_skips_placeholder_names():
+    kurung = chat_service.GroundedItem(id="c1", name="Maroon Baju Kurung", category="dress", subtype="baju_kurung")
+    graphic = chat_service.GroundedItem(id="c2", name="Green Graphic T-Shirt", category="top")
+    jacket = chat_service.GroundedItem(id="c3", name="Dark Denim Jacket", category="outerwear")
+    assert chat_service._occasion_fit_bonus(kurung, "majlis kahwin") > 0
+    assert chat_service._occasion_fit_bonus(graphic, "kenduri") < 0
+    assert chat_service._occasion_fit_bonus(jacket, "beach") < 0
+    assert chat_service._occasion_fit_bonus(kurung, "smart-casual") == 0
+    assert chat_service._PLACEHOLDER_NAME.match("Outerwear 519833")
+    assert chat_service._PLACEHOLDER_NAME.match("Top 0395f0")
+    assert not chat_service._PLACEHOLDER_NAME.match("Navy Capelet Top")
+
+
+def test_full_outfit_detection_for_sets():
+    assert chat_service._is_full_outfit(chat_service.GroundedItem(id="k", name="Maroon Kebaya with Batik Sarong", category="top"))
+    assert chat_service._is_full_outfit(chat_service.GroundedItem(id="b", name="Navy Baju Kurung", category="top", subtype="baju_kurung"))
+    assert not chat_service._is_full_outfit(chat_service.GroundedItem(id="p", name="Green Cable-Knit Polo", category="top"))

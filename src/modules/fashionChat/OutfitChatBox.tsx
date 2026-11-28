@@ -130,7 +130,7 @@ export default function OutfitChatBox({
     entriesRef.current = entries
   }, [entries])
 
-  // Clear or switch thread cleanly whenever auth session changes (e.g. logout)
+  // A different user (or logout) must never see the previous user's thread.
   useEffect(() => {
     if (prevStorageKeyRef.current === storageKey) return
     const oldKey = prevStorageKeyRef.current
@@ -140,7 +140,7 @@ export default function OutfitChatBox({
         try {
           sessionStorage.removeItem(oldKey)
         } catch {
-          // ignore storage errors
+          // Storage blocked: nothing was stored to remove.
         }
       }
       Promise.resolve().then(() => setEntries([]))
@@ -155,13 +155,14 @@ export default function OutfitChatBox({
     try {
       sessionStorage.setItem(storageKey, JSON.stringify(entries.slice(-16)))
     } catch {
-      // ignore storage quota errors
+      // Over quota or blocked: the thread still lives in memory for this visit.
     }
   }, [entries, storageKey])
 
   useEffect(() => {
     if (open && drawerTab === 'chat') {
-      endRef.current?.scrollIntoView({ behavior: 'smooth', block: 'end' })
+      const reduce = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
+      endRef.current?.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'end' })
     }
   }, [entries, open, sending, drawerTab])
 
@@ -262,15 +263,15 @@ export default function OutfitChatBox({
         }
         setEntries(prev => [...prev, assistantEntry])
       } catch (err) {
-        setError(err instanceof Error ? err.message : 'Could not reach Gaya right now.')
+        setError(err instanceof Error && err.message ? err.message : t.fallbackUnavailable)
       } finally {
         setSending(false)
       }
     },
-    [input, sending, sessionId, activeOutfitIds, consentGemini, langPref, onResolvedLang]
+    [input, sending, sessionId, activeOutfitIds, consentGemini, langPref, onResolvedLang, t.fallbackUnavailable]
   )
 
-  // Consume external keyword/trend prompt when opened from TrendRadarCard
+  // A prompt handed over from Trend Radar is sent once, as soon as the drawer opens.
   useEffect(() => {
     if (!open || !pendingPrompt) return
     const q = pendingPrompt
@@ -287,7 +288,7 @@ export default function OutfitChatBox({
       try {
         sessionStorage.removeItem(storageKey)
       } catch {
-        // ignore
+        // Storage blocked: the in-memory thread is already cleared.
       }
     }
   }
@@ -384,14 +385,15 @@ export default function OutfitChatBox({
                 value={input}
                 onChange={e => setInput(e.target.value)}
                 placeholder={t.inputPlaceholder}
+                aria-label={t.inputPlaceholder}
                 maxLength={1000}
-                disabled={sending}
                 className='min-w-0 flex-1 rounded-xl border border-[var(--studio-hairline)] bg-[var(--studio-canvas)] px-3.5 py-2.5 text-sm text-[var(--studio-ink)] placeholder:text-[var(--studio-muted)] focus:bg-white'
               />
               <button
                 id='gaya-chat-send'
                 type='submit'
                 disabled={sending || !input.trim()}
+                aria-label={sending ? t.sendingLabel : undefined}
                 className='studio-btn-primary shrink-0 px-4 py-2.5 text-sm'
               >
                 {sending ? '…' : t.send}
@@ -403,7 +405,6 @@ export default function OutfitChatBox({
       }
     >
       <div className='flex flex-col space-y-4'>
-        {/* Context Label + Auto|BM|EN Switch + Chat|Trend Tabs */}
         <div className='space-y-2.5 border-b border-[var(--studio-hairline)] pb-3.5'>
           <div className='flex flex-wrap items-center justify-between gap-2'>
             <p className='text-xs font-medium text-[var(--studio-ink)]'>{contextLabel}</p>
@@ -496,7 +497,6 @@ export default function OutfitChatBox({
           )}
         </div>
 
-        {/* DRAWER TAB 2: TREND RADAR */}
         {drawerTab === 'trends' && (
           <TrendRadarCard
             lang={uiLang}
@@ -508,7 +508,6 @@ export default function OutfitChatBox({
           />
         )}
 
-        {/* DRAWER TAB 1: CHAT */}
         {drawerTab === 'chat' && (
           <>
             {entries.length === 0 && (
@@ -526,7 +525,7 @@ export default function OutfitChatBox({
                 </div>
 
                 <div className='space-y-1.5 pl-[38px]'>
-                  <p className='text-[11px] font-medium uppercase tracking-wider text-[var(--studio-muted)]'>
+                  <p className='text-xs font-medium text-[var(--studio-muted)]'>
                     {t.quickPromptsHeading}
                   </p>
                   <div className='flex flex-wrap gap-1.5'>
@@ -546,7 +545,7 @@ export default function OutfitChatBox({
               </div>
             )}
 
-            <div className='space-y-4'>
+            <div className='space-y-4' role='log' aria-live='polite' aria-relevant='additions'>
               {entries.map((entry, idx) => {
                 if (entry.role === 'user') {
                   return (
@@ -609,7 +608,9 @@ export default function OutfitChatBox({
                             />
                             <div className='min-w-0'>
                               <span className='font-semibold text-[var(--studio-ink)]'>
-                                {msgStrings.criteriaLabels[c.aspect]}:{' '}
+                                {msgStrings.criteriaLabels[c.aspect]}
+                                {' · '}
+                                {msgStrings.criteriaStatus[c.status]}:{' '}
                               </span>
                               <span className='text-[var(--studio-muted)]'>{c.note}</span>
                             </div>
@@ -618,7 +619,7 @@ export default function OutfitChatBox({
                       </div>
                     )}
 
-                    {/* Informational Malaysian Trend Notes + user wardrobe quick picks (never alters verdict) */}
+                    {/* Trend notes are informational; they never change the verdict. */}
                     {res && res.trend_notes && res.trend_notes.length > 0 && (
                       <div className='space-y-2'>
                         {res.trend_notes.map(tn => (
@@ -659,7 +660,7 @@ export default function OutfitChatBox({
                                       )}
                                       <span className='max-w-[140px] truncate'>{wLabel}</span>
                                       <span className='text-[10px] text-[var(--studio-pine)]'>
-                                        · {wItem.tryon_supported ? msgStrings.tryOn : msgStrings.save}
+                                        · {wItem.tryon_supported ? msgStrings.tryOn : msgStrings.wearIn3D}
                                       </span>
                                     </button>
                                   )
@@ -673,7 +674,7 @@ export default function OutfitChatBox({
 
                     {res && res.recommended_items.length > 0 && (
                       <div className='space-y-2'>
-                        <p className='text-[11px] font-medium uppercase tracking-wider text-[var(--studio-muted)]'>
+                        <p className='text-xs font-medium text-[var(--studio-muted)]'>
                           {res.swaps.length > 0 ? msgStrings.swapsHeading : msgStrings.picksHeading}
                         </p>
                         <div className='flex gap-2.5 overflow-x-auto pb-1'>
@@ -691,7 +692,7 @@ export default function OutfitChatBox({
                                     {thumb ? (
                                       <img
                                         src={thumb}
-                                        alt={rec.name}
+                                        alt={''}
                                         className='h-12 w-10 shrink-0 rounded-md border border-[var(--studio-hairline)] bg-white object-cover'
                                       />
                                     ) : (
@@ -727,7 +728,7 @@ export default function OutfitChatBox({
                                       }}
                                       className='studio-btn-secondary flex-1 px-2.5 py-1.5 text-xs'
                                     >
-                                      {res.language === 'ms' ? 'Simpan' : 'Save'}
+                                      {msgStrings.wearIn3D}
                                     </button>
                                   ) : (
                                     <>
