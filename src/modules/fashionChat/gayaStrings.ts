@@ -82,6 +82,9 @@ export interface GayaStringBundle {
   trendLoading: string
   trendRefreshing: string
   trendTapHint: string
+  trendScaleHint: string
+  trendShowLow: (count: number) => string
+  trendHideLow: string
   trendDefaultOccasion: string
   trendKeywordLabels: Record<string, string>
   trendLabels: {
@@ -148,14 +151,17 @@ export const GAYA_STRINGS: Record<GayaUiLang, GayaStringBundle> = {
       weather: 'Weather',
     },
     trendTitle: 'Malaysian Trend Radar',
-    trendSubtitle: 'Google Trends MY · informational signal only',
+    trendSubtitle: 'What people in Malaysia searched for on Google over the last 4 weeks.',
     trendLastUpdated: 'Last updated',
     trendStaleWarning: 'Trend data may be outdated.',
-    trendWeeklyHeading: 'Weekly summary',
+    trendWeeklyHeading: 'This week in short',
     trendEmpty: 'No trend data fetched yet.',
     trendLoading: 'Loading Malaysian fashion trends…',
     trendRefreshing: 'Fetching the latest Google Trends data…',
-    trendTapHint: 'Tap a keyword to see matching pieces and try them on.',
+    trendTapHint: 'Tap a style to see pieces you can try on.',
+    trendScaleHint: 'The most searched style scores 100. The % is the change from the 4 weeks before.',
+    trendShowLow: (count: number) => `Show ${count} less-searched styles`,
+    trendHideLow: 'Hide less-searched styles',
     trendDefaultOccasion: 'smart casual',
     trendKeywordLabels: {
       'baju kurung moden': 'Baju Kurung Moden',
@@ -239,14 +245,17 @@ export const GAYA_STRINGS: Record<GayaUiLang, GayaStringBundle> = {
       weather: 'Cuaca',
     },
     trendTitle: 'Radar Trend Malaysia',
-    trendSubtitle: 'Google Trends MY · maklumat tambahan sahaja',
+    trendSubtitle: 'Apa yang orang Malaysia cari di Google dalam 4 minggu lepas.',
     trendLastUpdated: 'Dikemas kini',
     trendStaleWarning: 'Data trend mungkin sudah lapuk.',
-    trendWeeklyHeading: 'Ringkasan mingguan',
+    trendWeeklyHeading: 'Ringkasan minggu ini',
     trendEmpty: 'Tiada data trend dimuat turun lagi.',
     trendLoading: 'Memuatkan trend fesyen Malaysia…',
     trendRefreshing: 'Sedang mengambil data Google Trends terkini…',
-    trendTapHint: 'Ketik kata kunci untuk lihat item sepadan dan cuba pakai.',
+    trendTapHint: 'Ketik satu gaya untuk lihat pakaian yang boleh dicuba.',
+    trendScaleHint: 'Gaya paling dicari mendapat skor 100. Peratus ialah perubahan berbanding 4 minggu sebelumnya.',
+    trendShowLow: (count: number) => `Tunjuk ${count} gaya kurang dicari`,
+    trendHideLow: 'Sembunyi gaya kurang dicari',
     trendDefaultOccasion: 'smart casual',
     trendKeywordLabels: {
       'baju kurung moden': 'Baju Kurung Moden',

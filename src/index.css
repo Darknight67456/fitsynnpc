@@ -49,6 +49,11 @@ body {
   outline-offset: 2px;
 }
 
+/* Tailwind's reset gives buttons the arrow cursor; clickable things show the hand. */
+:where(button:not(:disabled), [role='button'], [role='tab'], summary, select, label[for]) {
+  cursor: pointer;
+}
+
 /* FitSync Studio predefined surface & control classes (single-level hierarchy, tactile finish) */
 .studio-shell {
   background:

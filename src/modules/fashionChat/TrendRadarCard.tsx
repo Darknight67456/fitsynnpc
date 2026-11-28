@@ -1,15 +1,7 @@
 import { useEffect, useState } from 'react'
 import {
-  PolarAngleAxis,
-  PolarGrid,
-  Radar,
-  RadarChart,
-  ResponsiveContainer,
-  Tooltip,
-} from 'recharts'
-import {
   fetchFashionTrends,
-  type TrendCoverType,
+  type TrendKeywordItem,
   type TrendLabel,
   type TrendsResponse,
   type TrendVisualItem,
@@ -47,17 +39,6 @@ function formatDateMY(iso: string | null, lang: GayaUiLang): string {
     hour: '2-digit',
     minute: '2-digit',
   })
-}
-
-function shortAxisLabel(keyword: string): string {
-  return keyword.length > 11 ? `${keyword.slice(0, 10)}…` : keyword
-}
-
-function coverTagLabel(coverType: TrendCoverType | undefined, t: (typeof GAYA_STRINGS)['en']): string | null {
-  if (coverType === 'wardrobe') return t.inYourWardrobe
-  if (coverType === 'catalog') return t.catalog
-  if (coverType === 'illustration') return t.illustration
-  return null
 }
 
 function TrendThumb({
@@ -108,6 +89,7 @@ export default function TrendRadarCard({
   const [error, setError] = useState('')
   const [expandedKeyword, setExpandedKeyword] = useState<string | null>(null)
   const [savedIds, setSavedIds] = useState<Set<string>>(() => new Set())
+  const [showLow, setShowLow] = useState(false)
 
   useEffect(() => {
     let cancelled = false
@@ -139,16 +121,11 @@ export default function TrendRadarCard({
     }
   }, [lang, t.trendEmpty])
 
-  const topSix = (data?.keywords ?? []).slice(0, 6).map(item => {
-    const label = t.trendKeywordLabels[item.keyword] || item.keyword
-    return {
-      subject: shortAxisLabel(label),
-      fullKeyword: label,
-      score: item.trend_score,
-    }
-  })
-
-  const visibleRows = (data?.keywords ?? []).slice(0, compact ? 8 : 15)
+  const rows = data?.keywords ?? []
+  // Styles with almost no searches go behind a toggle so the list leads with what people search.
+  const popularRows = rows.filter(row => row.label !== 'Low')
+  const lowRows = rows.filter(row => row.label === 'Low')
+  const hasRows = rows.length > 0
   const effectiveOccasion = occasion?.trim() || t.trendDefaultOccasion
 
   function handleToggleRow(keyword: string) {
@@ -174,6 +151,161 @@ export default function TrendRadarCard({
     } else {
       onSelectKeyword(keyword)
     }
+  }
+
+  function renderRow(row: TrendKeywordItem) {
+    const pct = Math.round(row.momentum * 100)
+    const sign = pct > 0 ? '+' : ''
+    const visual = row.visual ?? null
+    const displayLabel = t.trendKeywordLabels[row.keyword] || row.keyword
+    const isExpanded = expandedKeyword === row.keyword
+    const matchedItems = (visual?.items ?? []).slice(0, 4)
+    const gallery = visual?.gallery_urls ?? []
+    const firstLetter = (displayLabel.trim()[0] || '?').toUpperCase()
+
+    return (
+      <div key={row.keyword} className='py-2.5'>
+        <button
+          type='button'
+          aria-expanded={isExpanded}
+          onClick={() => handleToggleRow(row.keyword)}
+          className='flex w-full items-center gap-3 text-left transition hover:opacity-85'
+        >
+          <TrendThumb
+            src={visual?.cover_type === 'none' ? null : visual?.cover_image_url}
+            alt={displayLabel}
+            fallbackLetter={firstLetter}
+            sizeClass='h-12 w-12 sm:h-14 sm:w-14'
+          />
+
+          <div className='min-w-0 flex-1'>
+            <div className='flex items-baseline justify-between gap-2'>
+              <span className='truncate text-sm font-semibold text-[var(--studio-ink)]'>
+                {displayLabel}
+              </span>
+              <span className='shrink-0 text-xs tabular-nums text-[var(--studio-ink)]'>
+                {row.trend_score}
+              </span>
+            </div>
+            <div className='mt-1.5 h-1.5 w-full overflow-hidden rounded-full bg-[var(--studio-stone)]' aria-hidden='true'>
+              <div
+                className='h-full rounded-full bg-[var(--studio-pine)]'
+                style={{ width: `${Math.max(row.trend_score, 2)}%` }}
+              />
+            </div>
+
+            <div className='mt-1 flex flex-wrap items-center gap-x-2.5 gap-y-0.5 text-[11px]'>
+              <span className={`font-medium ${momentumTone(row.label)}`}>
+                {t.trendLabels[row.label]}
+                {pct !== 0 ? ` (${sign}${pct}%)` : ''}
+              </span>
+            </div>
+          </div>
+        </button>
+
+        {isExpanded && (
+          <div className='mt-3 space-y-2.5 pl-0 sm:pl-[68px]'>
+            {gallery.length > 0 && (
+              <div>
+                <div className='flex gap-2 overflow-x-auto pb-1' role='list' aria-label={`${displayLabel} illustrations`}>
+                  {gallery.map((url, i) => (
+                    <a
+                      key={url}
+                      href={url}
+                      target='_blank'
+                      rel='noreferrer'
+                      role='listitem'
+                      className='shrink-0 overflow-hidden rounded-lg border border-[var(--studio-hairline)] bg-[var(--studio-canvas)]'
+                    >
+                      <img
+                        src={url}
+                        alt={`${displayLabel} ${i + 1}`}
+                        loading='lazy'
+                        className='h-36 w-[108px] object-cover sm:h-40 sm:w-[120px]'
+                      />
+                    </a>
+                  ))}
+                </div>
+                <p className='mt-1 text-[10px] text-[var(--studio-muted)]'>
+                  {lang === 'ms' ? 'Ilustrasi dijana AI, sebagai inspirasi sahaja.' : 'AI-generated illustrations, for inspiration only.'}
+                </p>
+              </div>
+            )}
+            {matchedItems.length > 0 ? (
+              <div className='grid grid-cols-1 gap-2.5 sm:grid-cols-2'>
+                {matchedItems.map(item => {
+                  const itemName =
+                    lang === 'ms' ? item.name_ms || item.name_en : item.name_en
+                  const isSaved = savedIds.has(item.id)
+                  const itemSourceLabel =
+                    item.source === 'wardrobe' ? t.inYourWardrobe : t.catalog
+                  return (
+                    <div
+                      key={item.id}
+                      className='flex items-start gap-2.5 rounded-lg border border-[var(--studio-hairline)] bg-[var(--studio-canvas)] p-2'
+                    >
+                      <TrendThumb
+                        src={item.thumb_url}
+                        alt={itemName}
+                        fallbackLetter={(itemName[0] || '?').toUpperCase()}
+                        sizeClass='h-12 w-12 sm:h-14 sm:w-14'
+                      />
+                      <div className='min-w-0 flex-1 space-y-1.5'>
+                        <div>
+                          <p className='truncate text-xs font-semibold text-[var(--studio-ink)]'>
+                            {itemName}
+                          </p>
+                          <p className='text-[11px] text-[var(--studio-muted)]'>
+                            {itemSourceLabel}
+                          </p>
+                        </div>
+                        <div className='flex flex-wrap gap-1.5'>
+                          {item.tryon_supported ? (
+                            <button
+                              type='button'
+                              onClick={() => onTryOnItem?.(item)}
+                              className='studio-btn-primary px-2.5 py-1 text-[11px]'
+                            >
+                              {t.tryOn}
+                            </button>
+                          ) : (
+                            <button
+                              type='button'
+                              onClick={() => handleSave(item)}
+                              className='studio-btn-secondary px-2.5 py-1 text-[11px]'
+                            >
+                              {isSaved ? t.saved : t.save}
+                            </button>
+                          )}
+                          <button
+                            type='button'
+                            onClick={() => handleAskItem(item, row.keyword)}
+                            className='studio-btn-secondary px-2.5 py-1 text-[11px]'
+                          >
+                            {t.askGaya}
+                          </button>
+                        </div>
+                      </div>
+                    </div>
+                  )
+                })}
+              </div>
+            ) : (
+              <div className='flex flex-wrap items-center justify-between gap-2 rounded-lg border border-[var(--studio-hairline)] bg-[var(--studio-canvas)] px-3 py-2'>
+                <span className='text-xs text-[var(--studio-muted)]'>{t.noMatchYet}</span>
+                <button
+                  type='button'
+                  onClick={() => onSelectKeyword(row.keyword)}
+                  className='studio-btn-secondary px-2.5 py-1 text-[11px]'
+                >
+                  {t.askGaya}
+                </button>
+              </div>
+            )}
+          </div>
+        )}
+      </div>
+    )
   }
 
   return (
@@ -208,204 +340,9 @@ export default function TrendRadarCard({
         <p className='text-xs text-[var(--studio-muted)]'>{error}</p>
       )}
 
-      {!loading && !error && visibleRows.length === 0 && (
-        <p className='text-xs text-[var(--studio-muted)]' role='status'>
-          {data?.refreshing ? t.trendRefreshing : t.trendEmpty}
-        </p>
-      )}
-
-      {!loading && topSix.length >= 3 && (
-        <div className='h-[220px] w-full rounded-xl border border-[var(--studio-hairline)] bg-[var(--studio-canvas)] p-2'>
-          <ResponsiveContainer width='100%' height='100%'>
-            <RadarChart data={topSix} outerRadius='64%'>
-              <PolarGrid stroke='rgba(25, 24, 22, 0.14)' />
-              <PolarAngleAxis
-                dataKey='subject'
-                tick={{ fill: '#191816', fontSize: 10.5 }}
-              />
-              <Tooltip
-                formatter={(val: unknown) => [`${String(val)} / 100`, 'Trend']}
-                labelFormatter={(_label, payload) => {
-                  const row = payload?.[0]?.payload as { fullKeyword?: string } | undefined
-                  return row?.fullKeyword ?? ''
-                }}
-              />
-              <Radar
-                name='MY Interest'
-                dataKey='score'
-                stroke='#1f2e27'
-                fill='#1f2e27'
-                fillOpacity={0.22}
-                strokeWidth={2}
-              />
-            </RadarChart>
-          </ResponsiveContainer>
-        </div>
-      )}
-
-      {!loading && visibleRows.length > 0 && (
-        <div className='space-y-1.5'>
-          <p className='text-[11px] text-[var(--studio-muted)]'>{t.trendTapHint}</p>
-          <div className='divide-y divide-[var(--studio-hairline)] border-y border-[var(--studio-hairline)]'>
-            {visibleRows.map(row => {
-              const pct = Math.round(row.momentum * 100)
-              const sign = pct > 0 ? '+' : ''
-              const visual = row.visual ?? null
-              const displayLabel = t.trendKeywordLabels[row.keyword] || row.keyword
-              const sourceTag = coverTagLabel(visual?.cover_type, t)
-              const isExpanded = expandedKeyword === row.keyword
-              const matchedItems = (visual?.items ?? []).slice(0, 4)
-              const gallery = visual?.gallery_urls ?? []
-              const firstLetter = (displayLabel.trim()[0] || '?').toUpperCase()
-
-              return (
-                <div key={row.keyword} className='py-2.5'>
-                  <button
-                    type='button'
-                    aria-expanded={isExpanded}
-                    onClick={() => handleToggleRow(row.keyword)}
-                    className='flex w-full items-center gap-3 text-left transition hover:opacity-85'
-                  >
-                    <TrendThumb
-                      src={visual?.cover_type === 'none' ? null : visual?.cover_image_url}
-                      alt={displayLabel}
-                      fallbackLetter={firstLetter}
-                      sizeClass='h-12 w-12 sm:h-14 sm:w-14'
-                    />
-
-                    <div className='min-w-0 flex-1'>
-                      <div className='flex items-baseline justify-between gap-2'>
-                        <span className='truncate text-xs font-semibold text-[var(--studio-ink)] sm:text-sm'>
-                          {displayLabel}
-                        </span>
-                        <span className='shrink-0 font-mono text-xs text-[var(--studio-ink)]'>
-                          {row.trend_score}
-                        </span>
-                      </div>
-
-                      <div className='mt-0.5 flex flex-wrap items-center gap-x-2.5 gap-y-0.5 text-[11px]'>
-                        <span className={`font-medium ${momentumTone(row.label)}`}>
-                          {t.trendLabels[row.label]}
-                          {pct !== 0 ? ` (${sign}${pct}%)` : ''}
-                        </span>
-                        {sourceTag && (
-                          <span className='text-[var(--studio-muted)]'>· {sourceTag}</span>
-                        )}
-                      </div>
-                    </div>
-                  </button>
-
-                  {isExpanded && (
-                    <div className='mt-3 space-y-2.5 pl-0 sm:pl-[68px]'>
-                      {gallery.length > 0 && (
-                        <div>
-                          <div className='flex gap-2 overflow-x-auto pb-1' role='list' aria-label={`${displayLabel} illustrations`}>
-                            {gallery.map((url, i) => (
-                              <a
-                                key={url}
-                                href={url}
-                                target='_blank'
-                                rel='noreferrer'
-                                role='listitem'
-                                className='shrink-0 overflow-hidden rounded-lg border border-[var(--studio-hairline)] bg-[var(--studio-canvas)]'
-                              >
-                                <img
-                                  src={url}
-                                  alt={`${displayLabel} ${i + 1}`}
-                                  loading='lazy'
-                                  className='h-36 w-[108px] object-cover sm:h-40 sm:w-[120px]'
-                                />
-                              </a>
-                            ))}
-                          </div>
-                          <p className='mt-1 text-[10px] text-[var(--studio-muted)]'>
-                            {lang === 'ms' ? 'Ilustrasi dijana AI, sebagai inspirasi sahaja.' : 'AI-generated illustrations, for inspiration only.'}
-                          </p>
-                        </div>
-                      )}
-                      {matchedItems.length > 0 ? (
-                        <div className='grid grid-cols-1 gap-2.5 sm:grid-cols-2'>
-                          {matchedItems.map(item => {
-                            const itemName =
-                              lang === 'ms' ? item.name_ms || item.name_en : item.name_en
-                            const isSaved = savedIds.has(item.id)
-                            const itemSourceLabel =
-                              item.source === 'wardrobe' ? t.inYourWardrobe : t.catalog
-                            return (
-                              <div
-                                key={item.id}
-                                className='flex items-start gap-2.5 rounded-lg border border-[var(--studio-hairline)] bg-[var(--studio-canvas)] p-2'
-                              >
-                                <TrendThumb
-                                  src={item.thumb_url}
-                                  alt={itemName}
-                                  fallbackLetter={(itemName[0] || '?').toUpperCase()}
-                                  sizeClass='h-12 w-12 sm:h-14 sm:w-14'
-                                />
-                                <div className='min-w-0 flex-1 space-y-1.5'>
-                                  <div>
-                                    <p className='truncate text-xs font-semibold text-[var(--studio-ink)]'>
-                                      {itemName}
-                                    </p>
-                                    <p className='text-[11px] text-[var(--studio-muted)]'>
-                                      {itemSourceLabel}
-                                    </p>
-                                  </div>
-                                  <div className='flex flex-wrap gap-1.5'>
-                                    {item.tryon_supported ? (
-                                      <button
-                                        type='button'
-                                        onClick={() => onTryOnItem?.(item)}
-                                        className='studio-btn-primary px-2.5 py-1 text-[11px]'
-                                      >
-                                        {t.tryOn}
-                                      </button>
-                                    ) : (
-                                      <button
-                                        type='button'
-                                        onClick={() => handleSave(item)}
-                                        className='studio-btn-secondary px-2.5 py-1 text-[11px]'
-                                      >
-                                        {isSaved ? t.saved : t.save}
-                                      </button>
-                                    )}
-                                    <button
-                                      type='button'
-                                      onClick={() => handleAskItem(item, row.keyword)}
-                                      className='studio-btn-secondary px-2.5 py-1 text-[11px]'
-                                    >
-                                      {t.askGaya}
-                                    </button>
-                                  </div>
-                                </div>
-                              </div>
-                            )
-                          })}
-                        </div>
-                      ) : (
-                        <div className='flex flex-wrap items-center justify-between gap-2 rounded-lg border border-[var(--studio-hairline)] bg-[var(--studio-canvas)] px-3 py-2'>
-                          <span className='text-xs text-[var(--studio-muted)]'>{t.noMatchYet}</span>
-                          <button
-                            type='button'
-                            onClick={() => onSelectKeyword(row.keyword)}
-                            className='studio-btn-secondary px-2.5 py-1 text-[11px]'
-                          >
-                            {t.askGaya}
-                          </button>
-                        </div>
-                      )}
-                    </div>
-                  )}
-                </div>
-              )
-            })}
-          </div>
-        </div>
-      )}
-
       {!loading && data?.summary && (
-        <div className='space-y-1.5'>
-          <p className='text-[11px] font-medium uppercase tracking-wider text-[var(--studio-muted)]'>
+        <div className='space-y-1.5 rounded-xl bg-[var(--studio-canvas)] p-3'>
+          <p className='text-xs font-semibold text-[var(--studio-ink)]'>
             {t.trendWeeklyHeading}
           </p>
           <p className='whitespace-pre-line text-xs leading-relaxed text-[var(--studio-ink)]'>
@@ -428,6 +365,34 @@ export default function TrendRadarCard({
           )}
         </div>
       )}
+      {!loading && !error && !hasRows && (
+        <p className='text-xs text-[var(--studio-muted)]' role='status'>
+          {data?.refreshing ? t.trendRefreshing : t.trendEmpty}
+        </p>
+      )}
+
+      {!loading && hasRows && (
+        <div className='space-y-1.5'>
+          <p className='text-xs text-[var(--studio-muted)]'>
+            {t.trendTapHint} {t.trendScaleHint}
+          </p>
+          <div className='divide-y divide-[var(--studio-hairline)] border-y border-[var(--studio-hairline)]'>
+            {popularRows.map(renderRow)}
+            {showLow && lowRows.map(renderRow)}
+          </div>
+          {lowRows.length > 0 && (
+            <button
+              type='button'
+              aria-expanded={showLow}
+              onClick={() => setShowLow(v => !v)}
+              className='studio-btn-secondary mt-1 w-full px-3 py-2 text-xs'
+            >
+              {showLow ? t.trendHideLow : t.trendShowLow(lowRows.length)}
+            </button>
+          )}
+        </div>
+      )}
+
     </div>
   )
 }
