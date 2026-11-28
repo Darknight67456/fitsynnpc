@@ -17,6 +17,8 @@ import { GAYA_STRINGS, type GayaLangPref, type GayaUiLang } from './gayaStrings'
 import GayaAvatar from './GayaAvatar'
 import TrendRadarCard from './TrendRadarCard'
 
+const GEMINI_PREF_KEY = 'fitsync.gaya.useGemini'
+
 interface ChatThreadEntry {
   id: string
   role: 'user' | 'assistant'
@@ -102,7 +104,22 @@ export default function OutfitChatBox({
     storageKey ? loadThread(storageKey) : []
   )
   const [input, setInput] = useState('')
-  const [consentGemini, setConsentGemini] = useState(false)
+  // Gaya answers with Gemini by default; the user can switch to local-only answers (choice is remembered).
+  const [consentGemini, setConsentGeminiState] = useState(() => {
+    try {
+      return localStorage.getItem(GEMINI_PREF_KEY) !== 'off'
+    } catch {
+      return true
+    }
+  })
+  const setConsentGemini = (on: boolean) => {
+    setConsentGeminiState(on)
+    try {
+      localStorage.setItem(GEMINI_PREF_KEY, on ? 'on' : 'off')
+    } catch {
+      // Storage blocked: the choice applies for this visit only.
+    }
+  }
   const [sending, setSending] = useState(false)
   const [error, setError] = useState('')
   const endRef = useRef<HTMLDivElement | null>(null)

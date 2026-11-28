@@ -42,14 +42,29 @@ async def _trend_scheduler_loop() -> None:
             await asyncio.to_thread(summarize_week, trend_store)
 
 
+def _refresh_trends_if_stale() -> None:
+    """Fill the Trend Radar cache on startup when it is empty or older than a day (needs SERPAPI_KEY)."""
+    if not os.getenv("SERPAPI_KEY", "").strip():
+        return
+    items = trend_store.get_all_keywords(allow_dev_seed=False)
+    newest = max((i.fetched_at for i in items), default=None)
+    if newest is None or datetime.now(newest.tzinfo) - newest > timedelta(hours=24):
+        fetch_trends(None, trend_store)
+    if trend_store.get_summary(allow_dev_seed=False) is None:
+        summarize_week(trend_store)
+
+
 @asynccontextmanager
 async def _lifespan(_app: FastAPI):
     task: asyncio.Task | None = None
+    # Runs in the background so the server answers requests straight away.
+    warmup = asyncio.create_task(asyncio.to_thread(_refresh_trends_if_stale))
     if os.getenv("ENABLE_TREND_SCHEDULER", "0") == "1":
         task = asyncio.create_task(_trend_scheduler_loop())
     try:
         yield
     finally:
+        warmup.cancel()
         if task is not None:
             task.cancel()
 

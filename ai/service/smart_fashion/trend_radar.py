@@ -436,7 +436,9 @@ def fetch_trends(
     return store.get_all_keywords(allow_dev_seed=False)
 
 
-def _call_gemini_trend_summary_raw(keywords_snapshot: list[dict[str, Any]], model_name: str) -> str:
+def _call_gemini_trend_summary_raw(
+    keywords_snapshot: list[dict[str, Any]], model_name: str, use_search: bool = True
+) -> str:
     """Invoke Gemini 2.5 Flash with Google Search grounding for weekly MY fashion summary."""
     api_key = os.getenv("GEMINI_API_KEY", "").strip()
     if not api_key:
@@ -457,7 +459,7 @@ def _call_gemini_trend_summary_raw(keywords_snapshot: list[dict[str, Any]], mode
         contents=prompt,
         config=types.GenerateContentConfig(
             response_mime_type="application/json",
-            tools=[types.Tool(google_search=types.GoogleSearch())],
+            tools=[types.Tool(google_search=types.GoogleSearch())] if use_search else None,
             temperature=0.3,
         ),
     )
@@ -477,7 +479,12 @@ def summarize_week(store: TrendStore = trend_store) -> TrendSummaryRecord | None
     ]
     model_name = os.getenv("GEMINI_MODEL", GEMINI_MODEL_DEFAULT)
     try:
-        raw = _call_gemini_trend_summary_raw(snapshot, model_name)
+        try:
+            raw = _call_gemini_trend_summary_raw(snapshot, model_name)
+        except Exception as exc:
+            # Search grounding has its own (small) free quota; the summary still works without it.
+            logger.info("Trend summary with Google Search failed (%s); retrying without search.", exc)
+            raw = _call_gemini_trend_summary_raw(snapshot, model_name, use_search=False)
         doc = json.loads(_strip_code_fences(raw))
         now = utcnow()
         monday = (now.date() - timedelta(days=now.date().weekday())).isoformat()
