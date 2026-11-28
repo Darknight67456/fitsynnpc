@@ -1,0 +1,175 @@
+"""Editable Malaysian & global fashion trend keyword registry (3 batched groups × 5).
+
+Quota budget:
+- SerpApi Google Trends accepts up to 5 comma-separated keywords per request.
+- 15 keywords split into 3 groups of 5 = 3 requests/day (~90 searches/month),
+  staying well under SerpApi's 250/month free tier (~160/month spare for testing).
+- Keywords within a group are scaled against each other (0-100 within-group);
+  momentum (4-week % change) is comparable across groups.
+- Each keyword carries attribute-based catalog match rules (`TREND_KEYWORDS`) and
+  an optional editorial illustration fallback when no matching garment exists.
+"""
+from __future__ import annotations
+
+from dataclasses import dataclass, field
+from typing import Any
+
+
+TREND_KEYWORDS: dict[str, dict[str, Any]] = {
+    # Group 1 — Malaysian wear
+    "baju kurung moden": {"group": 1, "match": {"subtype": ["baju kurung"]}},
+    "baju melayu":       {"group": 1, "match": {"subtype": ["baju melayu"]}},
+    "kebaya":            {"group": 1, "match": {"subtype": ["kebaya"]}, "illustration": "kebaya.jpg"},
+    "batik":             {"group": 1, "match": {"pattern": ["batik"]}},
+    "tudung bawal":      {"group": 1, "match": {}, "illustration": "tudung_bawal.jpg"},
+    # Group 2 — styles
+    "oversized blazer":  {"group": 2, "match": {"subtype": ["blazer"]}},
+    "wide leg pants":    {"group": 2, "match": {"subtype": ["trousers", "jumpsuit"]}},
+    "linen shirt":       {"group": 2, "match": {"subtype": ["shirt"], "fabric": ["linen"]}},
+    "smart casual":      {"group": 2, "match": {"occasions": ["smart-casual"]}},
+    "old money style":   {"group": 2, "match": {"formality_min": 4, "color_family": ["neutral"]}, "illustration": "old_money.jpg"},
+    # Group 3 — colours
+    "sage green outfit": {"group": 3, "match": {"color_family": ["green"]}},
+    "brown outfit":      {"group": 3, "match": {"color_family": ["brown"]}},
+    "navy outfit":       {"group": 3, "match": {"color_family": ["navy"]}},
+    "beige outfit":      {"group": 3, "match": {"color_family": ["beige"]}},
+    "black outfit":      {"group": 3, "match": {"color_family": ["black"]}},
+}
+
+
+@dataclass(frozen=True)
+class TrackedTrendKeyword:
+    keyword: str
+    group_id: int  # 1 (Malaysian wear), 2 (styles), 3 (colours)
+    bucket: str  # "malaysian" | "style" | "color"
+    match_terms: tuple[str, ...]
+    color_families: tuple[str, ...] = ()
+    categories: tuple[str, ...] = ()
+    match: dict[str, Any] = field(default_factory=dict)
+    illustration: str | None = None
+
+
+def _kw(
+    keyword: str,
+    bucket: str,
+    match_terms: tuple[str, ...],
+    color_families: tuple[str, ...] = (),
+    categories: tuple[str, ...] = (),
+) -> TrackedTrendKeyword:
+    cfg = TREND_KEYWORDS[keyword]
+    return TrackedTrendKeyword(
+        keyword=keyword,
+        group_id=int(cfg["group"]),
+        bucket=bucket,
+        match_terms=match_terms,
+        color_families=color_families,
+        categories=categories,
+        match=dict(cfg.get("match") or {}),
+        illustration=cfg.get("illustration"),
+    )
+
+
+TRACKED_KEYWORDS: tuple[TrackedTrendKeyword, ...] = (
+    # Group 1 — Malaysian wear (5 keywords)
+    _kw(
+        keyword="baju kurung moden",
+        bucket="malaysian",
+        match_terms=("baju kurung", "kurung", "kurung moden"),
+        categories=("dress", "top"),
+    ),
+    _kw(
+        keyword="baju melayu",
+        bucket="malaysian",
+        match_terms=("baju melayu", "kurta", "sampin"),
+        categories=("top", "dress"),
+    ),
+    _kw(
+        keyword="kebaya",
+        bucket="malaysian",
+        match_terms=("kebaya", "nyonya"),
+        categories=("dress", "top"),
+    ),
+    _kw(
+        keyword="batik",
+        bucket="malaysian",
+        match_terms=("batik", "songket"),
+        categories=("top", "dress", "bottom"),
+    ),
+    _kw(
+        keyword="tudung bawal",
+        bucket="malaysian",
+        match_terms=("tudung", "bawal", "shawl", "scarf", "hijab"),
+        categories=("accessory",),
+    ),
+    # Group 2 — Styles (5 keywords)
+    _kw(
+        keyword="oversized blazer",
+        bucket="style",
+        match_terms=("blazer", "suit jacket", "tailored jacket"),
+        categories=("outerwear",),
+    ),
+    _kw(
+        keyword="wide leg pants",
+        bucket="style",
+        match_terms=("wide leg", "wide-leg", "palazzo", "trousers", "slacks", "jumpsuit"),
+        categories=("bottom", "one-piece"),
+    ),
+    _kw(
+        keyword="linen shirt",
+        bucket="style",
+        match_terms=("linen", "button-down", "oxford shirt", "dress shirt", "kemeja"),
+        categories=("top",),
+    ),
+    _kw(
+        keyword="smart casual",
+        bucket="style",
+        match_terms=("polo", "chinos", "loafer", "cardigan", "blazer"),
+        categories=("top", "bottom", "outerwear", "shoes"),
+    ),
+    _kw(
+        keyword="old money style",
+        bucket="style",
+        match_terms=("cable-knit", "knit polo", "loafer", "trench", "tailored", "blazer"),
+        categories=("top", "outerwear", "shoes"),
+    ),
+    # Group 3 — Colours (5 keywords)
+    _kw(
+        keyword="sage green outfit",
+        bucket="color",
+        match_terms=("sage", "olive", "forest green", "green", "emerald", "hijau"),
+        color_families=("green",),
+    ),
+    _kw(
+        keyword="brown outfit",
+        bucket="color",
+        match_terms=("brown", "espresso", "camel", "tan", "chocolate", "coklat"),
+        color_families=("brown",),
+    ),
+    _kw(
+        keyword="navy outfit",
+        bucket="color",
+        match_terms=("navy", "midnight blue", "dark blue", "biru gelap"),
+        color_families=("navy",),
+    ),
+    _kw(
+        keyword="beige outfit",
+        bucket="color",
+        match_terms=("beige", "cream", "ivory", "khaki", "taupe", "sand"),
+        color_families=("beige",),
+    ),
+    _kw(
+        keyword="black outfit",
+        bucket="color",
+        match_terms=("black", "charcoal", "hitam", "monochrome"),
+        color_families=("black",),
+    ),
+)
+
+GROUP_IDS: tuple[int, ...] = (1, 2, 3)
+KEYWORDS_BY_NAME: dict[str, TrackedTrendKeyword] = {k.keyword: k for k in TRACKED_KEYWORDS}
+
+
+def keywords_for_group(group_id: int | None) -> list[TrackedTrendKeyword]:
+    if group_id is None:
+        return list(TRACKED_KEYWORDS)
+    return [k for k in TRACKED_KEYWORDS if k.group_id == group_id]

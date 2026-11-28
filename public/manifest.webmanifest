@@ -1,0 +1,18 @@
+{
+  "name": "FitSync Studio — Smart Fashion & IoT Fitting Room",
+  "short_name": "FitSync",
+  "description": "AI-powered digital wardrobe, smart IoT fitting room camera, outfit analysis, and 3D/CatVTON virtual try-on.",
+  "start_url": "/visualizer",
+  "display": "standalone",
+  "background_color": "#f7f5f0",
+  "theme_color": "#223029",
+  "orientation": "portrait-primary",
+  "icons": [
+    {
+      "src": "/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

@@ -1,3 +1,4 @@
+import { AI_URL } from '../../lib/ai'
 import { supabase } from '../../lib/supabase'
 import type { Category, ClothingItem } from '../../types'
 
@@ -12,7 +13,43 @@ export type CatVTONCategory = 'upper_body' | 'lower_body' | 'dresses'
  */
 export type MaskingStrategy = 'auto' | 'provided'
 
-export type AiTryOnExecutionMode = 'mock' | 'edge_function'
+export type AiTryOnExecutionMode = 'mock' | 'edge_function' | 'server_api'
+
+export type TryOnEngine = 'catvton' | 'fashn' | 'auto'
+
+export type TryOnProviderId = 'catvton_runpod' | 'fashn_v1_6' | 'mock'
+
+export interface ServerTryOnRequest {
+  session_id?: string | null
+  person_image_base64?: string | null
+  garment_item_id: string
+  provider: TryOnEngine
+  mode?: 'performance' | 'balanced' | 'quality'
+  seed?: number
+  user_consent_fashn: boolean
+  language?: 'en' | 'ms'
+}
+
+export interface ServerTryOnResponse {
+  result_image_base64: string
+  storage_path: string | null
+  provider: 'catvton_runpod' | 'fashn_v1_6'
+  model_name: string
+  category: 'tops' | 'bottoms' | 'one-pieces' | 'auto'
+  latency_ms: number
+  credits_used: number
+  cached: boolean
+  fallback_reason: string | null
+  disclaimer: string
+}
+
+export interface ServerTryOnCompareResponse {
+  category: string
+  catvton: ServerTryOnResponse | null
+  fashn: ServerTryOnResponse | null
+  catvton_error: string | null
+  fashn_error: string | null
+}
 
 /**
  * Which backend the try-on uses. Stays 'mock' (no paid GPU) unless the build sets
@@ -47,11 +84,16 @@ export interface AiTryOnRequest {
   garmentRightsConfirmed?: boolean
   /** Sleeve-length hint for the worker's FitSync mask ('auto' = official AutoMasker mask) */
   sleeveLength?: 'auto' | 'short_sleeve' | 'long_sleeve' | 'sleeveless'
+  /** Mode A: 'mannequin' (3D mannequin capture) | Mode B: 'human_photo' (ESP32-CAM / user photo) */
+  personSource?: 'mannequin' | 'human_photo'
 }
 
 export interface AiTryOnResponse {
   status: 'success'
   mode: AiTryOnExecutionMode
+  providerId?: TryOnProviderId
+  cached?: boolean
+  fallbackReason?: string | null
   resultImageDataUrl: string
   capturedMannequinDataUrl: string
   garmentImageUrl: string | null
@@ -373,6 +415,7 @@ async function invokeSupabaseEdgeTryOn(
     garment_image: garmentImage,
     garment_id: req.garmentItem.id,
     garment_source: req.garmentSource ?? 'wardrobe',
+    person_source: req.personSource ?? 'mannequin',
     category: req.catvtonCategory,
     masking_strategy: req.maskingStrategy ?? 'auto',
     mask_image: req.maskImageBase64 ?? null,
@@ -389,7 +432,14 @@ async function invokeSupabaseEdgeTryOn(
     if (Date.now() > deadline) {
       throw new Error('The GPU worker is taking too long. It may still be starting up; try again in a minute.')
     }
-    await wait(3000, signal)
+    try {
+      await wait(3000, signal)
+    } catch (err) {
+      if (err instanceof AiTryOnCancelledError && reply.job_id) {
+        void callEdge({ action: 'cancel', job_id: reply.job_id }).catch(() => {})
+      }
+      throw err
+    }
     reply = await callEdge({ job_id: reply.job_id })
   }
 
@@ -478,6 +528,62 @@ export async function generateAiTryOn(
     },
     backendIntegrationNote:
       'Mock preview made in your browser: the garment photo is laid over the mannequin to show the request. No GPU was called and this is not an AI result.',
+    providerId: 'mock',
   }
+}
+
+async function tryOnAuthHeaders(): Promise<Record<string, string>> {
+  const { data } = await supabase.auth.getSession()
+  const token = data.session?.access_token
+  const headers: Record<string, string> = { 'Content-Type': 'application/json' }
+  if (token) headers.Authorization = `Bearer ${token}`
+  return headers
+}
+
+async function parseTryOnError(res: Response): Promise<string> {
+  try {
+    const body = (await res.json()) as { detail?: string | { message?: string }; message?: string }
+    if (typeof body.detail === 'string') return body.detail
+    if (body.detail && typeof body.detail === 'object' && body.detail.message) return body.detail.message
+    if (body.message) return body.message
+  } catch {
+    // ignore
+  }
+  return `Virtual try-on failed (HTTP ${res.status}).`
+}
+
+/**
+ * Dual-engine server-grounded Virtual Try-On (`POST /api/v1/tryon`).
+ * Supports CatVTON (free) and FASHN.ai tryon-v1.6 (premium, requires explicit PDPA consent).
+ */
+export async function runServerTryOn(
+  req: ServerTryOnRequest,
+  signal?: AbortSignal
+): Promise<ServerTryOnResponse> {
+  const res = await fetch(`${AI_URL}/api/v1/tryon`, {
+    method: 'POST',
+    headers: await tryOnAuthHeaders(),
+    body: JSON.stringify(req),
+    signal,
+  })
+  if (!res.ok) throw new Error(await parseTryOnError(res))
+  return res.json() as Promise<ServerTryOnResponse>
+}
+
+/**
+ * Admin/demo side-by-side comparison of CatVTON vs FASHN.ai (`POST /api/v1/tryon/compare`).
+ */
+export async function runTryOnCompare(
+  req: ServerTryOnRequest,
+  signal?: AbortSignal
+): Promise<ServerTryOnCompareResponse> {
+  const res = await fetch(`${AI_URL}/api/v1/tryon/compare`, {
+    method: 'POST',
+    headers: await tryOnAuthHeaders(),
+    body: JSON.stringify(req),
+    signal,
+  })
+  if (!res.ok) throw new Error(await parseTryOnError(res))
+  return res.json() as Promise<ServerTryOnCompareResponse>
 }
 

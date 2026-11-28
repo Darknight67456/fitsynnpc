@@ -8,6 +8,7 @@ import { embedImage, suggestTags } from '../../lib/ai'
 import TagFields from './TagFields'
 import { DEFAULT_TAGS, type Tags } from './options'
 import { applySuggestion, findSimilar } from './suggest'
+import { invalidateTrendVisualsCache } from '../fashionChat/chatService'
 import type { ClothingItem } from '../../types'
 
 export default function UploadForm({ onSaved, items = [] }: { onSaved: () => void; items?: ClothingItem[] }) {
@@ -110,6 +111,7 @@ export default function UploadForm({ onSaved, items = [] }: { onSaved: () => voi
     const ins = await supabase.from('clothing_items').insert({ ...tags, image_url: data.publicUrl, ...ai })
     setBusy(false)
     if (ins.error) { setError(ins.error.message); return }
+    void invalidateTrendVisualsCache()
 
     setFile(null)
     setCutout(null)

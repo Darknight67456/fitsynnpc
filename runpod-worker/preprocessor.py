@@ -584,13 +584,15 @@ def verify_mask_torso_and_head_regions(
     mask: Image.Image,
     category: str = "upper_body",
     target_size: Tuple[int, int] = (CANONICAL_WIDTH, CANONICAL_HEIGHT),
+    person_source: str = "mannequin",
 ) -> Dict[str, Any]:
     """
     Verifies that a 768x1024 agnostic mask:
       1. Matches exact canonical dimensions (768x1024) in grayscale mode 'L'.
-      2. Preserves the faceless mannequin head region (top 16% of image height has <= 5% white pixels).
-      3. Covers the target anatomical region calibrated to the 3D mannequin front capture
-         (head: 0.065H..0.175H, torso: 0.21H..0.46H, lower legs: 0.62H..0.82H).
+      2. For `person_source == 'mannequin'`, preserves the faceless mannequin head region
+         and covers the calibrated mannequin torso / lower-body zones.
+      3. For `person_source == 'human_photo'` (Mode B ESP32-CAM capture), verifies canonical
+         dimensions and plausible non-empty mask coverage without rigid mannequin-only framing boxes.
     """
     part = map_category_to_automasker_part(category)
     validated = validate_mask(mask, target_size=target_size)
@@ -616,6 +618,29 @@ def verify_mask_torso_and_head_regions(
     # 3. Lower-body region: 60% to 82% of image height, central 44% width
     lower_box = (int(w * 0.28), int(h * 0.60), int(w * 0.72), int(h * 0.82))
     lower_ratio = _region_white_ratio(lower_box)
+
+    total_ratio = _region_white_ratio((0, 0, w, h))
+
+    if person_source == "human_photo":
+        if total_ratio < 0.01:
+            raise ValueError(
+                f"Mask validation failed: human photo mask coverage too small (total_inpaint_ratio={total_ratio:.4f} < 0.01)"
+            )
+        if total_ratio > 0.85:
+            raise ValueError(
+                f"Mask validation failed: human photo mask coverage too large (total_inpaint_ratio={total_ratio:.4f} > 0.85)"
+            )
+        return {
+            "valid": True,
+            "person_source": person_source,
+            "width": w,
+            "height": h,
+            "automasker_part": part,
+            "total_inpaint_ratio": round(total_ratio, 4),
+            "head_inpaint_ratio": round(head_ratio, 4),
+            "torso_inpaint_ratio": round(torso_ratio, 4),
+            "lower_inpaint_ratio": round(lower_ratio, 4),
+        }
 
     if head_ratio > 0.05:
         raise ValueError(
@@ -644,9 +669,11 @@ def verify_mask_torso_and_head_regions(
 
     return {
         "valid": True,
+        "person_source": person_source,
         "width": w,
         "height": h,
         "automasker_part": part,
+        "total_inpaint_ratio": round(total_ratio, 4),
         "head_inpaint_ratio": round(head_ratio, 4),
         "torso_inpaint_ratio": round(torso_ratio, 4),
         "lower_inpaint_ratio": round(lower_ratio, 4),
@@ -713,12 +740,17 @@ def validate_input_payload(payload: Any) -> Tuple[Dict[str, Any], Optional[str]]
 
     repaint = bool(payload.get("repaint", True))
 
-    # Phase 3 realism options (FitSync mannequin)
+    person_source = payload.get("person_source", "mannequin")
+    if person_source not in ("mannequin", "human_photo"):
+        return {}, "person_source must be 'mannequin' or 'human_photo'"
+
+    # Phase 3 realism options (FitSync mannequin) + Module 4 Mode B (human_photo)
     sleeve_length = payload.get("sleeve_length", "auto")
     if sleeve_length not in ("auto", "sleeveless", "short_sleeve", "long_sleeve"):
         return {}, "sleeve_length must be one of 'auto', 'sleeveless', 'short_sleeve', 'long_sleeve'"
 
-    mask_refinement = payload.get("mask_refinement", "fitsync")
+    default_refinement = "fitsync" if person_source == "mannequin" else "official"
+    mask_refinement = payload.get("mask_refinement", default_refinement)
     if mask_refinement not in ("fitsync", "official"):
         return {}, "mask_refinement must be 'fitsync' or 'official'"
 
@@ -729,12 +761,14 @@ def validate_input_payload(payload: Any) -> Tuple[Dict[str, Any], Optional[str]]
     except (ValueError, TypeError):
         return {}, "hem_extend_ratio must be a valid float"
 
-    reframe_person = bool(payload.get("reframe_person", True))
+    default_reframe = person_source == "mannequin"
+    reframe_person = bool(payload.get("reframe_person", default_reframe))
     return_debug_images = bool(payload.get("return_debug_images", False))
 
     clean_config = {
         "person_image": person_image,
         "garment_image": garment_image,
+        "person_source": person_source,
         "mask_image": mask_image,
         "masking_strategy": masking_strategy,
         "category": raw_category,

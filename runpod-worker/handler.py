@@ -98,6 +98,7 @@ def handler(job: Dict[str, Any]) -> Dict[str, Any]:
 
         # Phase 3: cut the mannequin out of the 3D-viewer screenshot (no UI chips,
         # no whitespace) and centre it on a plain studio background.
+        # Mode B (`human_photo`) defaults `reframe_person=False` so real room photos are not altered.
         reframe_info = {"applied": False, "reason": "disabled"}
         if clean_config["reframe_person"]:
             person_img, reframe_info = reframe_mannequin_capture(
@@ -120,15 +121,17 @@ def handler(job: Dict[str, Any]) -> Dict[str, Any]:
                 sleeve_length=clean_config["sleeve_length"],
                 mask_refinement=clean_config["mask_refinement"],
                 hem_extend_ratio=clean_config["hem_extend_ratio"],
+                person_source=clean_config["person_source"],
             )
             mask_info = dict(getattr(pipe, "last_mask_info", {}) or {})
             used_masking_strategy = "auto"
 
-        # Verify mask dimensions (768x1024), torso coverage, and faceless head preservation
+        # Verify mask dimensions (768x1024) and source-appropriate anatomical coverage
         mask_verification = verify_mask_torso_and_head_regions(
             mask_img,
             category=clean_config["category"],
             target_size=(CANONICAL_WIDTH, CANONICAL_HEIGHT),
+            person_source=clean_config["person_source"],
         )
 
     except Exception as e:
@@ -168,7 +171,7 @@ def handler(job: Dict[str, Any]) -> Dict[str, Any]:
 
     print(
         f"[RunPod Job {job_id}] Successfully generated try-on result: "
-        f"masking={used_masking_strategy} ({clean_config['automasker_part']}), "
+        f"source={clean_config['person_source']}, masking={used_masking_strategy} ({clean_config['automasker_part']}), "
         f"preprocess={t_preprocess_ms}ms, inference={t_inference_ms}ms, total={t_total_ms}ms",
         file=sys.stderr,
     )
@@ -177,6 +180,7 @@ def handler(job: Dict[str, Any]) -> Dict[str, Any]:
         "status": "success",
         "image_base64": output_b64,
         "mask_base64": mask_b64,
+        "person_source": clean_config["person_source"],
         "person_reframe": reframe_info,
         "mask_refinement": mask_info,
         "sleeve_length": clean_config["sleeve_length"],

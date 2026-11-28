@@ -110,18 +110,23 @@ Deno.serve(async req => {
   }
 
   try {
-    // 2. Check a running job
+    // 2. Check or cancel a running job
     if (typeof body.job_id === 'string') {
       const jobId = await verifyJob(body.job_id, userId, apiKey)
       if (!jobId) return fail('Unknown try-on job.', 403)
+      if (body.action === 'cancel') {
+        await runpod(`${endpointId}/cancel/${encodeURIComponent(jobId)}`, apiKey, { method: 'POST' })
+        return reply({ status: 'cancelled', job_id: body.job_id })
+      }
       const job = await runpod(`${endpointId}/status/${encodeURIComponent(jobId)}`, apiKey)
       return toReply(job, userId, apiKey)
     }
 
     // 1. Start a job: validate everything before spending GPU time
     const { person_image, garment_image, category, garment_source, garment_id } = body
+    const personSource = body.person_source === 'human_photo' ? 'human_photo' : 'mannequin'
     const sleeve = body.sleeve_length ?? 'auto'
-    if (!isImageDataUrl(person_image)) return fail('The mannequin photo is missing or too large.')
+    if (!isImageDataUrl(person_image)) return fail('The person or mannequin photo is missing or too large.')
     if (!isImageDataUrl(garment_image)) return fail('The garment photo is missing or too large.')
     if (typeof category !== 'string' || !CATEGORIES.has(category)) return fail('Unsupported garment category.')
     if (typeof sleeve !== 'string' || !SLEEVES.has(sleeve)) return fail('Unsupported sleeve length.')
@@ -138,17 +143,21 @@ Deno.serve(async req => {
     const guidance = Math.min(7.5, Math.max(0, Number(body.guidance_scale) || 2.5))
     const seed = Number.isInteger(body.seed) ? body.seed : 42
 
+    // Mode A (mannequin) uses mannequin reframing + FitSync sleeve mask;
+    // Mode B (ESP32-CAM human_photo) disables mannequin reframing and uses official AutoMasker.
+    const isMannequin = personSource === 'mannequin'
     const started = await runpod(`${endpointId}/run`, apiKey, {
       method: 'POST',
       body: JSON.stringify({
         input: {
           person_image,
           garment_image,
+          person_source: personSource,
           category,
           sleeve_length: sleeve,
           masking_strategy: 'auto',
-          mask_refinement: 'fitsync',
-          reframe_person: true,
+          mask_refinement: isMannequin ? 'fitsync' : 'official',
+          reframe_person: isMannequin,
           repaint: true,
           num_inference_steps: steps,
           guidance_scale: guidance,

@@ -291,7 +291,7 @@ export default function Avatar3D({
       }
     >
       {note && (
-        <div className='pointer-events-none absolute bottom-3 right-3 z-10 rounded-lg border border-ink/10 bg-white/90 px-2 py-1 text-[11px] font-medium text-muted shadow-sm'>
+        <div className='pointer-events-none absolute bottom-2.5 right-2.5 z-10 rounded bg-white/70 px-1.5 py-0.5 text-[10px] font-normal text-muted/80 backdrop-blur-[2px]'>
           {note}
         </div>
       )}

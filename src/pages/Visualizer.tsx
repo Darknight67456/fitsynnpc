@@ -10,6 +10,21 @@ import { useFittingRoomItems } from '../modules/fittingRoom/useFittingRoomItems'
 import { useSavedLooks } from '../modules/fittingRoom/useSavedLooks'
 import { setRightsConfirmed } from '../modules/catalog/catalogReview'
 import { DEMO_ITEM_PREFIX } from '../modules/catalog/demoGarment'
+import { useIoTDevices } from '../modules/iot/useIoTDevices'
+import SmartCameraPanel from '../modules/iot/SmartCameraPanel'
+import type { FashionAnalysisResponse } from '../modules/iot/iotService'
+import OutfitAnalysisPanel from '../modules/fashionAnalysis/OutfitAnalysisPanel'
+import GayaLauncher from '../modules/fashionChat/GayaLauncher'
+import OutfitChatBox from '../modules/fashionChat/OutfitChatBox'
+import type { TrendVisualItem } from '../modules/fashionChat/chatService'
+import {
+  GAYA_STRINGS,
+  readStoredGayaLang,
+  resolveUiLang,
+  saveGayaLang,
+  type GayaLangPref,
+  type GayaUiLang,
+} from '../modules/fashionChat/gayaStrings'
 import SidePanel from '../components/SidePanel'
 import Card from '../components/Card'
 import Button from '../components/Button'
@@ -21,6 +36,14 @@ const WEARABLE: Category[] = ['dress', 'top', 'bottom', 'outerwear', 'shoes', 'a
 const OUTFIT_KEY = 'fitsync.fittingRoom.outfit'
 
 type Outfit = Partial<Record<Category, ClothingItem>>
+type StudioMode = '3d' | 'camera' | 'tryon' | 'analysis'
+
+const STUDIO_TABS: { id: StudioMode; label: string }[] = [
+  { id: '3d', label: '3D Studio' },
+  { id: 'camera', label: 'IoT Camera' },
+  { id: 'tryon', label: 'AI Try-On' },
+  { id: 'analysis', label: 'Analysis' },
+]
 
 /** Puts an item into an outfit; a dress replaces top + bottom and the other way round. */
 function wearInto(outfit: Outfit, item: ClothingItem) {
@@ -59,6 +82,8 @@ export default function Visualizer() {
   const [searchParams] = useSearchParams()
   const demoGarmentParam = searchParams.get('demoGarment')
   const itemsParam = searchParams.get('items')
+  const initialModeParam = searchParams.get('mode') as StudioMode | null
+
   // The outfit this visit opens with: from the URL (Catalog "Try on", Outfits "Open"), else the last one.
   const requestedIds = useMemo(
     () =>
@@ -74,15 +99,31 @@ export default function Visualizer() {
   const { profile, setProfile, save } = useBodyProfile()
   const { saveLook } = useSavedLooks()
 
+  const [studioMode, setStudioMode] = useState<StudioMode>(
+    initialModeParam && ['3d', 'camera', 'tryon', 'analysis'].includes(initialModeParam)
+      ? initialModeParam
+      : '3d'
+  )
   const [wearing, setWearing] = useState<Outfit>({})
   const [spin, setSpin] = useState(false)
   const [message, setMessage] = useState('')
   const [pickerOpen, setPickerOpen] = useState(false)
   const [pickerSource, setPickerSource] = useState<GarmentSourceId | null>(null)
   const [measureOpen, setMeasureOpen] = useState(false)
-  const [mobileView, setMobileView] = useState<'3d' | 'ai'>('3d')
+  const [chatOpen, setChatOpen] = useState(false)
+  const [gayaLangPref, setGayaLangPref] = useState<GayaLangPref>(() => readStoredGayaLang())
+  const [lastReplyLang, setLastReplyLang] = useState<GayaUiLang>('en')
+  const [hasCaptureBadge, setHasCaptureBadge] = useState(false)
+  const [pendingGayaPrompt, setPendingGayaPrompt] = useState<string | null>(null)
+  const [analysis, setAnalysis] = useState<FashionAnalysisResponse | null>(null)
+  const [capturedPhotoUrl, setCapturedPhotoUrl] = useState<string | null>(null)
+  const [mannequinSnapshotUrl, setMannequinSnapshotUrl] = useState<string | null>(null)
+  const [preferredTryOnSource, setPreferredTryOnSource] = useState<'mannequin' | 'human_photo'>('human_photo')
+
   const appliedRef = useRef('')
   const captureFrontRef = useRef<FrontCaptureFn | null>(null)
+
+  const iot = useIoTDevices(studioMode === 'camera')
 
   useEffect(() => {
     if (!ready) return
@@ -150,13 +191,54 @@ export default function Visualizer() {
     setMessage(msg)
   }
 
+  const handleSaveRecommendedIds = useCallback(
+    async (itemIds: string[]) => {
+      const { message: msg } = await saveLook(itemIds, true)
+      setMessage(msg)
+    },
+    [saveLook]
+  )
+
   const handleRegisterFrontCapture = useCallback((captureFn: FrontCaptureFn) => {
     captureFrontRef.current = captureFn
   }, [])
-  const captureFrontMannequin = useCallback<FrontCaptureFn>(async options => {
-    if (!captureFrontRef.current) throw new Error('The 3D mannequin is still loading. Try again in a moment.')
-    return captureFrontRef.current(options)
-  }, [])
+
+  const captureMannequinPose = useCallback(async () => {
+    if (!captureFrontRef.current) return null
+    try {
+      const hasOuter = worn.some(i => i.category === 'outerwear') && worn.length > 1
+      const snap = await captureFrontRef.current(hasOuter ? { hideCategories: ['outerwear'] } : undefined)
+      setMannequinSnapshotUrl(snap)
+      return snap
+    } catch {
+      return null
+    }
+  }, [worn])
+
+  const switchStudioMode = useCallback(
+    (nextMode: StudioMode) => {
+      if (studioMode === '3d' && nextMode !== '3d' && captureFrontRef.current) {
+        void captureMannequinPose().finally(() => {
+          if (nextMode === 'tryon') {
+            setPreferredTryOnSource(capturedPhotoUrl || iot.latestFrameUrl ? 'human_photo' : 'mannequin')
+          }
+          setStudioMode(nextMode)
+        })
+        return
+      }
+      if (nextMode === 'tryon') {
+        setPreferredTryOnSource(capturedPhotoUrl || iot.latestFrameUrl ? 'human_photo' : 'mannequin')
+      }
+      setStudioMode(nextMode)
+    },
+    [studioMode, captureMannequinPose, capturedPhotoUrl, iot.latestFrameUrl]
+  )
+
+  const handleUsePoseForTryOn = useCallback(async () => {
+    await captureMannequinPose()
+    setPreferredTryOnSource('mannequin')
+    setStudioMode('tryon')
+  }, [captureMannequinPose])
 
   const confirmGarmentRights = useCallback(
     (catalogId: string) => {
@@ -166,43 +248,209 @@ export default function Visualizer() {
     [demoCatalog.items]
   )
 
+  const gayaUiLang = resolveUiLang(gayaLangPref, lastReplyLang)
+
+  const handleLangPrefChange = useCallback((pref: GayaLangPref) => {
+    setGayaLangPref(pref)
+    saveGayaLang(pref)
+  }, [])
+
+  const openGaya = useCallback(() => {
+    setHasCaptureBadge(false)
+    setChatOpen(true)
+  }, [])
+
+  const handleSelectTrendKeyword = useCallback(
+    (keyword: string) => {
+      setHasCaptureBadge(false)
+      setPendingGayaPrompt(GAYA_STRINGS[gayaUiLang].trendPromptForKeyword(keyword))
+      setChatOpen(true)
+    },
+    [gayaUiLang]
+  )
+
+  const handleAskGayaPrompt = useCallback((prompt: string) => {
+    setHasCaptureBadge(false)
+    setPendingGayaPrompt(prompt)
+    setChatOpen(true)
+  }, [])
+
+  const consumePendingGayaPrompt = useCallback(() => setPendingGayaPrompt(null), [])
+
+  const handleAnalysisReady = useCallback((res: FashionAnalysisResponse, imgUrl: string | null) => {
+    setAnalysis(res)
+    if (imgUrl) setCapturedPhotoUrl(imgUrl)
+    setHasCaptureBadge(true)
+  }, [])
+
+  const handleOpenInTryOn = useCallback((garment?: ClothingItem) => {
+    if (garment) {
+      setWearing(prev => {
+        const next = { ...prev }
+        wearInto(next, garment)
+        return next
+      })
+    }
+    const openTryOn = () => {
+      setPreferredTryOnSource(capturedPhotoUrl || iot.latestFrameUrl ? 'human_photo' : 'mannequin')
+      setStudioMode('tryon')
+    }
+    if (studioMode === '3d' && captureFrontRef.current) {
+      void captureMannequinPose().finally(openTryOn)
+    } else {
+      openTryOn()
+    }
+  }, [capturedPhotoUrl, iot.latestFrameUrl, studioMode, captureMannequinPose])
+
+  const resolveTrendVisualItem = useCallback(
+    (it: TrendVisualItem): ClothingItem => {
+      const existing = byId.get(it.id)
+      if (existing) return existing
+      const rawCat = (it.category || 'top').toLowerCase()
+      const validCat: ClothingItem['category'] =
+        rawCat === 'bottom' ||
+        rawCat === 'dress' ||
+        rawCat === 'outerwear' ||
+        rawCat === 'shoes' ||
+        rawCat === 'accessory'
+          ? rawCat
+          : rawCat === 'one-piece'
+            ? 'dress'
+            : rawCat === 'bag'
+              ? 'accessory'
+              : 'top'
+      return {
+        id: it.id,
+        user_id: it.source === 'catalog' ? 'demo-catalog' : '',
+        name: gayaUiLang === 'ms' ? it.name_ms || it.name_en : it.name_en,
+        image_url: it.thumb_url ?? '',
+        category: validCat,
+        color: it.color_hex || '#808080',
+        pattern: 'solid',
+        fabric: null,
+        season: 'all',
+        formality: 3,
+        formality_levels: null,
+        tags: it.source === 'catalog' ? ['demo-catalog'] : [],
+        wear_count: 0,
+        last_worn_at: null,
+      }
+    },
+    [byId, gayaUiLang]
+  )
+
+  const handleTryOnTrendItem = useCallback(
+    (it: TrendVisualItem) => {
+      handleOpenInTryOn(resolveTrendVisualItem(it))
+    },
+    [handleOpenInTryOn, resolveTrendVisualItem]
+  )
+
+  const handleSaveTrendItem = useCallback(
+    (it: TrendVisualItem) => {
+      const name = gayaUiLang === 'ms' ? it.name_ms || it.name_en : it.name_en
+      setMessage(
+        gayaUiLang === 'ms'
+          ? `${name} disimpan (kasut & beg tidak menyokong Cuba Pakai AI).`
+          : `Saved ${name} (shoes and bags are Save-only).`
+      )
+    },
+    [gayaUiLang]
+  )
+
+  const handleWearIn3D = useCallback((garment: ClothingItem) => {
+    setMessage('')
+    setWearing(prev => {
+      const next = { ...prev }
+      wearInto(next, garment)
+      return next
+    })
+    setStudioMode('3d')
+  }, [])
+
   const closePicker = useCallback(() => setPickerOpen(false), [])
   const closeMeasure = useCallback(() => setMeasureOpen(false), [])
+  const closeChat = useCallback(() => setChatOpen(false), [])
   const primaryThumb = primary ? thumbOf(primary) : null
-  const tab = (on: boolean) =>
-    `rounded-md px-3 py-1.5 text-sm font-medium transition ${on ? 'bg-brand text-white' : 'text-ink hover:bg-ink/5'}`
-  // On phones only one view shows; the other stays rendered off-screen so the 3D capture still works.
-  const mobileHidden = 'max-md:pointer-events-none max-md:absolute max-md:-left-[200vw] max-md:w-[calc(100vw-2rem)]'
+
+  const activePhotoForTryOn = capturedPhotoUrl ?? iot.latestFrameUrl
 
   return (
-    <div className='space-y-4'>
-      <h1 className='text-2xl font-bold'>Fitting room</h1>
+    <div className='studio-shell space-y-5 p-4 pb-24 sm:p-6 sm:pb-24'>
+      {/* FitSync Studio Header */}
+      <header className='flex flex-wrap items-center justify-between gap-3'>
+        <h1 className='text-[1.65rem] font-semibold tracking-[-0.025em] text-[var(--studio-ink)]'>
+          FitSync Studio
+        </h1>
+      </header>
 
-      {/* Selected outfit and its actions */}
-      <div className='flex flex-wrap items-center justify-between gap-3'>
-        <div className='flex min-w-0 items-center gap-3'>
-          {primary &&
-            (primaryThumb ? (
-              <img src={primaryThumb} alt='' className='h-14 w-11 shrink-0 rounded-lg border border-ink/10 object-cover' />
-            ) : (
-              <span className='h-14 w-11 shrink-0 rounded-lg border border-ink/10' style={{ backgroundColor: primary.color }} />
-            ))}
-          <div className='min-w-0'>
-            <p className='text-xs font-medium uppercase tracking-wide text-muted'>Selected outfit</p>
-            <p className='line-clamp-2 font-semibold' data-testid='outfit-name'>
-              {outfitName}
-            </p>
+      {/* 4-Mode Studio Navigation Pills (Mobile-Friendly 2x2 Grid -> Inline Row) */}
+      <nav
+        className='grid grid-cols-2 gap-1.5 sm:inline-flex sm:flex-wrap sm:gap-2'
+        role='tablist'
+        aria-label='FitSync Studio modes'
+      >
+        {STUDIO_TABS.map(t => {
+          const active = studioMode === t.id
+          return (
+            <button
+              id={`studio-tab-${t.id}`}
+              key={t.id}
+              type='button'
+              role='tab'
+              aria-selected={active}
+              onClick={() => switchStudioMode(t.id)}
+              className={`studio-tab ${active ? 'studio-tab-active' : ''}`}
+            >
+              {t.label}
+            </button>
+          )
+        })}
+      </nav>
+
+      {/* Outfit Strip (Visible in 3D Studio & AI Try-On) */}
+      {(studioMode === '3d' || studioMode === 'tryon') && (
+        worn.length === 0 ? (
+          <div>
+            <button
+              id='studio-change-outfit-btn'
+              type='button'
+              className='studio-btn-primary px-4 py-2 text-sm'
+              onClick={openPicker}
+            >
+              Choose outfit
+            </button>
           </div>
-        </div>
-        <div className='flex flex-wrap gap-2'>
-          <Button variant='secondary' onClick={openPicker}>
-            Change outfit
-          </Button>
-          <Button onClick={() => void onSaveLook()} disabled={worn.length === 0}>
-            Save look
-          </Button>
-        </div>
-      </div>
+        ) : (
+          <div className='studio-panel flex flex-wrap items-center justify-between gap-3 px-4 py-3'>
+            <div className='flex min-w-0 items-center gap-3'>
+              {primary &&
+                (primaryThumb ? (
+                  <img src={primaryThumb} alt='' className='h-14 w-11 shrink-0 rounded-lg border studio-divider object-cover' />
+                ) : (
+                  <span className='h-14 w-11 shrink-0 rounded-lg border studio-divider' style={{ backgroundColor: primary.color }} />
+                ))}
+              <p className='min-w-0 line-clamp-2 font-semibold text-[var(--studio-ink)]' data-testid='outfit-name'>
+                {outfitName}
+              </p>
+            </div>
+            <div className='flex flex-wrap gap-2'>
+              <button id='studio-change-outfit-btn' type='button' className='studio-btn-secondary px-3.5 py-2 text-sm' onClick={openPicker}>
+                Change outfit
+              </button>
+              <button
+                id='studio-save-look-btn'
+                type='button'
+                className='studio-btn-primary px-4 py-2 text-sm'
+                onClick={() => void onSaveLook()}
+              >
+                Save look
+              </button>
+            </div>
+          </div>
+        )
+      )}
+
       {message && (
         <p className='text-sm text-muted' role='status'>
           {message}{' '}
@@ -214,59 +462,151 @@ export default function Visualizer() {
         </p>
       )}
 
-      {/* Phone: one view at a time */}
-      <div className='grid grid-cols-2 rounded-lg border border-ink/15 p-0.5 md:hidden' role='tablist' aria-label='Preview'>
-        <button type='button' role='tab' aria-selected={mobileView === '3d'} className={tab(mobileView === '3d')} onClick={() => setMobileView('3d')}>
-          3D Preview
-        </button>
-        <button type='button' role='tab' aria-selected={mobileView === 'ai'} className={tab(mobileView === 'ai')} onClick={() => setMobileView('ai')}>
-          AI Photo
-        </button>
-      </div>
+      {/* MODE 1: 3D STUDIO (Focused on 3D Mannequin only) */}
+      {studioMode === '3d' && (
+        <div className='mx-auto max-w-3xl'>
+          <Card className='space-y-3 bg-white' aria-labelledby='preview-3d-heading'>
+            <div className='flex items-center justify-between gap-2'>
+              <h2 id='preview-3d-heading' className='font-semibold text-ink'>
+                3D Mannequin Studio
+              </h2>
+              <Button variant='ghost' className='px-2 py-1 text-xs' onClick={() => setSpin(!spin)} aria-pressed={spin}>
+                {spin ? 'Stop rotating' : 'Rotate'}
+              </Button>
+            </div>
+            <Avatar3D
+              profile={profile}
+              worn={worn}
+              autoRotate={spin}
+              onAutoRotateChange={setSpin}
+              onRegisterFrontCapture={handleRegisterFrontCapture}
+              showProfileBadge={false}
+              note={worn.length > 0 ? 'Approximate 3D Preview' : undefined}
+            />
+            <div className='flex flex-wrap items-center justify-between gap-2 text-sm'>
+              <span className='text-muted'>
+                <span className='font-medium text-ink'>{profile.height_cm} cm</span> ·{' '}
+                <span className='capitalize'>{profile.fit_pref}</span> fit · {mannequinGender} mannequin
+              </span>
+              <div className='flex flex-wrap items-center gap-2'>
+                <Button variant='secondary' className='px-3 py-1.5' onClick={() => setMeasureOpen(true)}>
+                  Edit measurements
+                </Button>
+                <Button className='px-3 py-1.5' onClick={() => void handleUsePoseForTryOn()}>
+                  Use this pose for Try-On
+                </Button>
+              </div>
+            </div>
+          </Card>
+        </div>
+      )}
 
-      <div className='relative grid items-start gap-4 md:grid-cols-2'>
-        <Card className={`space-y-3 ${mobileView === '3d' ? '' : mobileHidden}`} aria-labelledby='preview-3d-heading'>
-          <div className='flex items-center justify-between gap-2'>
-            <h2 id='preview-3d-heading' className='font-semibold'>
-              3D Preview
-            </h2>
-            <Button variant='ghost' className='px-2 py-1 text-xs' onClick={() => setSpin(!spin)} aria-pressed={spin}>
-              {spin ? 'Stop rotating' : 'Rotate'}
-            </Button>
+      {/* MODE 2: SMART IOT CAMERA */}
+      {studioMode === 'camera' && (
+        <SmartCameraPanel
+          devices={iot.devices}
+          selectedDevice={iot.selectedDevice}
+          onSelectDevice={iot.setSelectedId}
+          latestFrameUrl={activePhotoForTryOn}
+          onLatestFrameChange={url => {
+            setCapturedPhotoUrl(url)
+            iot.setLatestFrameUrl(url)
+          }}
+          pairing={iot.pairing}
+          onGeneratePairCode={iot.generatePairCode}
+          onDisconnectDevice={iot.disconnectDevice}
+          onRefreshDevices={iot.refreshDevices}
+          wardrobe={wardrobe.items}
+          bodyProfile={profile}
+          analysis={analysis}
+          onAnalysisReady={handleAnalysisReady}
+          onOpenAnalysisTab={() => switchStudioMode('analysis')}
+          serverError={iot.error}
+        />
+      )}
+
+      {/* MODE 3: AI VIRTUAL TRY-ON */}
+      {studioMode === 'tryon' && (
+        activePhotoForTryOn ? (
+          <div className='grid items-start gap-5 md:grid-cols-12'>
+            <Card className='space-y-3 bg-white md:col-span-5'>
+              <h2 className='font-semibold text-ink'>Subject Photo</h2>
+              <div className='aspect-[3/4] w-full overflow-hidden rounded-xl border border-ink/10 bg-[#eeece6]'>
+                <img
+                  src={activePhotoForTryOn}
+                  alt='Captured photo used for virtual try-on'
+                  className='h-full w-full object-contain'
+                />
+              </div>
+            </Card>
+
+            <Card className='bg-white md:col-span-7'>
+              <AiTryOnPanel
+                key={preferredTryOnSource}
+                garments={worn}
+                outfitName={outfitName}
+                originOf={originOf}
+                demoMeta={catalog.meta}
+                onConfirmRights={confirmGarmentRights}
+                mannequinSnapshotUrl={mannequinSnapshotUrl}
+                onOpen3DStudio={() => switchStudioMode('3d')}
+                capturedPersonPhotoUrl={activePhotoForTryOn}
+                sessionId={analysis?.session_id ?? null}
+                uiLang={gayaUiLang}
+                defaultPersonSource={preferredTryOnSource}
+                frameClassName={PREVIEW_FRAME_HEIGHT}
+              />
+            </Card>
           </div>
-          <Avatar3D
-            profile={profile}
-            worn={worn}
-            autoRotate={spin}
-            onAutoRotateChange={setSpin}
-            onRegisterFrontCapture={handleRegisterFrontCapture}
-            showProfileBadge={false}
-            note={worn.length > 0 ? 'Approximate 3D Preview' : undefined}
-          />
-          <div className='flex flex-wrap items-center justify-between gap-2 text-sm'>
-            <span className='text-muted'>
-              <span className='font-medium text-ink'>{profile.height_cm} cm</span> ·{' '}
-              <span className='capitalize'>{profile.fit_pref}</span> fit · {mannequinGender} mannequin
-            </span>
-            <Button variant='secondary' className='px-3 py-1.5' onClick={() => setMeasureOpen(true)}>
-              Edit measurements
-            </Button>
+        ) : (
+          <div className='mx-auto max-w-2xl'>
+            <Card className='bg-white'>
+              <AiTryOnPanel
+                key={preferredTryOnSource}
+                garments={worn}
+                outfitName={outfitName}
+                originOf={originOf}
+                demoMeta={catalog.meta}
+                onConfirmRights={confirmGarmentRights}
+                mannequinSnapshotUrl={mannequinSnapshotUrl}
+                onOpen3DStudio={() => switchStudioMode('3d')}
+                capturedPersonPhotoUrl={null}
+                sessionId={analysis?.session_id ?? null}
+                uiLang={gayaUiLang}
+                defaultPersonSource={preferredTryOnSource}
+                frameClassName={PREVIEW_FRAME_HEIGHT}
+              />
+            </Card>
           </div>
-        </Card>
+        )
+      )}
 
-        <Card className={mobileView === 'ai' ? '' : mobileHidden}>
-          <AiTryOnPanel
-            garments={worn}
-            outfitName={outfitName}
-            originOf={originOf}
-            demoMeta={catalog.meta}
-            onConfirmRights={confirmGarmentRights}
-            onCaptureFrontMannequin={captureFrontMannequin}
-            frameClassName={PREVIEW_FRAME_HEIGHT}
-          />
-        </Card>
-      </div>
+      {/* MODE 4: OUTFIT ANALYSIS */}
+      {studioMode === 'analysis' && (
+        <OutfitAnalysisPanel
+          analysis={analysis}
+          capturedImageUrl={activePhotoForTryOn}
+          wardrobeById={byId}
+          onAnalysisUpdated={setAnalysis}
+          onAnalysisDeleted={() => {
+            setAnalysis(null)
+            setCapturedPhotoUrl(null)
+            iot.setLatestFrameUrl(null)
+            setMessage('Captured photo and outfit analysis permanently deleted.')
+          }}
+          onOpenInTryOn={handleOpenInTryOn}
+          onSaveOutfitIds={handleSaveRecommendedIds}
+          onGoToCamera={() => switchStudioMode('camera')}
+          onAskGaya={openGaya}
+          uiLang={gayaUiLang}
+          onSelectTrendKeyword={handleSelectTrendKeyword}
+          onTryOnTrendItem={handleTryOnTrendItem}
+          onSaveTrendItem={handleSaveTrendItem}
+          onAskGayaPrompt={handleAskGayaPrompt}
+        />
+      )}
 
+      {/* Existing Reusable SidePanels (Garment Picker & Body Measurements) */}
       <SidePanel
         open={pickerOpen}
         title='Change outfit'
@@ -335,6 +675,30 @@ export default function Visualizer() {
           onCancel={closeMeasure}
         />
       </SidePanel>
+
+      <GayaLauncher
+        open={chatOpen}
+        onOpen={openGaya}
+        hasSuggestionBadge={hasCaptureBadge}
+        lang={gayaUiLang}
+      />
+
+      <OutfitChatBox
+        open={chatOpen}
+        onClose={closeChat}
+        worn={worn}
+        analysis={analysis}
+        byId={byId}
+        thumbOf={thumbOf}
+        onTryOnItem={handleOpenInTryOn}
+        onWearIn3D={handleWearIn3D}
+        langPref={gayaLangPref}
+        onLangPrefChange={handleLangPrefChange}
+        uiLang={gayaUiLang}
+        onResolvedLang={setLastReplyLang}
+        pendingPrompt={pendingGayaPrompt}
+        onPendingPromptConsumed={consumePendingGayaPrompt}
+      />
     </div>
   )
 }

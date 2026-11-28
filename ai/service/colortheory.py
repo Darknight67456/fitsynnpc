@@ -59,6 +59,36 @@ def is_neutral(hex_color):
     return False
 
 
+def color_family(hex_color):
+    """Map a hex colour to a fashion colour-family bucket via HSL rules.
+
+    Buckets: black, white, beige, brown, navy, blue, green, red, other.
+    Both sage (#A3B18A) and olive (#6B6B3A) classify as 'green'.
+    """
+    if not valid_hex(hex_color):
+        return 'other'
+    h, s, l = hls(hex_color)
+    if l <= 0.16:
+        return 'black'
+    if l >= 0.90 and s < 0.28:
+        return 'white'
+    if s < 0.12:
+        if l < 0.24:
+            return 'black'
+        if l >= 0.85:
+            return 'white'
+        return 'other'
+    if 55 <= h <= 170 and s >= 0.12:
+        return 'green'
+    if 185 <= h <= 255:
+        return 'navy' if l < 0.36 else 'blue'
+    if 15 <= h < 55:
+        return 'beige' if l >= 0.62 else 'brown'
+    if h < 15 or h >= 335:
+        return 'red'
+    return 'other'
+
+
 def hue_gap(a, b):
     d = abs(a - b) % 360
     return min(d, 360 - d)

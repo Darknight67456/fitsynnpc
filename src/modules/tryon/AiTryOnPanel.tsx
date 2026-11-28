@@ -8,9 +8,12 @@ import {
   AiTryOnCancelledError,
   generateAiTryOn,
   mapCategoryToCatVTON,
+  runServerTryOn,
+  runTryOnCompare,
   TRYON_MODE,
   type AiTryOnProgress,
   type AiTryOnResponse,
+  type ServerTryOnCompareResponse,
 } from './aiTryOnService'
 import {
   cancelTryOnRun,
@@ -29,19 +32,32 @@ interface AiTryOnPanelProps {
   demoMeta: Record<string, DemoGarmentMeta>
   /** Records that the team may use this catalog photo (by catalog id). */
   onConfirmRights: (catalogId: string) => void
-  onCaptureFrontMannequin: FrontCaptureFn
+  /** Optional live capture callback when 3D canvas is mounted. */
+  onCaptureFrontMannequin?: FrontCaptureFn
+  /** Snapshot PNG data URL captured from 3D Studio for mannequin try-on. */
+  mannequinSnapshotUrl?: string | null
+  /** Optional callback to open 3D Studio if no mannequin snapshot exists yet. */
+  onOpen3DStudio?: () => void
+  /** Optional user photo captured from ESP32-CAM / Smart Camera. */
+  capturedPersonPhotoUrl?: string | null
+  /** Optional server-verified IoT capture session_id for server try-on. */
+  sessionId?: string | null
+  /** Active Studio UI language ('en' | 'ms') for bilingual FASHN consent & error messages. */
+  uiLang?: 'en' | 'ms'
+  /** Preferred initial try-on input source (defaults to camera photo when available). */
+  defaultPersonSource?: 'mannequin' | 'human_photo'
   /** Height classes shared with the 3D preview so both views frame the outfit the same way. */
   frameClassName: string
 }
 
 const STAGE_TEXT: Record<AiTryOnProgress | 'capturing', string> = {
-  capturing: 'Taking a front photo of your mannequin…',
+  capturing: 'Preparing subject photo…',
   preparing: 'Preparing the garment photo…',
   queued: 'Waiting for a GPU. The first run after a quiet spell can take a few minutes.',
-  running: 'Dressing the mannequin…',
+  running: 'Generating virtual try-on…',
 }
 
-/** Why a worn garment cannot go to CatVTON, or null when it can. */
+/** Why a worn garment cannot go to AI Try-On, or null when it can. */
 function blockReason(item: ClothingItem, origin: GarmentOrigin): string | null {
   if (!mapCategoryToCatVTON(item.category)) return `${item.category} is not part of the AI photo`
   if (origin === 'sample' || !item.image_url) return 'no real photo'
@@ -49,7 +65,7 @@ function blockReason(item: ClothingItem, origin: GarmentOrigin): string | null {
 }
 
 /**
- * The order CatVTON dresses the mannequin, one garment per run: a dress or bottom first,
+ * The order AI Try-On dresses the subject, one garment per run: a dress or bottom first,
  * then the top, and outerwear last so it ends up on the outside.
  */
 function layerOrder(items: ClothingItem[]): ClothingItem[] {
@@ -66,10 +82,28 @@ export default function AiTryOnPanel({
   demoMeta,
   onConfirmRights,
   onCaptureFrontMannequin,
+  mannequinSnapshotUrl = null,
+  onOpen3DStudio,
+  capturedPersonPhotoUrl = null,
+  sessionId = null,
+  uiLang = 'en',
+  defaultPersonSource,
   frameClassName,
 }: AiTryOnPanelProps) {
   const [simulateError, setSimulateError] = useState(false)
+  const [engine, setEngine] = useState<'catvton' | 'fashn'>('catvton')
+  const [fashnConsent, setFashnConsent] = useState(false)
+  const [comparing, setComparing] = useState(false)
+  const [compareResult, setCompareResult] = useState<ServerTryOnCompareResponse | null>(null)
+  const [compareError, setCompareError] = useState<string | null>(null)
+  const [personSource, setPersonSource] = useState<'mannequin' | 'human_photo'>(() => {
+    if (defaultPersonSource === 'mannequin') return 'mannequin'
+    return capturedPersonPhotoUrl ? 'human_photo' : 'mannequin'
+  })
+  const effectiveSource: 'mannequin' | 'human_photo' =
+    personSource === 'human_photo' && capturedPersonPhotoUrl ? 'human_photo' : 'mannequin'
   const isLive = TRYON_MODE === 'edge_function'
+  const hasMannequinInput = Boolean(mannequinSnapshotUrl || onCaptureFrontMannequin)
 
   const candidates = useMemo(
     () => garments.map(item => ({ item, origin: originOf(item), reason: blockReason(item, originOf(item)) })),
@@ -77,29 +111,46 @@ export default function AiTryOnPanel({
   )
   const layers = useMemo(() => layerOrder(candidates.filter(c => c.reason === null).map(c => c.item)), [candidates])
   const skipped = candidates.filter(c => c.reason !== null)
-  const key = outfitKey(layers.map(l => l.id))
+  const key = `${engine}:${effectiveSource}:${outfitKey(layers.map(l => l.id))}`
   const entry = useTryOnEntry(key)
   const working = entry?.status === 'working'
 
   // Catalog photos in this outfit whose usage rights still need a tick before a live run.
-  const needsRights = isLive
-    ? layers.filter(l => originOf(l) === 'demo_catalog' && !demoMeta[l.id]?.rightsConfirmed)
-    : []
+  const needsRights =
+    isLive || engine === 'fashn'
+      ? layers.filter(l => originOf(l) === 'demo_catalog' && !demoMeta[l.id]?.rightsConfirmed)
+      : []
+
+  async function resolveMannequinImage(hideOuter: boolean): Promise<string> {
+    if (mannequinSnapshotUrl) return mannequinSnapshotUrl
+    if (onCaptureFrontMannequin) {
+      return onCaptureFrontMannequin(hideOuter ? { hideCategories: ['outerwear'] } : undefined)
+    }
+    throw new Error('Capture a mannequin pose in 3D Studio first.')
+  }
 
   async function generate() {
     if (layers.length === 0) return
-    // Everything below is tied to the outfit as it was when Generate was pressed.
+    if (engine === 'fashn' && !fashnConsent) return
     const runKey = key
     const runLayers = layers
     const runName = outfitName
-    // "Generate again" that gets cancelled brings the earlier photo back.
+    const runSource = effectiveSource
+    const runEngine = engine
     const previous = entry?.status === 'success' ? entry : null
     const controller = startTryOnRun(runKey)
     setTryOnEntry(runKey, { status: 'working', stage: 'capturing' })
+    setCompareResult(null)
+    setCompareError(null)
 
     try {
-      const hideOuter = runLayers.length > 1 && runLayers[runLayers.length - 1].category === 'outerwear'
-      const captured = await onCaptureFrontMannequin(hideOuter ? { hideCategories: ['outerwear'] } : undefined)
+      let captured: string
+      if (runSource === 'human_photo' && capturedPersonPhotoUrl) {
+        captured = capturedPersonPhotoUrl
+      } else {
+        const hideOuter = runLayers.length > 1 && runLayers[runLayers.length - 1].category === 'outerwear'
+        captured = await resolveMannequinImage(hideOuter)
+      }
       let person = captured
       const results: AiTryOnResponse[] = []
       for (const [i, layer] of runLayers.entries()) {
@@ -107,11 +158,54 @@ export default function AiTryOnPanel({
         if (!category) continue
         const meta = demoMeta[layer.id]
         const step = runLayers.length > 1 ? `Step ${i + 1} of ${runLayers.length} · ${layer.name}` : undefined
+
+        if (runEngine === 'fashn') {
+          setTryOnEntry(runKey, { status: 'working', stage: 'running', step })
+          const useSession = i === 0 && runSource === 'human_photo' && Boolean(sessionId)
+          const srv = await runServerTryOn(
+            {
+              session_id: useSession ? sessionId : null,
+              person_image_base64: useSession ? null : person,
+              garment_item_id: layer.id,
+              provider: 'fashn',
+              mode: 'balanced',
+              seed: 42,
+              user_consent_fashn: fashnConsent,
+              language: uiLang,
+            },
+            controller.signal
+          )
+          const mapped: AiTryOnResponse = {
+            status: 'success',
+            mode: 'server_api',
+            providerId: srv.provider,
+            cached: srv.cached,
+            fallbackReason: srv.fallback_reason,
+            resultImageDataUrl: srv.result_image_base64,
+            capturedMannequinDataUrl: captured,
+            garmentImageUrl: layer.image_url,
+            garmentName: layer.name,
+            catvtonCategory: category,
+            maskingStrategy: 'auto',
+            metrics: {
+              preprocessingMs: 0,
+              inferenceMs: srv.latency_ms,
+              totalMs: srv.latency_ms,
+              outputResolution: '768x1024',
+            },
+            backendIntegrationNote: srv.disclaimer,
+          }
+          results.push(mapped)
+          person = mapped.resultImageDataUrl
+          continue
+        }
+
         const result = await generateAiTryOn(
           {
             personImageBase64: person,
             garmentItem: layer,
             catvtonCategory: category,
+            personSource: runSource,
             maskingStrategy: 'auto',
             numInferenceSteps: 25,
             guidanceScale: 2.5,
@@ -138,7 +232,7 @@ export default function AiTryOnPanel({
       }
       setTryOnEntry(runKey, { status: 'success', result: combined, layers: results, outfitName: runName })
     } catch (err) {
-      if (err instanceof AiTryOnCancelledError) {
+      if (err instanceof AiTryOnCancelledError || (err instanceof DOMException && err.name === 'AbortError')) {
         setTryOnEntry(runKey, previous)
         return
       }
@@ -151,6 +245,38 @@ export default function AiTryOnPanel({
     }
   }
 
+  async function runCompare() {
+    if (layers.length === 0 || !fashnConsent) return
+    const target = layers[0]
+    setComparing(true)
+    setCompareError(null)
+    try {
+      const useSession = effectiveSource === 'human_photo' && Boolean(sessionId)
+      let personB64: string | null = null
+      if (!useSession) {
+        personB64 =
+          effectiveSource === 'human_photo' && capturedPersonPhotoUrl
+            ? capturedPersonPhotoUrl
+            : await resolveMannequinImage(false)
+      }
+      const cmp = await runTryOnCompare({
+        session_id: useSession ? sessionId : null,
+        person_image_base64: personB64,
+        garment_item_id: target.id,
+        provider: 'auto',
+        mode: 'balanced',
+        seed: 42,
+        user_consent_fashn: true,
+        language: uiLang,
+      })
+      setCompareResult(cmp)
+    } catch (err) {
+      setCompareError(err instanceof Error ? err.message : 'Comparison failed.')
+    } finally {
+      setComparing(false)
+    }
+  }
+
   function confirmRights(itemId: string) {
     const meta = demoMeta[itemId]
     if (!meta) return
@@ -158,22 +284,116 @@ export default function AiTryOnPanel({
     if (entry?.status === 'error') setTryOnEntry(key, null)
   }
 
-  const canGenerate = layers.length > 0 && !working && needsRights.length === 0
+  const fashnNeedsConsent = engine === 'fashn' && !fashnConsent
+  const missingMannequinPose = effectiveSource === 'mannequin' && !hasMannequinInput
+  const canGenerate = layers.length > 0 && !working && needsRights.length === 0 && !fashnNeedsConsent && !missingMannequinPose
+
+  const providerBadgeText =
+    entry?.status === 'success'
+      ? entry.result.providerId === 'fashn_v1_6'
+        ? `FASHN${entry.result.cached ? ' · Cached' : ''}`
+        : entry.result.providerId === 'catvton_runpod'
+          ? `CatVTON${entry.result.fallbackReason ? ` (fallback: ${entry.result.fallbackReason})` : ''}`
+          : 'CatVTON Preview'
+      : engine === 'fashn'
+        ? 'FASHN (premium)'
+        : isLive
+          ? 'CatVTON Live GPU'
+          : 'CatVTON Preview (free)'
 
   return (
     <section className='flex flex-col gap-3' aria-labelledby='ai-photo-heading' data-testid='ai-tryon-panel'>
-      <div className='flex items-center justify-between gap-2'>
+      <div className='flex flex-wrap items-center justify-between gap-2'>
         <h2 id='ai-photo-heading' className='font-semibold'>
           AI Try-On Photo
         </h2>
         <span
-          className={`rounded-full px-2 py-0.5 text-[11px] font-semibold ${
-            isLive ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-900'
+          data-testid='tryon-provider-badge'
+          className={`rounded-full px-2.5 py-0.5 text-[11px] font-semibold ${
+            engine === 'fashn' || entry?.status === 'success' && entry.result.providerId === 'fashn_v1_6'
+              ? 'bg-[#1F2A24] text-white'
+              : isLive
+                ? 'bg-emerald-100 text-emerald-800'
+                : 'bg-amber-100 text-amber-900'
           }`}
         >
-          {isLive ? 'Live GPU' : 'Preview mode (no GPU)'}
+          {providerBadgeText}
         </span>
       </div>
+
+      {/* Engine selector: CatVTON (free) vs FASHN (premium) */}
+      <div
+        className='grid grid-cols-2 rounded-lg border border-ink/15 bg-stone-50 p-0.5 text-xs'
+        role='group'
+        aria-label='Try-on engine'
+      >
+        <button
+          id='tryon-engine-catvton'
+          type='button'
+          disabled={working || comparing}
+          onClick={() => setEngine('catvton')}
+          className={`rounded-md px-2.5 py-1.5 font-medium transition ${
+            engine === 'catvton' ? 'bg-white text-ink shadow-sm' : 'text-muted hover:text-ink'
+          }`}
+        >
+          CatVTON (free)
+        </button>
+        <button
+          id='tryon-engine-fashn'
+          type='button'
+          disabled={working || comparing}
+          onClick={() => setEngine('fashn')}
+          className={`rounded-md px-2.5 py-1.5 font-medium transition ${
+            engine === 'fashn' ? 'bg-[#1F2A24] text-white shadow-sm' : 'text-muted hover:text-ink'
+          }`}
+        >
+          FASHN (premium)
+        </button>
+      </div>
+
+      {/* Subject source: 3D Mannequin snapshot vs Captured Camera Photo */}
+      <div className='grid grid-cols-2 rounded-lg border border-ink/15 p-0.5 text-xs' role='group' aria-label='Try-on subject source'>
+        <button
+          type='button'
+          disabled={working}
+          onClick={() => setPersonSource('mannequin')}
+          className={`rounded-md px-2.5 py-1.5 font-medium transition ${
+            effectiveSource === 'mannequin' ? 'bg-[#223029] text-white' : 'text-ink hover:bg-ink/5'
+          }`}
+        >
+          3D Mannequin
+        </button>
+        <button
+          type='button'
+          disabled={working || !capturedPersonPhotoUrl}
+          onClick={() => setPersonSource('human_photo')}
+          title={capturedPersonPhotoUrl ? 'Use captured camera photo' : 'Capture or upload a photo in IoT Camera first'}
+          className={`rounded-md px-2.5 py-1.5 font-medium transition disabled:cursor-not-allowed disabled:opacity-45 ${
+            effectiveSource === 'human_photo' ? 'bg-[#223029] text-white' : 'text-ink hover:bg-ink/5'
+          }`}
+        >
+          Camera Photo
+        </button>
+      </div>
+
+      {/* Separate off-by-default PDPA consent required before sending user photos to FASHN.ai */}
+      {engine === 'fashn' && (
+        <label className='flex cursor-pointer items-start gap-2 rounded-lg border border-stone-300 bg-stone-50 p-2.5 text-xs text-ink'>
+          <input
+            id='fashn-pdpa-consent'
+            type='checkbox'
+            checked={fashnConsent}
+            disabled={working || comparing}
+            onChange={e => setFashnConsent(e.target.checked)}
+            className='mt-0.5 h-4 w-4 shrink-0 accent-[#1F2A24]'
+          />
+          <span>
+            {uiLang === 'ms'
+              ? 'Hantar foto saya ke FASHN.ai untuk cuba pakai premium (base64 sahaja, tidak disimpan kekal; had 5/hari).'
+              : 'Send my photo to FASHN.ai for premium try-on (base64-only, not stored permanently; max 5/day).'}
+          </span>
+        </label>
+      )}
 
       <div
         className={`relative flex w-full items-center justify-center overflow-hidden rounded-xl border border-ink/10 bg-[#edeae3] p-4 ${frameClassName}`}
@@ -205,15 +425,33 @@ export default function AiTryOnPanel({
           <p className='max-w-xs text-center text-sm text-muted'>
             Choose a top, bottom, dress or outerwear with a photo to make an AI photo.
           </p>
+        ) : missingMannequinPose ? (
+          <div className='flex max-w-xs flex-col items-center gap-3 text-center text-sm'>
+            <p className='text-muted'>
+              Capture a pose from 3D Studio first, or upload a photo in IoT Camera.
+            </p>
+            {onOpen3DStudio && (
+              <Button variant='secondary' onClick={onOpen3DStudio}>
+                Open 3D Studio
+              </Button>
+            )}
+          </div>
         ) : (
           <div className='flex max-w-xs flex-col items-center gap-3 text-center text-sm'>
             <p className='text-muted'>
-              No AI photo for this outfit yet. It turns the mannequin into a realistic picture wearing{' '}
+              No AI photo for this outfit yet. Generate a visual try-on wearing{' '}
               <span className='font-medium text-ink'>{outfitName}</span>.
             </p>
             <Button onClick={() => void generate()} disabled={!canGenerate} data-testid='generate-ai-tryon-btn'>
-              Generate AI Photo
+              {engine === 'fashn' ? 'Generate with FASHN.ai' : 'Generate AI Photo'}
             </Button>
+            {fashnNeedsConsent && (
+              <p className='text-[11px] text-amber-800'>
+                {uiLang === 'ms'
+                  ? 'Tandakan persetujuan FASHN.ai di atas untuk meneruskan.'
+                  : 'Tick FASHN.ai photo consent above to continue.'}
+              </p>
+            )}
           </div>
         )}
       </div>
@@ -232,7 +470,7 @@ export default function AiTryOnPanel({
           />
           <span>
             The team has the right to use the photo of <span className='font-medium'>{item.name}</span> (owner consent,
-            or our own photo or edit). It is sent to the GPU worker for this photo.
+            or our own photo or edit). It is sent to the try-on engine for this photo.
           </span>
         </label>
       ))}
@@ -252,12 +490,21 @@ export default function AiTryOnPanel({
             </a>
           </>
         )}
+        {engine === 'fashn' && layers.length > 0 && (
+          <Button
+            variant='secondary'
+            onClick={() => void runCompare()}
+            disabled={!fashnConsent || working || comparing || needsRights.length > 0}
+          >
+            {comparing ? 'Comparing…' : 'Compare CatVTON vs FASHN'}
+          </Button>
+        )}
         {working && (
           <Button variant='secondary' onClick={() => cancelTryOnRun(key)}>
             Cancel
           </Button>
         )}
-        {import.meta.env.DEV && (
+        {import.meta.env.DEV && engine === 'catvton' && (
           <label className='flex items-center gap-1.5 text-xs text-muted'>
             <input type='checkbox' checked={simulateError} onChange={e => setSimulateError(e.target.checked)} />
             Simulate an error (dev only)
@@ -265,10 +512,57 @@ export default function AiTryOnPanel({
         )}
       </div>
 
+      {compareError && (
+        <p className='rounded-lg border border-rose-200 bg-rose-50 px-3 py-2 text-xs text-rose-800' role='alert'>
+          {compareError}
+        </p>
+      )}
+
+      {compareResult && (
+        <div className='space-y-2 rounded-xl border border-ink/15 bg-stone-50 p-3'>
+          <div className='flex items-center justify-between text-xs font-semibold text-ink'>
+            <span>Side-by-Side Comparison ({compareResult.category})</span>
+            <button type='button' onClick={() => setCompareResult(null)} className='text-muted hover:text-ink'>
+              Close
+            </button>
+          </div>
+          <div className='grid grid-cols-2 gap-2'>
+            <div className='space-y-1 rounded-lg border border-ink/10 bg-white p-2'>
+              <p className='text-[11px] font-semibold text-ink'>
+                CatVTON (free){compareResult.catvton ? ` · ${(compareResult.catvton.latency_ms / 1000).toFixed(1)}s` : ''}
+              </p>
+              {compareResult.catvton ? (
+                <img
+                  src={compareResult.catvton.result_image_base64}
+                  alt='CatVTON result'
+                  className='aspect-[3/4] w-full rounded object-contain bg-[#edeae3]'
+                />
+              ) : (
+                <p className='text-[11px] text-rose-700'>{compareResult.catvton_error || 'Unavailable'}</p>
+              )}
+            </div>
+            <div className='space-y-1 rounded-lg border border-ink/10 bg-white p-2'>
+              <p className='text-[11px] font-semibold text-ink'>
+                FASHN{compareResult.fashn ? ` · ${(compareResult.fashn.latency_ms / 1000).toFixed(1)}s` : ''}
+              </p>
+              {compareResult.fashn ? (
+                <img
+                  src={compareResult.fashn.result_image_base64}
+                  alt='FASHN result'
+                  className='aspect-[3/4] w-full rounded object-contain bg-[#edeae3]'
+                />
+              ) : (
+                <p className='text-[11px] text-rose-700'>{compareResult.fashn_error || 'Unavailable'}</p>
+              )}
+            </div>
+          </div>
+        </div>
+      )}
+
       <p className='text-xs text-muted'>
         {layers.length > 1
-          ? `Dressed in ${layers.length} steps (${layers.map(l => l.name).join(', then ')}), one GPU run each.`
-          : 'One GPU run.'}{' '}
+          ? `Dressed in ${layers.length} steps (${layers.map(l => l.name).join(', then ')}).`
+          : 'Single garment run.'}{' '}
         A visual preview only; it does not show how the garment fits or which size to buy.
         {skipped.length > 0 && ` Not in the photo: ${skipped.map(c => `${c.item.name} (${c.reason})`).join(', ')}.`}
         {entry?.status === 'success' && ` Took ${(entry.result.metrics.totalMs / 1000).toFixed(1)} s.`}
