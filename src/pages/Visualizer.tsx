@@ -233,14 +233,14 @@ export default function Visualizer() {
   const captureMannequinPose = useCallback(async () => {
     if (!captureFrontRef.current) return null
     try {
-      const hasOuter = worn.some(i => i.category === 'outerwear') && worn.length > 1
-      const snap = await captureFrontRef.current(hasOuter ? { hideCategories: ['outerwear'] } : undefined)
+      // A bare mannequin: the AI dresses it layer by layer, so no rough 3D shapes leak into the photo.
+      const snap = await captureFrontRef.current({ bare: true })
       setMannequinSnapshotUrl(snap)
       return snap
     } catch {
       return null
     }
-  }, [worn])
+  }, [])
 
   const switchStudioMode = useCallback(
     (nextMode: StudioMode) => {

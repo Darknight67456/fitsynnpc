@@ -175,11 +175,10 @@ export default function AiTryOnPanel({
       ? layers.filter(l => originOf(l) === 'demo_catalog' && !demoMeta[l.id]?.rightsConfirmed)
       : []
 
-  async function resolveMannequinImage(hideOuter: boolean): Promise<string> {
+  async function resolveMannequinImage(): Promise<string> {
     if (mannequinSnapshotUrl) return mannequinSnapshotUrl
-    if (onCaptureFrontMannequin) {
-      return onCaptureFrontMannequin(hideOuter ? { hideCategories: ['outerwear'] } : undefined)
-    }
+    // A bare mannequin: the AI dresses it layer by layer, so no rough 3D shapes leak into the photo.
+    if (onCaptureFrontMannequin) return onCaptureFrontMannequin({ bare: true })
     throw new Error('Capture a mannequin pose in 3D Studio first.')
   }
 
@@ -205,8 +204,7 @@ export default function AiTryOnPanel({
         if (!onCapturePerson) throw new Error('Start the live camera first, then capture again.')
         captured = await onCapturePerson()
       } else {
-        const hideOuter = runLayers.length > 1 && runLayers[runLayers.length - 1].category === 'outerwear'
-        captured = await resolveMannequinImage(hideOuter)
+        captured = await resolveMannequinImage()
       }
       let person = captured
       const results: AiTryOnResponse[] = []
@@ -225,7 +223,7 @@ export default function AiTryOnPanel({
               person_image_base64: useSession ? null : person,
               garment_item_id: layer.id,
               provider: 'fashn',
-              mode: 'balanced',
+              mode: 'quality',
               seed: 42,
               user_consent_fashn: fashnConsent,
               language: uiLang,
@@ -321,14 +319,14 @@ export default function AiTryOnPanel({
             ? capturedPersonPhotoUrl
             : isCamera && onCapturePerson
               ? await onCapturePerson()
-              : await resolveMannequinImage(false)
+              : await resolveMannequinImage()
       }
       const cmp = await runTryOnCompare({
         session_id: useSession ? sessionId : null,
         person_image_base64: personB64,
         garment_item_id: target.id,
         provider: 'auto',
-        mode: 'balanced',
+        mode: 'quality',
         seed: 42,
         user_consent_fashn: true,
         language: uiLang,

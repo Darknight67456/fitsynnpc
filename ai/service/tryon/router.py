@@ -148,7 +148,8 @@ def build_tryon_router(store: IoTStore = iot_store) -> APIRouter:
         x_admin_key: str | None = Header(default=None, alias="X-Admin-Key"),
     ) -> TryOnCompareResponse:
         """Admin/demo endpoint running CatVTON and FASHN side-by-side on identical inputs."""
-        allow_demo = os.getenv("FITSYNC_ALLOW_DEV_AUTH", "0") == "1"
+        # Demo mode: dev auth, or FITSYNC_ALLOW_COMPARE=1 (compare only; logged-in users still required).
+        allow_demo = os.getenv("FITSYNC_ALLOW_DEV_AUTH", "0") == "1" or os.getenv("FITSYNC_ALLOW_COMPARE", "0") == "1"
         expected = os.getenv("FITSYNC_ADMIN_KEY", "").strip()
         admin_ok = bool(expected and x_admin_key and hmac.compare_digest(x_admin_key.strip(), expected))
         if not allow_demo and not admin_ok:

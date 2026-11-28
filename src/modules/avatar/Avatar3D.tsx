@@ -50,8 +50,75 @@ export type CameraView = 'front' | 'side' | 'back' | 'reset'
 export interface FrontCaptureOptions {
   /** Garment categories left out of this capture only (e.g. outerwear for a layered try-on). */
   hideCategories?: Category[]
+  /**
+   * Hide every 3D garment and accessory. The AI try-on dresses a clean body far better than
+   * one still wearing the approximate 3D shapes, which otherwise survive into the AI photo.
+   */
+  bare?: boolean
 }
 export type FrontCaptureFn = (options?: FrontCaptureOptions) => Promise<string>
+
+// The try-on models work at 3:4; the body should fill most of that frame for detail.
+const CAPTURE_W = 768
+const CAPTURE_H = 1024
+const CAPTURE_PIXEL_RATIO = 3
+
+/**
+ * Crops a front capture to the mannequin (anything that differs from the flat background),
+ * pads it to 3:4 with ~6% margin and scales it to 768x1024 on the same background colour.
+ */
+async function cropToBody(dataUrl: string): Promise<string> {
+  const img = new Image()
+  img.src = dataUrl
+  await img.decode()
+  const src = document.createElement('canvas')
+  src.width = img.naturalWidth
+  src.height = img.naturalHeight
+  const sctx = src.getContext('2d', { willReadFrequently: true })
+  if (!sctx) return dataUrl
+  sctx.drawImage(img, 0, 0)
+  const { data, width, height } = sctx.getImageData(0, 0, src.width, src.height)
+  // The rendered background is tone-mapped, so read its real colour from the top-left corner.
+  const [br, bgG, bb] = [data[0], data[1], data[2]]
+  const fill = `rgb(${br}, ${bgG}, ${bb})`
+  let minX = width
+  let minY = height
+  let maxX = -1
+  let maxY = -1
+  for (let y = 0; y < height; y += 2) {
+    for (let x = 0; x < width; x += 2) {
+      const i = (y * width + x) * 4
+      if (Math.abs(data[i] - br) + Math.abs(data[i + 1] - bgG) + Math.abs(data[i + 2] - bb) > 24) {
+        if (x < minX) minX = x
+        if (x > maxX) maxX = x
+        if (y < minY) minY = y
+        if (y > maxY) maxY = y
+      }
+    }
+  }
+  if (maxX < 0) return dataUrl
+  const bodyW = maxX - minX
+  const bodyH = maxY - minY
+  // 3:4 box around the body with a small margin, centred on it.
+  let boxH = bodyH * 1.12
+  let boxW = (boxH * CAPTURE_W) / CAPTURE_H
+  if (boxW < bodyW * 1.12) {
+    boxW = bodyW * 1.12
+    boxH = (boxW * CAPTURE_H) / CAPTURE_W
+  }
+  const cx = (minX + maxX) / 2
+  const cy = (minY + maxY) / 2
+  const out = document.createElement('canvas')
+  out.width = CAPTURE_W
+  out.height = CAPTURE_H
+  const octx = out.getContext('2d')
+  if (!octx) return dataUrl
+  octx.fillStyle = fill
+  octx.fillRect(0, 0, CAPTURE_W, CAPTURE_H)
+  octx.imageSmoothingQuality = 'high'
+  octx.drawImage(src, cx - boxW / 2, cy - boxH / 2, boxW, boxH, 0, 0, CAPTURE_W, CAPTURE_H)
+  return out.toDataURL('image/png')
+}
 
 /**
  * Calculates the exact camera distance so the full avatar (0 to topOfHead)
@@ -138,20 +205,27 @@ function SceneCameraRig({
       // are hidden and a flat opaque background is used for the capture only.
       // (A transparent canvas would reach the worker as a black background.)
       const stage = scene.getObjectByName('display-stage')
-      const hidden = (options.hideCategories ?? [])
+      const categories: Category[] = options.bare
+        ? ['dress', 'top', 'bottom', 'outerwear', 'shoes', 'accessory']
+        : (options.hideCategories ?? [])
+      const hidden = categories
         .map(cat => scene.getObjectByName(`garment-${cat}`))
         .filter((obj): obj is NonNullable<typeof obj> => Boolean(obj && obj.visible))
       const previousBackground = scene.background
+      const previousRatio = gl.getPixelRatio()
       if (stage) stage.visible = false
       for (const obj of hidden) obj.visible = false
       scene.background = CAPTURE_BACKGROUND
+      // Render this one frame at a higher resolution so the cropped body keeps its detail.
+      gl.setPixelRatio(Math.max(previousRatio, CAPTURE_PIXEL_RATIO))
       gl.render(scene, cam)
-      const dataUrl = gl.domElement.toDataURL('image/png')
+      const raw = gl.domElement.toDataURL('image/png')
+      gl.setPixelRatio(previousRatio)
       scene.background = previousBackground
       if (stage) stage.visible = true
       for (const obj of hidden) obj.visible = true
       gl.render(scene, cam)
-      return dataUrl
+      return cropToBody(raw)
     }
     onRegisterFrontCapture(captureFront)
   }, [onRegisterFrontCapture, onSnapToFront, camera, gl, scene, fitDist, targetY, camY])
