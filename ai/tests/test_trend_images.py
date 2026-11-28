@@ -375,3 +375,21 @@ def test_10_gaya_trend_notes_include_wardrobe_quick_picks_and_preserve_verdict()
     assert len(brown_note["wardrobe_items"]) >= 1
     assert brown_note["wardrobe_items"][0]["id"] == "w-brown-blazer"
     assert brown_note["wardrobe_items"][0]["source"] == "wardrobe"
+
+
+def test_name_colour_beats_rough_catalog_hex():
+    # The catalog stores this teal sari with a navy hex; the name decides.
+    assert trend_images._name_color_family("Teal and Gold Lace Sari") == "blue"
+    assert trend_images._name_color_family("Navy Baju Kurung with Lace Trim") == "navy"
+    assert trend_images._name_color_family("Cream Sari with Teal Border") == "beige"
+    assert trend_images._name_color_family("Top 0395f0") is None
+
+
+def test_exclude_name_rule_rejects_listed_words():
+    cand = trend_images._CandidateRecord(
+        id="x", name_en="Black Halter Maxi Dress", name_ms="", category="dress", subtype="maxi_dress",
+        color_hex="#111111", color_name="black", pattern="solid", fabric="cotton", formality=3,
+        occasions=[], thumb_url=None, source="catalog", tryon_supported=True,
+    )
+    assert trend_images._matches_rule(cand, {"subtype": ["maxi_dress"]})
+    assert not trend_images._matches_rule(cand, {"subtype": ["maxi_dress"], "exclude_name": ["halter"]})

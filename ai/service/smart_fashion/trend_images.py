@@ -179,6 +179,34 @@ def _candidate_from_wardrobe(item: Any) -> _CandidateRecord:
     )
 
 
+# Colour words in garment names, mapped to colortheory.color_family buckets.
+_NAME_COLOR_FAMILY: dict[str, str] = {
+    "black": "black", "charcoal": "black", "jet": "black",
+    "white": "white", "ivory": "white", "off-white": "white",
+    "cream": "beige", "beige": "beige", "khaki": "beige", "camel": "beige", "sand": "beige",
+    "oatmeal": "beige", "taupe": "beige", "champagne": "beige", "nude": "beige", "stone": "beige",
+    "brown": "brown", "chocolate": "brown", "mocha": "brown", "espresso": "brown", "tan": "brown",
+    "rust": "brown", "cognac": "brown", "coffee": "brown",
+    "navy": "navy", "midnight": "navy",
+    "blue": "blue", "teal": "blue", "turquoise": "blue", "denim": "blue", "cobalt": "blue",
+    "sky": "blue", "aqua": "blue",
+    "green": "green", "sage": "green", "olive": "green", "emerald": "green", "mint": "green",
+    "forest": "green", "moss": "green",
+    "red": "red", "maroon": "red", "burgundy": "red", "wine": "red", "pink": "red", "blush": "red",
+    "rose": "red", "coral": "red", "magenta": "red", "peach": "red",
+    "grey": "other", "gray": "other", "silver": "other", "purple": "other", "lavender": "other",
+    "lilac": "other", "yellow": "other", "mustard": "other", "orange": "other", "gold": "other",
+}
+
+
+def _name_color_family(name: str) -> str | None:
+    """Colour family of the first colour word in a garment name ('Teal and Gold Sari' -> blue)."""
+    for word in re.findall(r"[a-z]+(?:-[a-z]+)?", (name or "").lower()):
+        if word in _NAME_COLOR_FAMILY:
+            return _NAME_COLOR_FAMILY[word]
+    return None
+
+
 def _matches_rule(cand: _CandidateRecord, rule: dict[str, Any]) -> bool:
     """Evaluate attribute-based trend match rules.
 
@@ -186,6 +214,7 @@ def _matches_rule(cand: _CandidateRecord, rule: dict[str, Any]) -> bool:
     - All listed fields must match (AND across keys).
     - A list value means any target matches (OR within list).
     - `formality_min` checks `formality >= value`.
+    - `exclude_name` rejects items whose name contains any of the words.
     """
     if not rule:
         return False
@@ -224,15 +253,19 @@ def _matches_rule(cand: _CandidateRecord, rule: dict[str, Any]) -> bool:
             if cand.formality < int(expected):
                 return False
 
+        elif field_name == "exclude_name":
+            if any(_norm_token(t) in name_norm for t in expected):
+                return False
+
         elif field_name == "color_family":
             targets = [_norm_token(t) for t in expected]
-            fam = colortheory.color_family(cand.color_hex)
+            # Catalog hex colours are rough (a turquoise sari is stored as navy); the name is reliable.
+            name_fam = _name_color_family(cand.name_en)
+            fam = name_fam or colortheory.color_family(cand.color_hex)
             matched = fam in targets
             if not matched and "neutral" in targets:
-                matched = (
-                    (colortheory.valid_hex(cand.color_hex) and colortheory.is_neutral(cand.color_hex))
-                    or fam in ("black", "white", "beige", "brown", "navy")
-                )
+                hex_neutral = name_fam is None and colortheory.valid_hex(cand.color_hex) and colortheory.is_neutral(cand.color_hex)
+                matched = hex_neutral or fam in ("black", "white", "beige", "brown", "navy")
             if not matched:
                 return False
 

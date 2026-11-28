@@ -16,6 +16,10 @@ from dataclasses import dataclass, field
 from typing import Any
 
 
+_SMART_CASUAL = ["button_down", "polo", "blouse", "camp_collar", "henley", "cardigan", "knit", "chino", "trousers", "straight_leg_jeans"]
+_NOT_SMART = ["cargo", "sweatpants", "pyjama", "graphic", "drawstring", "ringer"]
+_NOT_MODEST = ["halter", "strapless", "off-shoulder", "off shoulder", "one-shoulder", "one shoulder", "sleeveless", "sundress", "mini", "slip", "gown"]
+
 TREND_KEYWORDS: dict[str, dict[str, Any]] = {
     # Group 1 — Malaysian wear
     "baju kurung moden": {"group": 1, "match": {"subtype": ["baju kurung"]}},
@@ -24,11 +28,12 @@ TREND_KEYWORDS: dict[str, dict[str, Any]] = {
     "batik":             {"group": 1, "match": {"pattern": ["batik"]}},
     "tudung bawal":      {"group": 1, "match": {}, "illustration": "tudung_bawal.jpg"},
     # Group 2 — styles
-    "jubah":             {"group": 2, "match": {"subtype": ["jubah", "abaya", "kaftan", "maxi_dress"]}},
+    "jubah":             {"group": 2, "match": {"subtype": ["jubah", "abaya", "kaftan", "maxi_dress"], "exclude_name": _NOT_MODEST}},
     "baju raya":         {"group": 2, "match": {"subtype": ["baju_kurung", "kebaya", "baju melayu"]}},
     "linen shirt":       {"group": 2, "match": {"subtype": ["shirt"], "fabric": ["linen"]}},
-    "smart casual":      {"group": 2, "match": {"occasions": ["smart-casual"]}},
-    "old money style":   {"group": 2, "match": {"formality_min": 4, "color_family": ["neutral"]}, "illustration": "old_money.jpg"},
+    # Every catalog item is tagged smart_casual by default, so garment types decide here.
+    "smart casual":      {"group": 2, "match": {"subtype": _SMART_CASUAL, "exclude_name": _NOT_SMART}},
+    "old money style":   {"group": 2, "match": {"subtype": _SMART_CASUAL, "color_family": ["neutral"], "exclude_name": _NOT_SMART}, "illustration": "old_money.jpg"},
     # Group 3 — colours
     "sage green outfit": {"group": 3, "match": {"color_family": ["green"]}},
     "brown outfit":      {"group": 3, "match": {"color_family": ["brown"]}},
