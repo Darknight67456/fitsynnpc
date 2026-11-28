@@ -8,7 +8,7 @@ export type ChatIntent = 'critique' | 'recommend' | 'swap' | 'general'
 export type FallbackReason = 'no_consent' | 'no_api_key' | 'timeout' | 'error' | 'rate_limited'
 export type WeatherOption = 'hot' | 'rainy' | 'cool' | 'all'
 export type ItemSource = 'wardrobe' | 'catalog'
-export type TrendLabel = 'Rising' | 'Stable' | 'Cooling'
+export type TrendLabel = 'Rising' | 'Stable' | 'Cooling' | 'Low'
 
 export interface ChatMessageTurn {
   role: 'user' | 'assistant'
@@ -130,6 +130,8 @@ export interface TrendsResponse {
   is_stale: boolean
   stale_notice: string | null
   data_source: string
+  /** True while the server is fetching trends (e.g. right after it starts). */
+  refreshing?: boolean
 }
 
 async function authHeaders(extra: Record<string, string> = {}): Promise<Record<string, string>> {

@@ -652,11 +652,48 @@ def test_19_trend_fetch_failure_preserves_last_good_cache(monkeypatch: pytest.Mo
 
     monkeypatch.setattr(trend_radar, "_fetch_serpapi_group", fail_serp)
 
-    # Must not raise, retries once (2 batched 5-keyword calls for group 3), and preserves prior cached row
-    rows = trend_radar.fetch_trends(group=3, store=trend_radar.trend_store)
-    assert len(called_groups) == 2
-    assert all(n == 5 for n, _ in called_groups)
+    # Must not raise: the first request is tried twice, then the refresh stops; prior row kept
+    rows = trend_radar.fetch_trends(store=trend_radar.trend_store)
+    assert [n for n, _ in called_groups] == [5, 5]
     assert any(r.keyword == "brown outfit" and r.trend_score == 77 for r in rows)
+    assert trend_radar.trend_store.refreshing is False
+
+
+def test_19b_momentum_uses_four_week_windows_and_flags_low_volume():
+    weekly = trend_radar._weekly([1.0] * 3 + [7.0] * 7 + [14.0] * 7)
+    assert weekly == [7.0, 14.0]
+    rising = [40, 40, 40, 40, 60, 60, 60, 60]
+    assert trend_radar.compute_momentum(rising) == (60, 0.5, "Rising")
+    assert trend_radar.compute_momentum([50] * 8) == (50, 0.0, "Stable")
+    assert trend_radar.compute_momentum([0, 0, 0, 0, 0, 1, 0, 2])[2] == "Low"
+    assert trend_radar.compute_momentum([])[2] == "Low"
+
+
+def test_19c_anchor_puts_requests_on_one_scale(monkeypatch: pytest.MonkeyPatch):
+    monkeypatch.setenv("SERPAPI_KEY", "test-serp-key")
+    trend_radar.trend_store.clear()
+    calls: list[list[str]] = []
+
+    def fake_serp(keywords, api_key: str):
+        calls.append(list(keywords))
+        # 8 weeks of daily values. Request 1: anchor 50, kebaya 25.
+        # Last request: anchor 100 on that request's scale, black outfit 100.
+        days = 56
+        if "kebaya" in keywords:
+            return {kw: [50] * days if kw == "batik" else [25] * days if kw == "kebaya" else [0] * days for kw in keywords}
+        if "black outfit" in keywords:
+            return {kw: [100] * days if kw in ("batik", "black outfit") else [0] * days for kw in keywords}
+        return {kw: [50] * days if kw == "batik" else [0] * days for kw in keywords}
+
+    monkeypatch.setattr(trend_radar, "_fetch_serpapi_group", fake_serp)
+    rows = {r.keyword: r for r in trend_radar.fetch_trends(store=trend_radar.trend_store)}
+
+    assert len(calls) == 4 and all(c[0] == "batik" for c in calls)
+    # kebaya is half of batik and black outfit equals batik, whatever each request's own scale.
+    assert rows["batik"].trend_score == 100
+    assert rows["black outfit"].trend_score == 100
+    assert rows["kebaya"].trend_score == 50
+    assert rows["navy outfit"].label == "Low"
 
 
 # 20. GET /api/v1/fashion/trends?lang=ms returns BM summary; POST /trends/refresh without admin key -> 403

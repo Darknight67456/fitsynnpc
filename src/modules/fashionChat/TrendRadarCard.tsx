@@ -26,9 +26,12 @@ interface TrendRadarCardProps {
   onAskGayaPrompt?: (prompt: string) => void
 }
 
+const REFRESH_RETRIES = 6
+const REFRESH_RETRY_MS = 5000
+
 function momentumTone(label: TrendLabel): string {
   if (label === 'Rising') return 'text-[var(--studio-pine)]'
-  if (label === 'Cooling') return 'text-[var(--studio-muted)]'
+  if (label === 'Cooling' || label === 'Low') return 'text-[var(--studio-muted)]'
   return 'text-[var(--studio-ink)]'
 }
 
@@ -108,20 +111,31 @@ export default function TrendRadarCard({
 
   useEffect(() => {
     let cancelled = false
-    fetchFashionTrends(lang)
-      .then(res => {
-        if (cancelled) return
-        setData(res)
-        setError('')
-        setLoading(false)
-      })
-      .catch(err => {
-        if (cancelled) return
-        setError(err instanceof Error ? err.message : t.trendEmpty)
-        setLoading(false)
-      })
+    let timer: ReturnType<typeof setTimeout> | undefined
+    let tries = 0
+    const load = () => {
+      fetchFashionTrends(lang)
+        .then(res => {
+          if (cancelled) return
+          setData(res)
+          setError('')
+          setLoading(false)
+          // Right after a server restart the first fetch is still running: ask again shortly.
+          if (res.refreshing && res.keywords.length === 0 && tries < REFRESH_RETRIES) {
+            tries += 1
+            timer = setTimeout(load, REFRESH_RETRY_MS)
+          }
+        })
+        .catch(err => {
+          if (cancelled) return
+          setError(err instanceof Error ? err.message : t.trendEmpty)
+          setLoading(false)
+        })
+    }
+    load()
     return () => {
       cancelled = true
+      if (timer) clearTimeout(timer)
     }
   }, [lang, t.trendEmpty])
 
@@ -195,7 +209,9 @@ export default function TrendRadarCard({
       )}
 
       {!loading && !error && visibleRows.length === 0 && (
-        <p className='text-xs text-[var(--studio-muted)]'>{t.trendEmpty}</p>
+        <p className='text-xs text-[var(--studio-muted)]' role='status'>
+          {data?.refreshing ? t.trendRefreshing : t.trendEmpty}
+        </p>
       )}
 
       {!loading && topSix.length >= 3 && (

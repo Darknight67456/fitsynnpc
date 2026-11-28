@@ -80,6 +80,7 @@ export interface GayaStringBundle {
   trendWeeklyHeading: string
   trendEmpty: string
   trendLoading: string
+  trendRefreshing: string
   trendTapHint: string
   trendDefaultOccasion: string
   trendKeywordLabels: Record<string, string>
@@ -87,6 +88,7 @@ export interface GayaStringBundle {
     Rising: string
     Stable: string
     Cooling: string
+    Low: string
   }
   trendPromptForKeyword: (keyword: string) => string
   trendItemPrompt: (itemName: string, keyword: string, occasion?: string) => string
@@ -152,6 +154,7 @@ export const GAYA_STRINGS: Record<GayaUiLang, GayaStringBundle> = {
     trendWeeklyHeading: 'Weekly summary',
     trendEmpty: 'No trend data fetched yet.',
     trendLoading: 'Loading Malaysian fashion trends…',
+    trendRefreshing: 'Fetching the latest Google Trends data…',
     trendTapHint: 'Tap a keyword to see matching pieces and try them on.',
     trendDefaultOccasion: 'smart casual',
     trendKeywordLabels: {
@@ -175,6 +178,7 @@ export const GAYA_STRINGS: Record<GayaUiLang, GayaStringBundle> = {
       Rising: 'Rising ▲',
       Stable: 'Stable ●',
       Cooling: 'Cooling ▼',
+      Low: 'Low search volume',
     },
     trendPromptForKeyword: (kw: string) =>
       `Do I have anything in my wardrobe that fits the ${kw} trend?`,
@@ -241,6 +245,7 @@ export const GAYA_STRINGS: Record<GayaUiLang, GayaStringBundle> = {
     trendWeeklyHeading: 'Ringkasan mingguan',
     trendEmpty: 'Tiada data trend dimuat turun lagi.',
     trendLoading: 'Memuatkan trend fesyen Malaysia…',
+    trendRefreshing: 'Sedang mengambil data Google Trends terkini…',
     trendTapHint: 'Ketik kata kunci untuk lihat item sepadan dan cuba pakai.',
     trendDefaultOccasion: 'smart casual',
     trendKeywordLabels: {
@@ -264,6 +269,7 @@ export const GAYA_STRINGS: Record<GayaUiLang, GayaStringBundle> = {
       Rising: 'Meningkat ▲',
       Stable: 'Stabil ●',
       Cooling: 'Menurun ▼',
+      Low: 'Carian rendah',
     },
     trendPromptForKeyword: (kw: string) =>
       `Adakah saya mempunyai pakaian dalam almari yang sesuai dengan trend ${kw}?`,

@@ -1,11 +1,12 @@
-"""Editable Malaysian & global fashion trend keyword registry (3 batched groups × 5).
+"""Editable Malaysian & global fashion trend keyword registry (15 keywords, 3 display groups).
 
 Quota budget:
 - SerpApi Google Trends accepts up to 5 comma-separated keywords per request.
-- 15 keywords split into 3 groups of 5 = 3 requests/day (~90 searches/month),
-  staying well under SerpApi's 250/month free tier (~160/month spare for testing).
-- Keywords within a group are scaled against each other (0-100 within-group);
-  momentum (4-week % change) is comparable across groups.
+- Each request holds the anchor keyword (`TREND_ANCHOR` in trend_radar.py) plus 4 tracked
+  keywords, so 15 keywords take 4 requests per refresh (~120/month at one refresh a day,
+  under SerpApi's 250/month free tier).
+- The anchor puts all requests on one scale, so scores are comparable across groups.
+- Groups (1 Malaysian wear, 2 styles, 3 colours) are for display only.
 - Each keyword carries attribute-based catalog match rules (`TREND_KEYWORDS`) and
   an optional editorial illustration fallback when no matching garment exists.
 """

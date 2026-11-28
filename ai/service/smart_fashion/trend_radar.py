@@ -24,11 +24,19 @@ import colortheory
 
 from .gemini_advisor import GEMINI_MODEL_DEFAULT, _strip_code_fences
 from .trend_images import TrendVisual, TrendVisualItem
-from .trend_keywords import GROUP_IDS, KEYWORDS_BY_NAME, TRACKED_KEYWORDS, TrackedTrendKeyword, keywords_for_group
+from .trend_keywords import KEYWORDS_BY_NAME, TRACKED_KEYWORDS, TrackedTrendKeyword
 
 logger = logging.getLogger("fitsync.trends")
 
-TrendLabel = Literal["Rising", "Stable", "Cooling"]
+TrendLabel = Literal["Rising", "Stable", "Cooling", "Low"]
+
+# Every SerpApi request carries this keyword so scores from different requests share one scale.
+TREND_ANCHOR = "batik"
+# SerpApi allows 5 keywords per request: the anchor plus 4 tracked keywords.
+KEYWORDS_PER_REQUEST = 4
+MOMENTUM_WINDOW_WEEKS = 4
+# Below this score a few searches swing the percentage wildly, so no direction is claimed.
+LOW_VOLUME_SCORE = 5
 TrendLang = Literal["en", "ms"]
 
 
@@ -74,22 +82,25 @@ class TrendsResponse(BaseModel):
     is_stale: bool = False
     stale_notice: str | None = None
     data_source: str = "cache"
+    refreshing: bool = False
 
 
 def utcnow() -> datetime:
     return datetime.now(timezone.utc)
 
 
-def compute_momentum(series: list[int]) -> tuple[int, float, TrendLabel]:
-    """Compute (latest_score 0..100, momentum ratio, Rising|Stable|Cooling label)."""
-    cleaned = [max(0, min(100, int(v))) for v in series]
+def compute_momentum(series: list[float]) -> tuple[int, float, TrendLabel]:
+    """(score, momentum, label) from a weekly series: last 4 weeks against the 4 before them."""
+    cleaned = [max(0.0, float(v)) for v in series]
     if not cleaned:
-        return 0, 0.0, "Stable"
-    latest = cleaned[-1]
-    last_2 = cleaned[-2:] if len(cleaned) >= 2 else cleaned
-    prev_4 = cleaned[-6:-2] if len(cleaned) >= 6 else (cleaned[:-len(last_2)] or last_2)
-    avg_recent = sum(last_2) / len(last_2)
-    avg_prev = sum(prev_4) / len(prev_4)
+        return 0, 0.0, "Low"
+    recent = cleaned[-MOMENTUM_WINDOW_WEEKS:]
+    previous = cleaned[-2 * MOMENTUM_WINDOW_WEEKS : -MOMENTUM_WINDOW_WEEKS] or recent
+    avg_recent = sum(recent) / len(recent)
+    avg_prev = sum(previous) / len(previous)
+    score = min(100, int(round(avg_recent)))
+    if score < LOW_VOLUME_SCORE:
+        return score, 0.0, "Low"
     momentum = round((avg_recent - avg_prev) / max(avg_prev, 1.0), 4)
     if momentum >= 0.20:
         label: TrendLabel = "Rising"
@@ -97,7 +108,7 @@ def compute_momentum(series: list[int]) -> tuple[int, float, TrendLabel]:
         label = "Cooling"
     else:
         label = "Stable"
-    return latest, momentum, label
+    return score, momentum, label
 
 
 def _color_family_of_hex(hex_color: str) -> str | None:
@@ -175,6 +186,7 @@ class TrendStore:
         self.cache_path = Path(cache_path or os.getenv("TREND_CACHE_PATH", default_path))
         self._keywords: dict[str, TrendKeywordItem] = {}
         self._summary: TrendSummaryRecord | None = None
+        self.refreshing = False
         self._load_local_cache()
 
     def _load_local_cache(self) -> None:
@@ -332,6 +344,7 @@ class TrendStore:
             is_stale=is_stale,
             stale_notice=stale_notice,
             data_source=data_source,
+            refreshing=self.refreshing,
         )
 
 
@@ -342,7 +355,7 @@ trend_store = TrendStore()
 
 
 def _fetch_serpapi_group(keywords: list[str], api_key: str) -> dict[str, list[int]]:
-    """Fetch 3-month weekly Google Trends MY interest for up to 5 comma-separated keywords in 1 call."""
+    """Daily Google Trends MY interest (last 3 months) for up to 5 keywords in one SerpApi call."""
     joined = ",".join(keywords[:5])
     resp = requests.get(
         "https://serpapi.com/search.json",
@@ -363,6 +376,9 @@ def _fetch_serpapi_group(keywords: list[str], api_key: str) -> dict[str, list[in
     series_map: dict[str, list[int]] = {kw: [] for kw in keywords}
     lower_lookup = {kw.lower(): kw for kw in keywords}
     for point in timeline:
+        # The current week is still filling up and always reads low.
+        if point.get("partial_data"):
+            continue
         for val in point.get("values") or []:
             if not isinstance(val, dict):
                 continue
@@ -378,46 +394,83 @@ def _fetch_serpapi_group(keywords: list[str], api_key: str) -> dict[str, list[in
     return series_map
 
 
+def _weekly(daily: list[float]) -> list[float]:
+    """Average a daily series into 7-day weeks counted back from the newest day."""
+    weeks: list[float] = []
+    end = len(daily)
+    while end - 7 >= 0:
+        chunk = daily[end - 7 : end]
+        weeks.append(sum(chunk) / 7)
+        end -= 7
+    return list(reversed(weeks))
+
+
+def _request_batches(keywords: list[str]) -> list[list[str]]:
+    others = [k for k in keywords if k != TREND_ANCHOR]
+    chunks = [others[i : i + KEYWORDS_PER_REQUEST] for i in range(0, len(others), KEYWORDS_PER_REQUEST)]
+    return [[TREND_ANCHOR, *chunk] for chunk in chunks] or [[TREND_ANCHOR]]
+
+
 def fetch_trends(
     group: int | None = None,
     store: TrendStore = trend_store,
 ) -> list[TrendKeywordItem]:
-    """Fetch SerpApi Malaysia trend scores using 5-keyword batched group requests.
+    """Refresh all tracked keywords from SerpApi Google Trends MY (4 requests for 15 keywords).
 
-    - `group=None` fetches all 3 groups (3 SerpApi requests total, ~90/month).
-    - `group in (1, 2, 3)` fetches only that 5-keyword group (1 SerpApi request).
-    Retries once per group on failure and preserves last known good data without raising.
+    Google scales each request to its own 0-100, so every request includes TREND_ANCHOR and
+    each series is rescaled by the anchor's level in that request; the strongest keyword
+    then becomes 100. `group` is accepted for API compatibility, but a refresh always covers
+    every keyword, since a partial refresh could not share the scale.
+    Retries each request once. If any request still fails, nothing is updated: a partial
+    refresh would mix two scales.
     """
+    del group
     api_key = os.getenv("SERPAPI_KEY", "").strip()
-    target_groups = [group] if group in GROUP_IDS else list(GROUP_IDS)
-
     if not api_key:
         logger.info("SERPAPI_KEY not configured; retaining existing trend cache.")
         return store.get_all_keywords(allow_dev_seed=False)
 
-    updated: list[TrendKeywordItem] = []
-    now = utcnow()
-    for gid in target_groups:
-        group_kws = keywords_for_group(gid)
-        if not group_kws:
-            continue
-        kw_names = [k.keyword for k in group_kws]
-        series_map: dict[str, list[int]] | None = None
-        last_exc: Exception | None = None
-        for _attempt in range(2):
-            try:
-                series_map = _fetch_serpapi_group(kw_names, api_key)
-                break
-            except Exception as exc:
-                last_exc = exc
-        if series_map is None:
-            logger.warning("Trend fetch failed for group %s: %s (keeping prior cache)", gid, last_exc)
-            continue
-        for kw in group_kws:
-            series = series_map.get(kw.keyword) or []
+    store.refreshing = True
+    try:
+        scaled: dict[str, list[float]] = {}
+        for batch in _request_batches([k.keyword for k in TRACKED_KEYWORDS]):
+            series_map: dict[str, list[int]] | None = None
+            last_exc: Exception | None = None
+            for _attempt in range(2):
+                try:
+                    series_map = _fetch_serpapi_group(batch, api_key)
+                    break
+                except Exception as exc:
+                    last_exc = exc
+            if series_map is None:
+                logger.warning("Trend fetch failed for %s: %s (keeping prior cache)", batch, last_exc)
+                return store.get_all_keywords(allow_dev_seed=False)
+            series_map = {kw: _weekly([float(v) for v in vals]) for kw, vals in series_map.items()}
+            anchor = series_map.get(TREND_ANCHOR) or []
+            anchor_level = sum(anchor) / len(anchor) if anchor else 0.0
+            if anchor_level <= 0:
+                logger.warning("Anchor '%s' has no data in %s (keeping prior cache)", TREND_ANCHOR, batch)
+                return store.get_all_keywords(allow_dev_seed=False)
+            for kw in batch:
+                series = series_map.get(kw) or []
+                if series and kw not in scaled:
+                    scaled[kw] = [v * 100.0 / anchor_level for v in series]
+
+        if not scaled:
+            return store.get_all_keywords(allow_dev_seed=False)
+
+        recent_levels = [
+            sum(series[-MOMENTUM_WINDOW_WEEKS:]) / len(series[-MOMENTUM_WINDOW_WEEKS:])
+            for series in scaled.values()
+        ]
+        top = max(recent_levels) or 1.0
+        now = utcnow()
+        updated: list[TrendKeywordItem] = []
+        for kw in TRACKED_KEYWORDS:
+            series = scaled.get(kw.keyword)
             if not series:
                 continue
-            score, momentum, label = compute_momentum(series)
+            score, momentum, label = compute_momentum([v * 100.0 / top for v in series])
             updated.append(
                 TrendKeywordItem(
                     keyword=kw.keyword,
@@ -430,10 +483,11 @@ def fetch_trends(
                     source="serpapi_google_trends",
                 )
             )
-
-    if updated:
-        store.upsert_keywords(updated)
-    return store.get_all_keywords(allow_dev_seed=False)
+        if updated:
+            store.upsert_keywords(updated)
+        return store.get_all_keywords(allow_dev_seed=False)
+    finally:
+        store.refreshing = False
 
 
 def _call_gemini_trend_summary_raw(
@@ -553,7 +607,7 @@ def match_trends_for_items(
             if it_id:
                 item_tie_score[it_id] = max(item_tie_score.get(it_id, 0), row.trend_score)
 
-        if row.keyword in seen_kw or row.label == "Cooling":
+        if row.keyword in seen_kw or row.label in ("Cooling", "Low"):
             continue
         seen_kw.add(row.keyword)
         pct = int(round(row.momentum * 100))

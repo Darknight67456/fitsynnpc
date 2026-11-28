@@ -144,6 +144,7 @@ def test_01_serpapi_params_include_malaysia_timezone_and_geo(monkeypatch: pytest
                     "timeline_data": [
                         {"values": [{"query": "batik", "extracted_value": 55}]},
                         {"values": [{"query": "batik", "extracted_value": 72}]},
+                        {"partial_data": True, "values": [{"query": "batik", "extracted_value": 20}]},
                     ]
                 }
             }
@@ -208,7 +209,8 @@ def test_04_kebaya_without_catalog_match_falls_back_to_illustration():
 
 
 # 5. Keyword with no match and no illustration -> cover_type="none", no crash
-def test_05_keyword_without_match_or_illustration_returns_none():
+def test_05_keyword_without_match_or_illustration_returns_none(monkeypatch: pytest.MonkeyPatch, tmp_path):
+    monkeypatch.setenv("TREND_ILLUSTRATIONS_DIR", str(tmp_path))
     visual = trend_images.resolve_trend_visuals("baju kurung moden", user_id="trend-user-a")
     assert visual.cover_type == "none"
     assert visual.cover_image_url is None
