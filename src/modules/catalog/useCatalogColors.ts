@@ -16,7 +16,7 @@ function cachedColors(items: CatalogItem[]): Record<string, string> {
 
 /**
  * Reads the main color of each catalog thumbnail in the browser, so demo garments
- * show in their real color (outfit header, color tools) instead of a placeholder grey.
+ * show on the 3D mannequin in their real color instead of a placeholder grey.
  * Returns a map of catalog item id to hex color; items still loading are absent.
  */
 export function useCatalogColors(items: CatalogItem[], priorityIds: string[] = []): Record<string, string> {
