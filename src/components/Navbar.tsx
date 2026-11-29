@@ -11,7 +11,6 @@ const LINKS = [
   { to: '/colors', label: 'Colors' },
   { to: '/visualizer', label: 'Try-on' },
   { to: '/size', label: 'Size' },
-  { to: '/insights', label: 'Insights' },
 ]
 
 export default function Navbar() {
@@ -24,10 +23,10 @@ export default function Navbar() {
       <div className='relative mx-auto flex max-w-6xl items-center justify-between p-3'>
         <span className='text-lg font-bold text-brand'>FitSync</span>
         <button className='rounded-lg border border-ink/20 px-3 py-1 text-sm md:hidden'
-          onClick={() => setOpen(!open)} aria-label='Menu'>
+          onClick={() => setOpen(!open)} aria-expanded={open} aria-controls='main-nav'>
           {open ? 'Close' : 'Menu'}
         </button>
-        <nav className={`${open ? 'flex' : 'hidden'} absolute left-0 top-full w-full flex-col gap-1 border-b border-ink/10 bg-surface p-3 md:static md:flex md:w-auto md:flex-row md:items-center md:border-0 md:p-0`}>
+        <nav id='main-nav' aria-label='Main' className={`${open ? 'flex' : 'hidden'} absolute left-0 top-full w-full flex-col gap-1 border-b border-ink/10 bg-surface p-3 md:static md:flex md:w-auto md:flex-row md:items-center md:border-0 md:p-0`}>
           {LINKS.map(l => (
             <NavLink key={l.to} to={l.to} end={l.to === '/'} className={link} onClick={() => setOpen(false)}>
               {l.label}

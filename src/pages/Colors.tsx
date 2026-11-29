@@ -90,8 +90,8 @@ export default function Colors() {
     try {
       const r = await colorMatch(payload(anchor), items.map(payload), u)
       if (mine === latest.current) setMatch(r)
-    } catch (e) {
-      if (mine === latest.current) setError(e instanceof Error ? `${e.message} Is the AI service running?` : 'Something went wrong.')
+    } catch {
+      if (mine === latest.current) setError("Gaya's style service is not responding right now. Try again in a moment.")
     }
     if (mine === latest.current) setBusy(false)
   }
@@ -118,8 +118,8 @@ export default function Colors() {
     setBusy(true)
     try {
       setCheck(await colorCheck(picked.map(id => payload(byId.get(id) as ClothingItem)), undertone))
-    } catch (e) {
-      setError(e instanceof Error ? `${e.message} Is the AI service running?` : 'Something went wrong.')
+    } catch {
+      setError("Gaya's style service is not responding right now. Try again in a moment.")
     }
     setBusy(false)
   }
@@ -138,8 +138,8 @@ export default function Colors() {
     try {
       const r = await colorSelfie(photo, u, useSkin, items.map(payload))
       if (mine === latest.current) setJudge(r)
-    } catch (e) {
-      if (mine === latest.current) setError(e instanceof Error ? `${e.message} Is the AI service running?` : 'Something went wrong.')
+    } catch {
+      if (mine === latest.current) setError("Gaya's style service is not responding right now. Try again in a moment.")
     }
     if (mine === latest.current) setBusy(false)
   }
@@ -163,8 +163,8 @@ export default function Colors() {
       const r = await detectUndertone(photo)
       setSelfie(r)
       if (r.undertone) changeUndertone(r.undertone)     // a suggestion: the user can change it below
-    } catch (e) {
-      setError(e instanceof Error ? `${e.message} Is the AI service running?` : 'Something went wrong.')
+    } catch {
+      setError("Gaya's style service is not responding right now. Try again in a moment.")
     }
     setReading(false)
   }

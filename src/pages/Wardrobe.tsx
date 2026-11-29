@@ -1,3 +1,4 @@
+import { Link } from 'react-router-dom'
 import { useMemo, useState } from 'react'
 import { supabase } from '../lib/supabase'
 import { useWardrobe } from '../modules/wardrobe/useWardrobe'
@@ -56,8 +57,9 @@ export default function Wardrobe() {
 
       {showForm && <UploadForm items={items} onSaved={() => { setShowForm(false); void reload() }} />}
 
+      {(loading || items.length > 0) && (
       <Card className='space-y-3'>
-        <Input placeholder='Search by name, fabric or tag...' value={filters.search}
+        <Input aria-label='Search your wardrobe' placeholder='Search by name, fabric or tag...' value={filters.search}
           onChange={e => set('search', e.target.value)} />
         <div className='grid grid-cols-2 gap-2 md:grid-cols-5'>
           <Select value={filters.category} onChange={e => set('category', e.target.value)} aria-label='Category'>
@@ -90,11 +92,24 @@ export default function Wardrobe() {
           )}
         </div>
       </Card>
+      )}
 
       {loading && <p>Loading...</p>}
       {error && <p className='text-red-600'>{error}</p>}
       {!loading && items.length === 0 && (
-        <Card className='text-center text-muted'>Your wardrobe is empty. Press "Add item" and upload your first piece.</Card>
+        <Card className='space-y-3 py-8 text-center'>
+          <h2 className='text-lg font-semibold'>Start with a few clothes you wear often</h2>
+          <p className='mx-auto max-w-md text-sm text-muted'>
+            Snap a photo of each piece. FitSync tags the colour and type for you, then uses them for outfit ideas,
+            colour matching and the fitting room.
+          </p>
+          <div className='flex flex-wrap justify-center gap-2'>
+            <Button onClick={() => setShowForm(true)}>Add your first piece</Button>
+            <Link to='/catalog' className='rounded-lg border border-ink/20 px-4 py-2 text-sm font-medium hover:bg-ink/5'>
+              Browse the catalog
+            </Link>
+          </div>
+        </Card>
       )}
       {!loading && items.length > 0 && shown.length === 0 && (
         <Card className='text-center text-muted'>Nothing matches these filters.</Card>

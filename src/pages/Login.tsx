@@ -95,6 +95,7 @@ export default function Login() {
   return (
     <div className='mx-auto mt-12 max-w-sm space-y-4 p-4'>
       <h1 className='text-center text-3xl font-bold text-brand'>FitSync</h1>
+      <p className='text-center text-sm text-muted'>Plan outfits from the clothes you already own.</p>
       <Card className='space-y-4'>
         <h2 className='text-xl font-bold'>{TITLE[mode]}</h2>
         {mode === 'forgot' && (

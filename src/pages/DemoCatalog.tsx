@@ -21,6 +21,9 @@ const STATUS_STYLE: Record<ReviewStatus, string> = {
   rejected: 'bg-red-100 text-red-900',
 }
 
+const REVIEW_MODE_KEY = 'fitsync.catalog.reviewMode'
+const GENERIC_NAME = /demo image|reference #|^[a-z]+ [0-9a-f]{6}$/i
+
 export default function DemoCatalog() {
   const { file, items, state, error } = useDemoCatalog()
   const navigate = useNavigate()
@@ -30,6 +33,22 @@ export default function DemoCatalog() {
   const [gender, setGender] = useState<'all' | GarmentGender>('all')
   const [readyOnly, setReadyOnly] = useState(false)
   const [previewId, setPreviewId] = useState<string | null>(null)
+  // Rights review, import/export and internal badges are team tools; shoppers see a clean catalog.
+  const [reviewMode, setReviewModeState] = useState(() => {
+    try {
+      return localStorage.getItem(REVIEW_MODE_KEY) === 'on'
+    } catch {
+      return false
+    }
+  })
+  const setReviewMode = (on: boolean) => {
+    setReviewModeState(on)
+    try {
+      localStorage.setItem(REVIEW_MODE_KEY, on ? 'on' : 'off')
+    } catch {
+      // Storage blocked: the choice lasts for this visit.
+    }
+  }
   const [notice, setNotice] = useState('')
   const importRef = useRef<HTMLInputElement | null>(null)
 
@@ -48,9 +67,8 @@ export default function DemoCatalog() {
     }
   }, [items])
 
-  const visible = useMemo(
-    () =>
-      items.filter(i => {
+  const visible = useMemo(() => {
+    const shown = items.filter(i => {
         if (category === 'none' ? i.category !== null : category !== 'all' && i.category !== category) return false
         if (source === 'team' && !i.source_group.startsWith('team_photos')) return false
         if (source !== 'all' && source !== 'team' && i.source_group !== source) return false
@@ -58,9 +76,11 @@ export default function DemoCatalog() {
         if (gender !== 'all' && i.gender !== gender) return false
         if (readyOnly && tryOnBlockReason(i) !== null) return false
         return true
-      }),
-    [items, category, source, status, gender, readyOnly]
-  )
+      })
+    if (reviewMode) return shown
+    // Pieces with a real name first; generic "demo image #" rows go last.
+    return [...shown].sort((a, b) => Number(GENERIC_NAME.test(a.displayName)) - Number(GENERIC_NAME.test(b.displayName)))
+  }, [items, category, source, status, gender, readyOnly, reviewMode])
 
   const preview = previewId ? items.find(i => i.id === previewId) ?? null : null
   const closePreview = useCallback(() => setPreviewId(null), [])
@@ -104,10 +124,15 @@ export default function DemoCatalog() {
   return (
     <>
       <PageHeader
-        title='Demo catalog'
-        subtitle='Prepared team clothing dataset for demos and AI Try-On. Separate from your private wardrobe.'
+        title='Catalog'
+        subtitle='Clothes you can try on in the fitting room. Separate from your own wardrobe.'
       >
         {state === 'ready' && items.length > 0 && (
+          <Button variant='secondary' aria-pressed={reviewMode} onClick={() => setReviewMode(!reviewMode)}>
+            {reviewMode ? 'Done reviewing' : 'Team review'}
+          </Button>
+        )}
+        {state === 'ready' && items.length > 0 && reviewMode && (
           <>
             <Button variant='secondary' onClick={exportReview}>
               Export review
@@ -159,6 +184,7 @@ export default function DemoCatalog() {
 
       {state === 'ready' && file && items.length > 0 && (
         <div className='space-y-4'>
+          {reviewMode && (
           <div className='rounded-xl border border-amber-300 bg-amber-50 p-3 text-xs text-amber-950'>
             <p className='font-semibold'>Review required before any production import</p>
             <p className='mt-1 leading-relaxed'>
@@ -169,6 +195,7 @@ export default function DemoCatalog() {
               exported. Nothing here is saved to Supabase.
             </p>
           </div>
+          )}
 
           <Card className='space-y-3'>
             <div className='flex flex-wrap gap-1.5' role='group' aria-label='Filter by category'>
@@ -180,12 +207,16 @@ export default function DemoCatalog() {
                   {o.label} ({counts.byCategory[o.value] ?? 0})
                 </button>
               ))}
-              <button className={chip(category === 'none')} onClick={() => setCategory('none')}>
-                Uncategorized ({counts.byCategory.none ?? 0})
-              </button>
+              {reviewMode && (
+                <button className={chip(category === 'none')} onClick={() => setCategory('none')}>
+                  Uncategorized ({counts.byCategory.none ?? 0})
+                </button>
+              )}
             </div>
 
             <div className='flex flex-wrap items-center gap-3 text-xs'>
+              {reviewMode && (
+              <>
               <label className='flex items-center gap-1.5'>
                 Source
                 <select
@@ -213,6 +244,8 @@ export default function DemoCatalog() {
                   <option value='rejected'>Rejected</option>
                 </select>
               </label>
+              </>
+              )}
               <label className='flex items-center gap-1.5'>
                 Gender
                 <select
@@ -230,7 +263,7 @@ export default function DemoCatalog() {
               </label>
               <label className='flex items-center gap-1.5'>
                 <input type='checkbox' checked={readyOnly} onChange={e => setReadyOnly(e.target.checked)} />
-                AI Try-On ready only ({counts.ready})
+                Ready for AI try-on ({counts.ready})
               </label>
               <span className='ml-auto text-muted'>{visible.length} shown</span>
             </div>
@@ -268,6 +301,10 @@ export default function DemoCatalog() {
                       <p className='truncate text-xs font-semibold' title={item.displayName}>
                         {item.displayName}
                       </p>
+                      {!reviewMode && item.category && (
+                        <p className='text-[11px] capitalize text-muted'>{item.category}</p>
+                      )}
+                      {reviewMode && (
                       <div className='flex flex-wrap gap-1 text-[10px]'>
                         <span
                           className={`rounded-full px-1.5 py-0.5 ${
@@ -293,13 +330,14 @@ export default function DemoCatalog() {
                           <span className='rounded-full bg-amber-100 px-1.5 py-0.5 text-amber-900'>rights pending</span>
                         )}
                       </div>
+                      )}
                       {item.flags.includes('third_party_graphic') && (
                         <p className='text-[10px] text-muted'>{FLAG_LABEL.third_party_graphic}</p>
                       )}
                     </div>
                     <div className='mt-auto flex gap-1.5'>
                       <Button variant='secondary' className='flex-1 px-2 py-1 text-xs' onClick={() => setPreviewId(item.id)}>
-                        Review
+                        {reviewMode ? 'Review' : 'View'}
                       </Button>
                       <Button
                         className='flex-1 px-2 py-1 text-xs'

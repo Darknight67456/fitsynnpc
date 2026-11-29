@@ -1,13 +1,13 @@
 @import 'tailwindcss';
 
 @theme {
-  --color-brand: #5b3df5;
-  --color-brand-dark: #4529d6;
+  --color-brand: #1f2e27;
+  --color-brand-dark: #16221c;
   --color-accent: #ff7a59;
-  --color-ink: #1c1b22;
-  --color-muted: #6b6a75;
+  --color-ink: #191816;
+  --color-muted: #6c6a63;
   --color-surface: #ffffff;
-  --color-page: #f6f5fb;
+  --color-page: #f7f5f0;
   --font-sans: 'Plus Jakarta Sans', 'Inter', ui-sans-serif, system-ui, sans-serif;
 }
 
@@ -43,7 +43,7 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 
-/* Visible keyboard focus everywhere, in the brand purple. Mouse clicks do not show it. */
+/* Visible keyboard focus everywhere, in the brand colour. Mouse clicks do not show it. */
 :where(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
   outline: 2px solid var(--color-brand);
   outline-offset: 2px;
