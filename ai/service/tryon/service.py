@@ -1,7 +1,7 @@
 """Dual-Engine Virtual Try-On orchestrator (CatVTON on RunPod + FASHN.ai tryon-v1.6).
 
 Strict cost, privacy & grounding controls:
-1. Per-user daily FASHN cap: 5/day; global daily FASHN cap: FASHN_DAILY_CAP (default 30/day).
+1. Per-user daily FASHN cap: FASHN_USER_DAILY_CAP (default 5/day); global cap: FASHN_DAILY_CAP (default 30/day).
 2. SHA-256 deduplication cache (`person_img + garment_img + category + mode + seed`) returns
    stored output at 0 credits.
 3. Separate PDPA consent (`user_consent_fashn=False` default): FASHN is NEVER called without consent.
@@ -81,9 +81,9 @@ class TryOnCompareResponse(BaseModel):
 class TryOnUsageGuard:
     """Thread-safe daily FASHN usage counter + SHA-256 result deduplication cache."""
 
-    def __init__(self, user_cap: int = USER_DAILY_FASHN_CAP) -> None:
+    def __init__(self, user_cap: int | None = None) -> None:
         self._lock = threading.Lock()
-        self.user_cap = user_cap
+        self._fixed_user_cap = user_cap
         self._day: str = date.today().isoformat()
         self._user_counts: dict[str, int] = {}
         self._global_count: int = 0
@@ -95,6 +95,15 @@ class TryOnUsageGuard:
             self._day = today
             self._user_counts.clear()
             self._global_count = 0
+
+    @property
+    def user_cap(self) -> int:
+        if self._fixed_user_cap is not None:
+            return self._fixed_user_cap
+        try:
+            return max(0, int(os.getenv("FASHN_USER_DAILY_CAP", str(USER_DAILY_FASHN_CAP))))
+        except ValueError:
+            return USER_DAILY_FASHN_CAP
 
     def global_cap(self) -> int:
         try:

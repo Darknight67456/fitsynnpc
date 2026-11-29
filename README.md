@@ -33,9 +33,8 @@ Browser (React + Vite, Netlify)
  ├─ Supabase: Auth, Postgres (RLS), Storage (wardrobe-images)
  ├─ FitSync AI service (FastAPI, Google Cloud Run)  ← VITE_AI_URL
  │    /tag /embed /recommend /assist /color-match /color-score /undertone /color-selfie
- ├─ Supabase Edge Function "fashn-tryon"            ← AI try-on (Module 4, default)
- │      └─ FASHN.ai API (Try-On v1.6)
- └─ Supabase Edge Function "catvton-tryon"           ← AI try-on (fallback)
+ │    /api/v1/tryon                                  ← FASHN premium try-on (FASHN.ai Try-On v1.6)
+ └─ Supabase Edge Function "catvton-tryon"           ← CatVTON try-on (free)
         └─ RunPod Serverless GPU: CatVTON + AutoMasker (runpod-worker/)
 ```
 
@@ -77,18 +76,14 @@ npm run dev            # http://localhost:5173
 | `VITE_SUPABASE_ANON_KEY` | ✅ | Supabase anon (public) key |
 | `VITE_AI_URL` | for Modules 1–3 AI features | FitSync AI service URL (default `http://localhost:8000`) |
 | `VITE_TRYON_MODE` | optional | `mock` (default, no AI) or `edge_function` (real AI try-on) |
-| `VITE_TRYON_PROVIDER` | optional | `catvton` (default) or `fashn` |
 
 > ⚠️ Every `VITE_*` value is visible in the browser. Never put FASHN or RunPod keys, or the Supabase service-role key, in a `VITE_*` variable.
 
-### FASHN try-on on localhost (no deploy)
-Put these in `.env.local` (git-ignored) and restart `npm run dev`:
-```
-VITE_TRYON_MODE=edge_function
-VITE_TRYON_PROVIDER=fashn
-FASHN_API_KEY=your-key-from-app.fashn.ai
-```
-In `npm run dev` the dev server calls FASHN itself (`/__dev/fashn-tryon`, same code as the edge function, this computer only). Each photo uses 1 FASHN credit (USD 0.075). Production builds always use the `fashn-tryon` edge function.
+### FASHN premium try-on
+FASHN runs through the FastAPI service (`POST /api/v1/tryon`), never from the browser. Put `FASHN_API_KEY` in `ai/service/.env`.
+Each photo uses 1 FASHN credit (USD 0.075). Users must tick a FASHN consent box first. Limits: `FASHN_USER_DAILY_CAP`
+(default 5 per user per day) and `FASHN_DAILY_CAP` (default 30 per server per day); repeat requests for the same photo
+and garment come from a cache and use no credit.
 
 ### Scripts
 | Command | What it does |
@@ -110,9 +105,7 @@ Extra SQL to run once in **SQL Editor** (in `supabase/`):
 **Authentication → URL Configuration**: add your local URL and the Netlify site URL to *Site URL* / *Redirect URLs*, otherwise Google sign-in and email links will not return to the app.
 
 ### AI try-on edge functions (Module 4)
-**FASHN (default):** deploy `supabase/functions/fashn-tryon/` (both `index.ts` and `fashn.ts`) as **`fashn-tryon`** with *Verify JWT* on, add the secret `FASHN_API_KEY`, then set `VITE_TRYON_MODE=edge_function` and `VITE_TRYON_PROVIDER=fashn`.
-
-**CatVTON (fallback):**
+**CatVTON (free engine):**
 1. Deploy `supabase/functions/catvton-tryon/index.ts` as an Edge Function named **`catvton-tryon`** (dashboard editor or `supabase functions deploy catvton-tryon`). Keep *Verify JWT* on.
 2. Add the secrets (**Edge Functions → Secrets**):
    - `RUNPOD_API_KEY` — your RunPod API key
@@ -167,7 +160,7 @@ Usage rights for catalog photos are tracked per item in **Catalog → Review**; 
 `netlify.toml` builds with `npm run build` and publishes `dist/` (single-page-app redirect included).
 
 1. Connect the GitHub repository in Netlify.
-2. Set `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY`, `VITE_AI_URL`, `VITE_TRYON_MODE` and `VITE_TRYON_PROVIDER` under **Site configuration → Environment variables**.
+2. Set `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY`, `VITE_AI_URL` and `VITE_TRYON_MODE` under **Site configuration → Environment variables**.
 3. Add the Netlify URL to Supabase **Authentication → URL Configuration**.
 
 > **Private repo on Netlify's free plan:** builds are blocked with *"Unrecognized Git contributor"* when the commit author is not a member of the Netlify team. Merge pull requests from a Netlify team member's GitHub account using **"Create a merge commit"** (not squash or rebase), or upload `dist/` manually under **Deploys**.
@@ -188,7 +181,7 @@ src/
   lib/                 Supabase client, auth actions, AI service client
 ai/                    FastAPI AI service, training notebooks and scripts
 runpod-worker/         CatVTON serverless worker (Docker)
-supabase/              SQL migrations and the fashn-tryon / catvton-tryon edge functions
+supabase/              SQL migrations and the catvton-tryon edge function
 scripts/               catalog build/trim
 public/                MediaPipe models, demo catalog, live try-on garments, icons
 ```

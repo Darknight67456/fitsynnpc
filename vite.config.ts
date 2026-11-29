@@ -1,10 +1,9 @@
-import { defineConfig, loadEnv, type Plugin } from 'vite'
+import { defineConfig, type Plugin } from 'vite'
 import react from '@vitejs/plugin-react'
 import tailwindcss from '@tailwindcss/vite'
 import fs from 'node:fs'
 import path from 'node:path'
-import type { IncomingMessage, ServerResponse } from 'node:http'
-import { FashnError, handleTryOn } from './supabase/functions/fashn-tryon/fashn.ts'
+import type { IncomingMessage } from 'node:http'
 
 // Dev-server proxy targets for the FastAPI central server and a local Supabase stack.
 const AI_TARGET = process.env.VITE_PROXY_AI_TARGET || 'http://127.0.0.1:8000'
@@ -80,59 +79,21 @@ function liveTryOnDevWriter(): Plugin {
   }
 }
 
-/**
- * Dev-server only (never in builds): FASHN.ai try-on on localhost without deploying the
- * `fashn-tryon` edge function. Same logic and reply shapes (supabase/functions/fashn-tryon/fashn.ts).
- * The key is read from FASHN_API_KEY in .env.local: no VITE_ prefix, so it never reaches the
- * browser. Only this machine may call it, so nobody else on the network can spend credits.
- */
-function fashnDevProxy(apiKey: string | undefined): Plugin {
-  const send = (res: ServerResponse, status: number, body: unknown) => {
-    res.statusCode = status
-    res.setHeader('Content-Type', 'application/json')
-    res.end(JSON.stringify(body))
-  }
-  return {
-    name: 'fitsync-fashn-dev-proxy',
-    apply: 'serve',
-    configureServer(server) {
-      server.middlewares.use('/__dev/fashn-tryon', async (req, res) => {
-        if (req.method !== 'POST' || !isLocal(req)) return send(res, 403, { status: 'error', message: 'Only this computer can use the local try-on.' })
-        if (!apiKey) {
-          return send(res, 503, { status: 'error', message: 'Add FASHN_API_KEY to .env.local and restart npm run dev to use FASHN on localhost.' })
-        }
-        try {
-          const body = JSON.parse((await readBody(req, 25 * 1024 * 1024)).toString('utf8')) as Record<string, unknown>
-          send(res, 200, await handleTryOn(body, apiKey, 'localhost', 25_000))
-        } catch (err) {
-          if (err instanceof FashnError) return send(res, err.status, { status: 'error', message: err.message })
-          console.error('fashn dev proxy failed', err)
-          send(res, 502, { status: 'error', message: 'The FASHN try-on service is not reachable right now. Try again in a moment.' })
-        }
-      })
-    },
-  }
-}
-
-export default defineConfig(({ mode }) => {
-  // '' prefix: also loads non-VITE_ variables, for server-side use only.
-  const env = loadEnv(mode, process.cwd(), '')
-  return {
-    plugins: [react(), tailwindcss(), liveTryOnDevWriter(), fashnDevProxy(env.FASHN_API_KEY)],
-    server: {
-      host: true,
-      port: 5173,
-      allowedHosts: true,
-      // Files written by the batch step must not reload the page that is running it.
-      watch: { ignored: ['**/public/live-tryon/**'] },
-      proxy: {
-        ...Object.fromEntries(AI_PATHS.map(p => [p, { target: AI_TARGET, changeOrigin: true }])),
-        '/_dev_supabase': {
-          target: DEV_SUPA_TARGET,
-          changeOrigin: true,
-          rewrite: (p: string) => p.replace(/^\/_dev_supabase/, ''),
-        },
+export default defineConfig({
+  plugins: [react(), tailwindcss(), liveTryOnDevWriter()],
+  server: {
+    host: true,
+    port: 5173,
+    allowedHosts: true,
+    // Files written by the batch step must not reload the page that is running it.
+    watch: { ignored: ['**/public/live-tryon/**'] },
+    proxy: {
+      ...Object.fromEntries(AI_PATHS.map(p => [p, { target: AI_TARGET, changeOrigin: true }])),
+      '/_dev_supabase': {
+        target: DEV_SUPA_TARGET,
+        changeOrigin: true,
+        rewrite: (p: string) => p.replace(/^\/_dev_supabase/, ''),
       },
     },
-  }
+  },
 })

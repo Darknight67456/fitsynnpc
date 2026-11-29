@@ -11,7 +11,6 @@ import {
   runServerTryOn,
   runTryOnCompare,
   TRYON_MODE,
-  TRYON_PROVIDER,
   TRYON_PROVIDER_LABEL,
   type AiTryOnProgress,
   type AiTryOnResponse,
@@ -63,11 +62,7 @@ interface AiTryOnPanelProps {
   frameClassName: string
 }
 
-// FASHN runs on hosted servers (seconds); our CatVTON worker may need a cold GPU start (minutes).
-const QUEUED_TEXT =
-  TRYON_PROVIDER === 'fashn'
-    ? 'Waiting in the FASHN queue. This usually takes a few seconds.'
-    : 'Waiting for a GPU. The first run after a quiet spell can take a few minutes.'
+const QUEUED_TEXT = 'Waiting for a GPU. The first run after a quiet spell can take a few minutes.'
 
 const STAGE_TEXT: Record<'studio' | 'camera', Record<AiTryOnProgress | 'capturing', string>> = {
   studio: {
@@ -83,10 +78,6 @@ const STAGE_TEXT: Record<'studio' | 'camera', Record<AiTryOnProgress | 'capturin
     running: 'Generating the realistic fit…',
   },
 }
-
-// The default engine goes through a Supabase edge function: CatVTON on RunPod, or FASHN
-// when the build sets VITE_TRYON_PROVIDER=fashn.
-const EDGE_ENGINE_LABEL = TRYON_PROVIDER === 'fashn' ? 'FASHN (edge)' : 'CatVTON (free)'
 
 /** A short tag that changes when the person photo changes (results are kept per photo). */
 function photoFingerprint(photo: string | null): string {
@@ -432,7 +423,7 @@ export default function AiTryOnPanel({
             engine === 'catvton' ? 'bg-white text-ink shadow-sm' : 'text-muted hover:text-ink'
           }`}
         >
-          {EDGE_ENGINE_LABEL}
+          CatVTON (free)
         </button>
         <button
           id='tryon-engine-fashn'
@@ -487,8 +478,8 @@ export default function AiTryOnPanel({
           />
           <span>
             {uiLang === 'ms'
-              ? 'Hantar foto saya ke FASHN.ai untuk cuba pakai premium (base64 sahaja, tidak disimpan kekal; had 5/hari).'
-              : 'Send my photo to FASHN.ai for premium try-on (base64-only, not stored permanently; max 5/day).'}
+              ? 'Hantar foto saya ke FASHN.ai untuk cuba pakai premium (tidak disimpan kekal; ada had harian).'
+              : 'Send my photo to FASHN.ai for premium try-on (not stored permanently; a daily limit applies).'}
           </span>
         </label>
       )}
