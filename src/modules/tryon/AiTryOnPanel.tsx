@@ -127,6 +127,8 @@ export default function AiTryOnPanel({
 }: AiTryOnPanelProps) {
   const isCamera = variant === 'camera'
   const [simulateError, setSimulateError] = useState(false)
+  // The error-simulation switch is a developer aid: shown only with ?debug in the URL, never in a demo.
+  const [debug] = useState(() => new URLSearchParams(window.location.search).has('debug'))
   const [engine, setEngine] = useState<'catvton' | 'fashn'>('catvton')
   const [fashnConsent, setFashnConsent] = useState(false)
   const [comparing, setComparing] = useState(false)
@@ -207,6 +209,10 @@ export default function AiTryOnPanel({
 
         if (runEngine === 'fashn') {
           setTryOnEntry(runKey, { status: 'working', stage: 'running', step })
+          if (simulateError) {
+            await new Promise(resolve => setTimeout(resolve, 600))
+            throw new Error('Simulated error: FASHN did not respond. Use Try again to run it again.')
+          }
           const useSession = i === 0 && runSource === 'human_photo' && Boolean(sessionId)
           const srv = await runServerTryOn(
             {
@@ -613,10 +619,10 @@ export default function AiTryOnPanel({
             Cancel
           </Button>
         )}
-        {import.meta.env.DEV && engine === 'catvton' && (
+        {debug && (
           <label className='flex items-center gap-1.5 text-xs text-muted'>
             <input type='checkbox' checked={simulateError} onChange={e => setSimulateError(e.target.checked)} />
-            Simulate an error (dev only)
+            Simulate an error (debug)
           </label>
         )}
       </div>
