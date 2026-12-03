@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import SidePanel from '../../components/SidePanel'
 import { useAuth } from '../../lib/auth'
 import type { ClothingItem } from '../../types'
-import type { FashionAnalysisResponse } from '../iot/iotService'
+import type { FashionAnalysisResponse } from '../fashionAnalysis/fashionService'
 import {
   sendOutfitChatMessage,
   type ChatMessageTurn,

@@ -10,7 +10,7 @@ import {
   submitGarmentCorrections,
   type DetectedGarment,
   type FashionAnalysisResponse,
-} from '../iot/iotService'
+} from './fashionService'
 
 interface OutfitAnalysisPanelProps {
   analysis: FashionAnalysisResponse | null
