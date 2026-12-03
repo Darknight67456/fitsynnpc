@@ -11,24 +11,12 @@ All Modules 1–3 legacy endpoints (`/health`, `/embed`, `/tag`, `/assist`, `/re
 | Endpoint Group | Header | Description |
 |---|---|---|
 | User-facing endpoints | `Authorization: Bearer <supabase_jwt>` | Verified via Supabase Auth / `SUPABASE_JWT_SECRET`. (Local dev tests only: `FITSYNC_ALLOW_DEV_AUTH=1` enables `Bearer dev:<user_id>`.) |
-| ESP32-CAM device endpoints | `X-Device-Token: <scoped_device_token>` | High-entropy random token returned once at registration; stored as SHA-256 hash only; revocable anytime. |
 
 ---
 
-## IoT Device Management (`/api/v1/iot`)
+## Webcam Capture
 
-| Method | Path | Auth | Purpose |
-|---|---|---|---|
-| `POST` | `/api/v1/iot/pair` | User JWT | Create short-lived (default 5 min), single-use 8-char pairing code. |
-| `POST` | `/api/v1/iot/devices/register` | Pairing code | Exchange pairing code + unique `device_identifier` for `device_id` and scoped `device_token`. |
-| `POST` | `/api/v1/iot/devices/{device_id}/heartbeat` | Device token | Report firmware version, Wi-Fi RSSI, heap/PSRAM, camera telemetry; returns `active_job_status` for LED sync. |
-| `GET` | `/api/v1/iot/devices` | User JWT | List caller's paired devices with live `is_online` and heartbeat age (timeout default 45 s). |
-| `GET` | `/api/v1/iot/devices/{device_id}/status` | User JWT | Inspect device status, camera telemetry, latest session status, and pending commands. |
-| `POST` | `/api/v1/iot/devices/{device_id}/revoke` | User JWT | Immediately revoke device token and mark device disconnected/revoked. |
-| `POST` | `/api/v1/iot/devices/{device_id}/capture` | User JWT | Enqueue idempotent remote capture command (`X-Idempotency-Key` / `idempotency_key`) and `capture_session` (`queued`). |
-| `GET` | `/api/v1/iot/devices/{device_id}/commands` | Device token | Device-initiated NAT-safe command poll; returns unexpired commands and advances session to `capturing`. |
-| `POST` | `/api/v1/iot/devices/{device_id}/frames` | Device token | Multipart JPEG/PNG/WebP upload with signature, size (<= 5 MB), dimension, and SHA-256 verification; schedules async Fashion AI analysis. |
-| `GET` | `/api/v1/iot/devices/{device_id}/latest-frame` | User JWT | Authenticated HTTPS-safe server-proxied latest captured frame preview. |
+The ESP32-CAM device API (`/api/v1/iot/*`) was removed on 2026-12-03. The Webcam tab takes the photo in the browser and sends it to `POST /api/v1/fashion/analyze` as an uploaded file.
 
 ---
 
@@ -36,9 +24,9 @@ All Modules 1–3 legacy endpoints (`/health`, `/embed`, `/tag`, `/assist`, `/re
 
 | Method | Path | Auth | Purpose |
 |---|---|---|---|
-| `POST` | `/api/v1/fashion/analyze` | User JWT | Analyze an existing `session_id` or directly uploaded outfit photo (`occasion`, `wardrobe_items`, optional `body_profile`, `size_chart`, `user_consent_gemini`, `async_mode`). |
+| `POST` | `/api/v1/fashion/analyze` | User JWT | Analyze an existing `session_id` or an uploaded outfit photo (webcam capture or file) (`occasion`, `wardrobe_items`, optional `body_profile`, `size_chart`, `user_consent_gemini`, `async_mode`). |
 | `GET` | `/api/v1/fashion/analyses` | User JWT | List caller's recent capture & analysis sessions. |
-| `GET` | `/api/v1/fashion/analysis/{session_id}` | User JWT | Poll job state (`queued`, `capturing`, `uploaded`, `classifying`, `generating_recommendations`, `completed`, `failed`, `cancelled`) and retrieve structured results. |
+| `GET` | `/api/v1/fashion/analysis/{session_id}` | User JWT | Poll job state (`queued`, `uploaded`, `classifying`, `generating_recommendations`, `completed`, `failed`, `cancelled`) and retrieve structured results. |
 | `GET` | `/api/v1/fashion/analysis/{session_id}/image` | User JWT | Owner-only retrieval of the captured image (returns 404 after deletion or for other users). |
 | `PATCH` | `/api/v1/fashion/analysis/{session_id}/corrections` | User JWT | Submit user corrections for low-confidence / uncertain garment classifications. |
 | `POST` | `/api/v1/fashion/analysis/{session_id}/cancel` | User JWT | Cancel a queued or in-progress capture/analysis job. |
@@ -74,7 +62,7 @@ All Modules 1–3 legacy endpoints (`/health`, `/embed`, `/tag`, `/assist`, `/re
 - `history` (`ChatMessageTurn[]`, max 8 turns): Recent conversation turns (`role: "user" | "assistant"`, `content` max 1000 chars).
 - `occasion` (`string | null`, max 100 chars): Optional explicit occasion override (otherwise parsed from `message` + `history`).
 - `weather` (`"hot" | "rainy" | "cool" | "all" | null`): Optional weather context.
-- `session_id` (`string | null`): Optional ESP32-CAM or uploaded capture session ID (verified server-side against caller's `user_id`; returns `404` on cross-user access).
+- `session_id` (`string | null`): Optional webcam or uploaded capture session ID (verified server-side against caller's `user_id`; returns `404` on cross-user access).
 - `active_outfit_ids` (`string[]`, max 10): IDs of garments currently worn in 3D Studio.
 - `user_consent_gemini` (`boolean`, default `false`): PDPA-gated opt-in for sending text/capture photo to Google Gemini.
 - `language` (`"auto" | "ms" | "en"`, default `"auto"`): Explicit reply language override or automatic detection (Malay function-word ratio `>= 0.30` → `"ms"`, else `"en"`).

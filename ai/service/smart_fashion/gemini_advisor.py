@@ -7,7 +7,7 @@ Safety and academic integrity guarantees:
 4. Recommended wardrobe item IDs are strictly intersected with the caller's actual wardrobe IDs;
    Gemini can NEVER invent wardrobe item IDs.
 5. Sizing guidance is computed deterministically ONLY when both `body_profile` measurements and
-   `size_chart` rows are supplied — never estimated from an uncalibrated ESP32-CAM photograph.
+   `size_chart` rows are supplied — never estimated from an uncalibrated camera photo.
 6. Whenever Gemini is unavailable, unconsented, or fails validation, a deterministic Fashion AI +
    color-theory fallback produces structured feedback cleanly.
 """
@@ -63,7 +63,7 @@ def compute_sizing_guidance(
             recommended_sizes=[],
             note=(
                 "Sizing guidance requires saved body measurements and a garment size chart. "
-                "FitSync does not estimate exact body measurements from an uncalibrated ESP32-CAM photo "
+                "FitSync does not estimate exact body measurements from an uncalibrated camera photo "
                 "or guarantee physical fit from virtual try-on previews."
             ),
         )

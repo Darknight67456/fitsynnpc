@@ -487,7 +487,7 @@ class TestCatVTONWorkerPhase2(unittest.TestCase):
         self.assertIn("sleeve_length", err)
 
     def test_07_mode_b_human_photo_defaults_and_mask_validation(self):
-        """Mode B (ESP32-CAM human photo) disables mannequin reframing & mannequin-only head boxes."""
+        """Mode B (webcam or uploaded human photo) disables mannequin reframing & mannequin-only head boxes."""
         img_b64 = encode_image_to_base64(Image.new("RGB", (640, 480), (210, 200, 195)))
         cfg, err = validate_input_payload(
             {

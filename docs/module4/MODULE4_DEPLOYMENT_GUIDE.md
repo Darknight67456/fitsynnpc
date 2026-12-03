@@ -32,17 +32,10 @@ cd ai/service
 uvicorn main:app --host 0.0.0.0 --port 8000 --reload
 ```
 - Interactive Swagger docs: `http://localhost:8000/docs`
-- LAN access for ESP32-CAM: find your host IP (`ip a` / `ipconfig`) and point ESP32-CAM `server http://<HOST_LAN_IP>:8000`.
+- The Webcam tab needs a secure page: open the app on `http://localhost:5173` in development, or over HTTPS when deployed.
 
-### 1.3 Simulator Verification (Before Connecting Hardware)
-```bash
-# 1. Open FitSync Studio -> IoT Camera -> Pair camera -> Generate code
-# 2. Run the ESP32-CAM simulator with that code:
-python3 scripts/device-simulator/simulator.py \
-  --server http://localhost:8000 \
-  --pairing-code <8_CHAR_CODE> \
-  --image runpod-worker/samples/mannequin_front_768x1024.png
-```
+### 1.3 Webcam Check
+Open FitSync Studio → **Webcam** → **Start webcam**, stand about 2 m back, and let the countdown take a photo. The analysis should appear on the right within a few seconds.
 
 ---
 
@@ -53,6 +46,7 @@ python3 scripts/device-simulator/simulator.py \
    - `public.iot_devices`, `public.iot_pairing_codes`, `public.capture_sessions`, `public.iot_commands`, `public.fashion_analysis`
    - Per-user Row Level Security policies on all 5 tables
    - Private Storage bucket `iot-captures` (`public = false`) with owner-only folder RLS policies.
+   - Since 2026-12-03 the app no longer uses `iot_devices`, `iot_pairing_codes` or `iot_commands` (ESP32-CAM removed); they are left in place.
 3. Verify in **Storage → Buckets** that `iot-captures` shows **Private** (NOT Public).
 4. To roll back cleanly without affecting Modules 1–3, run [`supabase/migrations/20261124000100_module4_iot_smart_fashion.rollback.sql`](../../supabase/migrations/20261124000100_module4_iot_smart_fashion.rollback.sql).
 
@@ -86,13 +80,3 @@ Configure secrets via Cloud Run **Secret Manager** (never baked into the image):
 3. Keep `active_workers = 0` and set a hard RunPod spending limit to avoid idle GPU charges.
 4. Set `VITE_TRYON_MODE=edge_function` in Netlify **only** after verifying the endpoint.
 
----
-
-## 5. ESP32-CAM Hardware Deployment
-
-Follow [`docs/module4/MODULE4_HARDWARE_SETUP.md`](./MODULE4_HARDWARE_SETUP.md):
-1. Confirm physical board model, flash, PSRAM, and optional LED wiring.
-2. Set `#define FITSYNC_HARDWARE_VERIFIED 1` in gitignored `hardware/esp32-cam/include/fitsync_config.h`.
-3. Flash with `pio run -e ai_thinker_esp32_cam -t upload`.
-4. Provision Wi-Fi, server URL, and pairing code over 115200-baud serial (`wifi`, `server`, `pair`).
-5. Never expose ESP32 local port 80 to the public internet.

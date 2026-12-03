@@ -1,5 +1,7 @@
 # FitSync Module 4 — Test & Validation Report
 
+> **Note (2026-12-03):** the ESP32-CAM was removed and the laptop webcam (Webcam tab) replaces it. The firmware, device simulator and `/api/v1/iot/*` API no longer exist. This document is kept as the historical record.
+
 **Branch:** `feature/module4-smart-fashion-iot`  
 **Validation Policy:** Automated results and physical hardware / cloud GPU checks are recorded strictly as **PASS**, **FAIL**, or **NOT TESTED**. Simulation results are never reported as physical hardware passes.
 

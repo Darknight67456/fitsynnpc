@@ -105,7 +105,7 @@ def build_fashion_router(store: CaptureStore = capture_store) -> APIRouter:
         async_mode: bool = Form(default=False),
         user: AuthenticatedUser = Depends(require_user),
     ) -> FashionAnalysisResponse:
-        """Analyze an ESP32-CAM capture session or a direct uploaded outfit photo."""
+        """Analyze an existing capture session or an uploaded outfit photo (webcam or file)."""
         try:
             wardrobe_parsed = [
                 WardrobeCandidateInput.model_validate(item)

@@ -1,5 +1,7 @@
 # FitSync Module 4 — Project Plan, Baseline Audit & Rollback Strategy
 
+> **Note (2026-12-03):** the ESP32-CAM was removed and the laptop webcam (Webcam tab) replaces it. The firmware, device simulator and `/api/v1/iot/*` API no longer exist. This document is kept as the historical record.
+
 **Branch:** `feature/module4-smart-fashion-iot`  
 **Base Commit:** `9178a7e` (`Redesign the fitting room and add the English fashion catalog`)  
 **Repository:** `Darknight67456/fitsynnpc`  
