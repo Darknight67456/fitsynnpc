@@ -162,7 +162,6 @@ export async function analyzeOutfit(args: {
   wardrobe: ClothingItem[]
   bodyProfile?: BodyProfile | null
   sizeChart?: SizeChartRow[]
-  userConsentGemini: boolean
 }): Promise<FashionAnalysisResponse> {
   const form = new FormData()
   if (args.file) form.append('file', args.file, 'outfit.jpg')
@@ -191,7 +190,6 @@ export async function analyzeOutfit(args: {
   if (args.sizeChart && args.sizeChart.length > 0) {
     form.append('size_chart', JSON.stringify(args.sizeChart))
   }
-  form.append('user_consent_gemini', String(args.userConsentGemini))
 
   const res = await fetch(`${AI_URL}/api/v1/fashion/analyze`, {
     method: 'POST',

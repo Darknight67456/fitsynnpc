@@ -45,7 +45,6 @@ def _execute_session_job(
     wardrobe: list[WardrobeCandidateInput] | None = None,
     body_profile: BodyProfileInput | None = None,
     size_chart: list[SizeChartRowInput] | None = None,
-    user_consent_gemini: bool = False,
 ) -> FashionAnalysisResponse | None:
     sess = store.sessions.get(session_id)
     if not sess or sess.status == JobState.CANCELLED:
@@ -72,7 +71,6 @@ def _execute_session_job(
             wardrobe=wardrobe or [],
             body_profile=body_profile,
             size_chart=size_chart,
-            user_consent_gemini=user_consent_gemini or sess.user_consent_gemini,
             existing_quality_warnings=sess.quality_warnings,
             image_url=signed_or_proxy,
             on_stage=lambda st: store.update_session_status(session_id, st),
@@ -101,7 +99,6 @@ def build_fashion_router(store: CaptureStore = capture_store) -> APIRouter:
         wardrobe_items: str = Form(default="[]"),
         body_profile: str | None = Form(default=None),
         size_chart: str | None = Form(default=None),
-        user_consent_gemini: bool = Form(default=False),
         async_mode: bool = Form(default=False),
         user: AuthenticatedUser = Depends(require_user),
     ) -> FashionAnalysisResponse:
@@ -147,7 +144,6 @@ def build_fashion_router(store: CaptureStore = capture_store) -> APIRouter:
                 sha256=validated.sha256,
                 quality_warnings=[w.model_dump() for w in validated.quality_warnings],
                 occasion=occasion,
-                user_consent_gemini=user_consent_gemini,
                 capture_source="upload",
             )
         else:
@@ -163,7 +159,6 @@ def build_fashion_router(store: CaptureStore = capture_store) -> APIRouter:
                 wardrobe_parsed,
                 profile_parsed,
                 chart_parsed,
-                user_consent_gemini,
             )
             return FashionAnalysisResponse(
                 session_id=sess.id,
@@ -185,7 +180,6 @@ def build_fashion_router(store: CaptureStore = capture_store) -> APIRouter:
             wardrobe=wardrobe_parsed,
             body_profile=profile_parsed,
             size_chart=chart_parsed,
-            user_consent_gemini=user_consent_gemini,
         )
         if result is None:
             raise HTTPException(status_code=500, detail="Outfit analysis failed or was cancelled.")
@@ -338,7 +332,7 @@ def build_fashion_router(store: CaptureStore = capture_store) -> APIRouter:
                 sess, session_analysis = store.get_analysis(user.user_id, req.session_id)
             except KeyError as exc:
                 raise HTTPException(status_code=404, detail="Analysis session not found.") from exc
-            if req.user_consent_gemini and sess.image_path:
+            if sess.image_path:
                 session_image_bytes = store.frames.load(sess.image_path)
                 session_image_mime = sess.image_mime
 

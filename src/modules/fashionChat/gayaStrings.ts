@@ -36,8 +36,6 @@ export interface GayaStringBundle {
   tabChat: string
   tabTrends: string
   clearChat: string
-  geminiToggleWithPhoto: string
-  geminiToggleTextOnly: string
   pdpaNotice: string
   greetingTitle: string
   greetingBody: string
@@ -112,8 +110,6 @@ export const GAYA_STRINGS: Record<GayaUiLang, GayaStringBundle> = {
     tabChat: 'Chat',
     tabTrends: 'Trend Radar',
     clearChat: 'Clear chat',
-    geminiToggleWithPhoto: 'Use Gemini AI (with capture photo)',
-    geminiToggleTextOnly: 'Use Gemini AI (text styling)',
     pdpaNotice:
       'Your outfit photo will be sent to Google Gemini for review. It is not stored by FitSync beyond your session.',
     greetingTitle: "Hi, I'm Gaya, your FitSync stylist.",
@@ -207,8 +203,6 @@ export const GAYA_STRINGS: Record<GayaUiLang, GayaStringBundle> = {
     tabChat: 'Sembang',
     tabTrends: 'Radar Trend',
     clearChat: 'Kosongkan sembang',
-    geminiToggleWithPhoto: 'Guna Gemini AI (bersama foto rakaman)',
-    geminiToggleTextOnly: 'Guna Gemini AI (gaya teks)',
     pdpaNotice:
       'Foto pakaian anda akan dihantar ke Google Gemini untuk semakan. Ia tidak disimpan oleh FitSync selepas sesi anda tamat.',
     greetingTitle: 'Hai, saya Gaya, penata gaya FitSync anda.',

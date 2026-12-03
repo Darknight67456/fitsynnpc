@@ -14,7 +14,7 @@ Academic & safety architecture:
 3. Anti-hallucination & prompt-injection defense: untrusted wardrobe names are
    sanitized and wrapped in `<wardrobe_data>` delimiters; every Gemini output is
    validated with Pydantic and intersected against server-verified item IDs.
-4. Safety, privacy & reliability: PDPA-respecting `user_consent_gemini` gate,
+4. Safety, privacy & reliability: the capture photo is attached when one exists,
    per-user rate limiting (10/min, 100/day), 15s Gemini timeout, body/weight
    remark filter, and deterministic bilingual fallback on any failure.
 """
@@ -1202,10 +1202,7 @@ def generate_outfit_chat_reply(
             disclaimer=disclaimer,
         )
 
-    # 5. Consent, API key & rate-limit gates
-    if not req.user_consent_gemini:
-        return _fallback_response("no_consent")
-
+    # 5. API key & rate-limit gates
     api_key = os.getenv("GEMINI_API_KEY", "").strip()
     if not api_key:
         return _fallback_response("no_api_key")
@@ -1253,7 +1250,7 @@ def generate_outfit_chat_reply(
     )
 
     model_name = os.getenv("GEMINI_MODEL", GEMINI_MODEL_DEFAULT)
-    attach_image = bool(req.user_consent_gemini and session_image_bytes and session_image_mime)
+    attach_image = bool(session_image_bytes and session_image_mime)
     try:
         raw_text = _invoke_gemini_with_timeout(
             prompt=prompt,

@@ -15,7 +15,6 @@ SuitabilityVerdict = Literal[
 ]
 ChatIntent = Literal["critique", "recommend", "swap", "general"]
 FallbackReason = Literal[
-    "no_consent",
     "no_api_key",
     "timeout",
     "error",
@@ -46,7 +45,6 @@ class OutfitChatRequest(BaseModel):
     weather: WeatherLiteral | None = None
     session_id: str | None = Field(default=None, max_length=128)
     active_outfit_ids: list[str] = Field(default_factory=list, max_length=10)
-    user_consent_gemini: bool = False
     language: LanguagePreference = "auto"
 
 

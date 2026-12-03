@@ -17,7 +17,6 @@ import { GAYA_STRINGS, type GayaLangPref, type GayaUiLang } from './gayaStrings'
 import GayaAvatar from './GayaAvatar'
 import TrendRadarCard from './TrendRadarCard'
 
-const GEMINI_PREF_KEY = 'fitsync.gaya.useGemini'
 
 interface ChatThreadEntry {
   id: string
@@ -104,22 +103,9 @@ export default function OutfitChatBox({
     storageKey ? loadThread(storageKey) : []
   )
   const [input, setInput] = useState('')
-  // Gaya answers with Gemini by default; the user can switch to local-only answers (choice is remembered).
-  const [consentGemini, setConsentGeminiState] = useState(() => {
-    try {
-      return localStorage.getItem(GEMINI_PREF_KEY) !== 'off'
-    } catch {
-      return true
-    }
-  })
-  const setConsentGemini = (on: boolean) => {
-    setConsentGeminiState(on)
-    try {
-      localStorage.setItem(GEMINI_PREF_KEY, on ? 'on' : 'off')
-    } catch {
-      // Storage blocked: the choice applies for this visit only.
-    }
-  }
+  let lastProvider: OutfitChatResponse['provider'] | undefined
+  for (let i = entries.length - 1; i >= 0 && !lastProvider; i--) lastProvider = entries[i].response?.provider
+  const usingLocalOnly = lastProvider === 'rule_based_fallback'
   const [sending, setSending] = useState(false)
   const [error, setError] = useState('')
   const endRef = useRef<HTMLDivElement | null>(null)
@@ -251,7 +237,6 @@ export default function OutfitChatBox({
           history: historyPayload,
           session_id: sessionId,
           active_outfit_ids: activeOutfitIds,
-          user_consent_gemini: consentGemini,
           language: langPref,
         })
         onResolvedLang(res.language)
@@ -268,7 +253,7 @@ export default function OutfitChatBox({
         setSending(false)
       }
     },
-    [input, sending, sessionId, activeOutfitIds, consentGemini, langPref, onResolvedLang, t.fallbackUnavailable]
+    [input, sending, sessionId, activeOutfitIds, langPref, onResolvedLang, t.fallbackUnavailable]
   )
 
   // A prompt handed over from Trend Radar is sent once, as soon as the drawer opens.
@@ -353,7 +338,7 @@ export default function OutfitChatBox({
       title='Gaya'
       header={
         <div className='flex min-w-0 items-center gap-3'>
-          <GayaAvatar size={40} status={consentGemini ? 'online' : 'offline'} />
+          <GayaAvatar size={40} status={usingLocalOnly ? 'offline' : 'online'} />
           <div className='min-w-0'>
             <h2 className='truncate text-base font-bold leading-tight text-[var(--studio-ink)]'>
               Gaya
@@ -361,7 +346,7 @@ export default function OutfitChatBox({
             <p className='truncate text-xs text-[var(--studio-muted)]'>
               {t.subtitle} ·{' '}
               <span className='font-medium text-[var(--studio-ink)]'>
-                {consentGemini ? t.providerGemini : t.providerLocal}
+                {usingLocalOnly ? t.providerLocal : t.providerGemini}
               </span>
             </p>
           </div>
@@ -476,24 +461,8 @@ export default function OutfitChatBox({
             )}
           </div>
 
-          {drawerTab === 'chat' && (
-            <>
-              <label className='flex cursor-pointer items-center justify-between gap-3 rounded-lg bg-[var(--studio-canvas)] px-3 py-2 text-xs'>
-                <span className='font-medium text-[var(--studio-ink)]'>
-                  {analysis ? t.geminiToggleWithPhoto : t.geminiToggleTextOnly}
-                </span>
-                <input
-                  type='checkbox'
-                  checked={consentGemini}
-                  onChange={e => setConsentGemini(e.target.checked)}
-                  className='h-4 w-4 accent-[var(--studio-pine)]'
-                />
-              </label>
-
-              {consentGemini && (
-                <p className='text-[11px] leading-relaxed text-[var(--studio-muted)]'>{t.pdpaNotice}</p>
-              )}
-            </>
+          {drawerTab === 'chat' && analysis && (
+            <p className='text-[11px] leading-relaxed text-[var(--studio-muted)]'>{t.pdpaNotice}</p>
           )}
         </div>
 

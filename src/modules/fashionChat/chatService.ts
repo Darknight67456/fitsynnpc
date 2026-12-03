@@ -5,7 +5,7 @@ import type { GayaLangPref, GayaUiLang } from './gayaStrings'
 
 export type SuitabilityVerdict = 'suitable' | 'needs_adjustment' | 'not_suitable' | 'recommendation_only'
 export type ChatIntent = 'critique' | 'recommend' | 'swap' | 'general'
-export type FallbackReason = 'no_consent' | 'no_api_key' | 'timeout' | 'error' | 'rate_limited'
+export type FallbackReason = 'no_api_key' | 'timeout' | 'error' | 'rate_limited'
 export type WeatherOption = 'hot' | 'rainy' | 'cool' | 'all'
 export type ItemSource = 'wardrobe' | 'catalog'
 export type TrendLabel = 'Rising' | 'Stable' | 'Cooling' | 'Low'
@@ -22,7 +22,6 @@ export interface OutfitChatRequest {
   weather?: WeatherOption | null
   session_id?: string | null
   active_outfit_ids: string[]
-  user_consent_gemini: boolean
   language?: GayaLangPref
 }
 

@@ -327,7 +327,6 @@ def run_fashion_analysis_pipeline(
     wardrobe: list[WardrobeCandidateInput] | None = None,
     body_profile: BodyProfileInput | None = None,
     size_chart: list[SizeChartRowInput] | None = None,
-    user_consent_gemini: bool = False,
     existing_quality_warnings: list[dict[str, Any]] | None = None,
     image_url: str | None = None,
     confidence_threshold: float = DEFAULT_CONFIDENCE_THRESHOLD,
@@ -415,7 +414,6 @@ def run_fashion_analysis_pipeline(
         recommendations=recommendations,
         wardrobe_candidates=wardrobe,
         occasion=occasion,
-        user_consent_gemini=user_consent_gemini,
         preferences={"fit_pref": body_profile.fit_pref} if body_profile else None,
     )
 

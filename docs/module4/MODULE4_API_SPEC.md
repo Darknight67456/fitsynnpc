@@ -24,7 +24,7 @@ The ESP32-CAM device API (`/api/v1/iot/*`) was removed on 2026-12-03. The Webcam
 
 | Method | Path | Auth | Purpose |
 |---|---|---|---|
-| `POST` | `/api/v1/fashion/analyze` | User JWT | Analyze an existing `session_id` or an uploaded outfit photo (webcam capture or file) (`occasion`, `wardrobe_items`, optional `body_profile`, `size_chart`, `user_consent_gemini`, `async_mode`). |
+| `POST` | `/api/v1/fashion/analyze` | User JWT | Analyze an existing `session_id` or an uploaded outfit photo (webcam capture or file) (`occasion`, `wardrobe_items`, optional `body_profile`, `size_chart`, `async_mode`). |
 | `GET` | `/api/v1/fashion/analyses` | User JWT | List caller's recent capture & analysis sessions. |
 | `GET` | `/api/v1/fashion/analysis/{session_id}` | User JWT | Poll job state (`queued`, `uploaded`, `classifying`, `generating_recommendations`, `completed`, `failed`, `cancelled`) and retrieve structured results. |
 | `GET` | `/api/v1/fashion/analysis/{session_id}/image` | User JWT | Owner-only retrieval of the captured image (returns 404 after deletion or for other users). |
@@ -64,7 +64,6 @@ The ESP32-CAM device API (`/api/v1/iot/*`) was removed on 2026-12-03. The Webcam
 - `weather` (`"hot" | "rainy" | "cool" | "all" | null`): Optional weather context.
 - `session_id` (`string | null`): Optional webcam or uploaded capture session ID (verified server-side against caller's `user_id`; returns `404` on cross-user access).
 - `active_outfit_ids` (`string[]`, max 10): IDs of garments currently worn in 3D Studio.
-- `user_consent_gemini` (`boolean`, default `false`): PDPA-gated opt-in for sending text/capture photo to Google Gemini.
 - `language` (`"auto" | "ms" | "en"`, default `"auto"`): Explicit reply language override or automatic detection (Malay function-word ratio `>= 0.30` → `"ms"`, else `"en"`).
 
 > **Server-side Grounding Rule:** Clients do **not** send `wardrobe_items` or `body_profile`. FastAPI loads the authenticated user's wardrobe (`clothing_items`) and skin undertone (`body_profiles`) server-side from Supabase (or falls back to FitSync's curated active `catalog_items` with `source="catalog"` only when the user's wardrobe is empty; `is_active=false` items are strictly excluded).

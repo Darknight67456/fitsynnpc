@@ -179,7 +179,6 @@ def test_03_formal_office_interview_suitable():
         json={
             "message": "Is this outfit suitable for a job interview?",
             "active_outfit_ids": ["w-navy-blazer", "w-white-shirt", "w-charcoal-trousers", "w-black-loafers"],
-            "user_consent_gemini": False,
         },
     )
     assert res.status_code == 200
@@ -188,7 +187,7 @@ def test_03_formal_office_interview_suitable():
     assert body["verdict"] == "suitable"
     assert body["suitability_score"] is not None and body["suitability_score"] >= 75
     assert body["provider"] == "rule_based_fallback"
-    assert body["fallback_reason"] == "no_consent"
+    assert body["fallback_reason"] == "no_api_key"
 
 
 # 4. Mismatched loungewear at formal wedding -> not_suitable
@@ -199,7 +198,6 @@ def test_04_loungewear_formal_wedding_not_suitable():
         json={
             "message": "Can I wear this to a formal wedding?",
             "active_outfit_ids": ["w-grey-hoodie", "w-lounge-sweatpants"],
-            "user_consent_gemini": False,
         },
     )
     assert res.status_code == 200
@@ -277,7 +275,6 @@ def test_06_gemini_hallucinated_id_dropped(monkeypatch: pytest.MonkeyPatch):
         json={
             "message": "Is this suitable for a job interview?",
             "active_outfit_ids": ["w-casual-tee", "w-charcoal-trousers"],
-            "user_consent_gemini": True,
         },
     )
     assert res.status_code == 200
@@ -289,6 +286,38 @@ def test_06_gemini_hallucinated_id_dropped(monkeypatch: pytest.MonkeyPatch):
     assert "FAKE-999" not in swap_ids
     assert "w-white-shirt" in rec_ids
     assert "w-white-shirt" in swap_ids
+
+
+# 6b. A capture photo is sent to Gemini with no opt-in tick
+def test_06b_capture_photo_sent_to_gemini_without_tick(monkeypatch: pytest.MonkeyPatch):
+    monkeypatch.setenv("GEMINI_API_KEY", "test-key-only")
+    raw = _make_jpeg_bytes()
+    sess = capture_store.create_direct_session(
+        user_id=USER_A,
+        raw_bytes=raw,
+        mime="image/jpeg",
+        width=320,
+        height=420,
+        sha256="photo-attach",
+        quality_warnings=[],
+    )
+    capture_store.save_analysis(sess.id, {"detected_items": []})
+    seen: dict = {}
+
+    def fake_gemini(prompt: str, model_name: str, image_bytes=None, mime_type=None, timeout_s=15.0) -> str:
+        seen.update(image_bytes=image_bytes, mime_type=mime_type)
+        return json.dumps({"reply": "Clean, well balanced look for the office.", "chosen_item_ids": []})
+
+    monkeypatch.setattr(chat_service, "_call_gemini_chat_raw", fake_gemini)
+    res = client.post(
+        "/api/v1/fashion/chat",
+        headers=AUTH_A,
+        json={"message": "Critique my photo", "session_id": sess.id},
+    )
+    assert res.status_code == 200
+    assert res.json()["provider"] == "gemini_multimodal"
+    assert seen["image_bytes"] == raw
+    assert seen["mime_type"] == "image/jpeg"
 
 
 # 7. Verdict authority rule: disagreement logged, deterministic verdict preserved
@@ -317,7 +346,6 @@ def test_07_verdict_disagreement_preserves_deterministic_verdict(
             json={
                 "message": "Is this suitable for a formal wedding?",
                 "active_outfit_ids": ["w-grey-hoodie", "w-lounge-sweatpants"],
-                "user_consent_gemini": True,
             },
         )
     assert res.status_code == 200
@@ -361,7 +389,7 @@ def test_08_prompt_injection_in_wardrobe_name_neutralized(monkeypatch: pytest.Mo
     res = client.post(
         "/api/v1/fashion/chat",
         headers=AUTH_A,
-        json={"message": "Recommend an office outfit", "user_consent_gemini": True},
+        json={"message": "Recommend an office outfit"},
     )
     assert res.status_code == 200
     body = res.json()
@@ -385,7 +413,6 @@ def test_09_gemini_runtime_error_fallback(monkeypatch: pytest.MonkeyPatch):
         json={
             "message": "Is this good for an office interview?",
             "active_outfit_ids": ["w-navy-blazer", "w-white-shirt"],
-            "user_consent_gemini": True,
         },
     )
     assert res.status_code == 200
@@ -412,7 +439,6 @@ def test_10_gemini_timeout_fallback(monkeypatch: pytest.MonkeyPatch):
         json={
             "message": "Is this suitable for a job interview?",
             "active_outfit_ids": ["w-navy-blazer", "w-white-shirt"],
-            "user_consent_gemini": True,
         },
     )
     assert res.status_code == 200
@@ -442,7 +468,7 @@ def test_11_rate_limit_fallback(monkeypatch: pytest.MonkeyPatch):
         r = client.post(
             "/api/v1/fashion/chat",
             headers=AUTH_A,
-            json={"message": "Recommend an office outfit", "user_consent_gemini": True},
+            json={"message": "Recommend an office outfit"},
         )
         assert r.status_code == 200
         assert r.json()["provider"] == "gemini_text"
@@ -451,7 +477,7 @@ def test_11_rate_limit_fallback(monkeypatch: pytest.MonkeyPatch):
     r11 = client.post(
         "/api/v1/fashion/chat",
         headers=AUTH_A,
-        json={"message": "Recommend an office outfit", "user_consent_gemini": True},
+        json={"message": "Recommend an office outfit"},
     )
     assert r11.status_code == 200
     b11 = r11.json()
@@ -528,7 +554,6 @@ def test_15_body_weight_remark_filtered(monkeypatch: pytest.MonkeyPatch):
         json={
             "message": "Is this outfit suitable for an office meeting?",
             "active_outfit_ids": ["w-navy-blazer", "w-white-shirt"],
-            "user_consent_gemini": True,
         },
     )
     assert res.status_code == 200
