@@ -13,6 +13,7 @@ export function useWardrobe() {
     supabase
       .from('clothing_items')
       .select('*')
+      .eq('status', 'owned')
       .order('created_at', { ascending: false })
       .then(({ data, error }) => {
         if (cancelled) return
