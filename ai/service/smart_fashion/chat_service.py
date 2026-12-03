@@ -1288,19 +1288,28 @@ def generate_outfit_chat_reply(
 
     model_name = os.getenv("GEMINI_MODEL", GEMINI_MODEL_DEFAULT)
     attach_image = bool(session_image_bytes and session_image_mime)
+    gemini_kwargs = dict(
+        prompt=prompt,
+        model_name=model_name,
+        image_bytes=session_image_bytes if attach_image else None,
+        mime_type=session_image_mime if attach_image else None,
+        timeout_s=GEMINI_CHAT_TIMEOUT_S,
+    )
     try:
-        raw_text = _invoke_gemini_with_timeout(
-            prompt=prompt,
-            model_name=model_name,
-            image_bytes=session_image_bytes if attach_image else None,
-            mime_type=session_image_mime if attach_image else None,
-            timeout_s=GEMINI_CHAT_TIMEOUT_S,
-        )
+        try:
+            raw_text = _invoke_gemini_with_timeout(**gemini_kwargs)
+        except TimeoutError:
+            raise
+        except Exception as exc:
+            # Gemini returns the odd 503/429; one retry clears most of them.
+            logger.warning("gaya_gemini_retry", extra={"error_type": type(exc).__name__})
+            raw_text = _invoke_gemini_with_timeout(**gemini_kwargs)
         parsed_json = json.loads(_strip_code_fences(raw_text))
         validated = GeminiChatRawOutput.model_validate(parsed_json)
     except TimeoutError:
         return _fallback_response("timeout")
-    except (ValidationError, ValueError, RuntimeError, Exception):
+    except Exception as exc:
+        logger.warning("gaya_gemini_failed", extra={"error_type": type(exc).__name__, "detail": str(exc)[:200]})
         return _fallback_response("error")
 
     # 7. Output safety guard: block any body/weight/measurement commentary

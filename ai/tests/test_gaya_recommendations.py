@@ -126,3 +126,19 @@ def test_reasons_are_in_malay_for_malay_messages():
     english = list(colortheory.SCHEME_REASON.values()) + ["Formality", "A neutral piece keeps it grounded."]
     for reason in reasons:
         assert not any(text in reason for text in english), reason
+
+
+def test_one_transient_gemini_error_is_retried(monkeypatch: pytest.MonkeyPatch):
+    monkeypatch.setenv("GEMINI_API_KEY", "test-key-only")
+    calls = {"n": 0}
+
+    def flaky_gemini(prompt: str, model_name: str, image_bytes=None, mime_type=None, timeout_s=15.0) -> str:
+        calls["n"] += 1
+        if calls["n"] == 1:
+            raise RuntimeError("503 UNAVAILABLE")
+        return json.dumps({"reply": "Kemeja putih dan seluar slack sesuai untuk temuduga."})
+
+    monkeypatch.setattr(chat_service, "_call_gemini_chat_raw", flaky_gemini)
+    body = _ask("i nak pergi interview esok, what should i wear ah?")
+    assert body["provider"] == "gemini_text"
+    assert calls["n"] == 2
