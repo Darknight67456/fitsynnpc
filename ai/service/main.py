@@ -19,7 +19,6 @@ import features
 import recommend as R
 import stylist
 import tagger
-from iot.router import build_iot_router
 from smart_fashion.key_config import load_service_env
 from smart_fashion.router import build_fashion_router
 from smart_fashion.trend_radar import fetch_trends, summarize_week, trend_store
@@ -70,17 +69,16 @@ async def _lifespan(_app: FastAPI):
 
 
 app = FastAPI(
-    title='FitSync AI & Smart Fashion IoT Server',
+    title='FitSync AI & Smart Fashion Server',
     version='1.4.0',
     description=(
         'FitSync central FastAPI service hosting Modules 1–3 legacy endpoints and '
-        'Module 4 versioned IoT (/api/v1/iot/*) + Smart Fashion AI (/api/v1/fashion/*) APIs.'
+        'Module 4 Smart Fashion AI (/api/v1/fashion/*), try-on and chat APIs.'
     ),
     lifespan=_lifespan,
 )
 app.add_middleware(CORSMiddleware, allow_origins=os.getenv('ALLOW_ORIGINS', '*').split(','),
                    allow_methods=['*'], allow_headers=['*'])
-app.include_router(build_iot_router())
 app.include_router(build_fashion_router())
 app.include_router(build_tryon_router())
 

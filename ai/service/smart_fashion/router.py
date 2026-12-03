@@ -8,11 +8,10 @@ from typing import Any, Literal
 
 from fastapi import APIRouter, BackgroundTasks, Depends, File, Form, Header, HTTPException, Query, Response, UploadFile
 
-from iot.auth import AuthenticatedUser, require_user
-from iot.router import set_auto_analyze_hook
-from iot.schemas import JobState, QualityWarning
-from iot.store import IoTStore, iot_store, utcnow
-from iot.validation import ImageValidationError, validate_uploaded_image
+from capture.auth import AuthenticatedUser, require_user
+from capture.schemas import JobState, QualityWarning
+from capture.store import CaptureStore, capture_store, utcnow
+from capture.validation import ImageValidationError, validate_uploaded_image
 
 from .chat_schemas import OutfitChatRequest, OutfitChatResponse
 from .chat_service import generate_outfit_chat_reply
@@ -40,7 +39,7 @@ from .schemas import (
 
 
 def _execute_session_job(
-    store: IoTStore,
+    store: CaptureStore,
     session_id: str,
     occasion: str = "smart casual",
     wardrobe: list[WardrobeCandidateInput] | None = None,
@@ -64,7 +63,6 @@ def _execute_session_job(
         result = run_fashion_analysis_pipeline(
             session_id=sess.id,
             user_id=sess.user_id,
-            device_id=sess.device_id,
             capture_source=sess.capture_source,
             raw_bytes=raw,
             mime_type=sess.image_mime,
@@ -91,11 +89,8 @@ def _execute_session_job(
         return None
 
 
-def build_fashion_router(store: IoTStore = iot_store) -> APIRouter:
+def build_fashion_router(store: CaptureStore = capture_store) -> APIRouter:
     router = APIRouter(prefix="/api/v1/fashion", tags=["Module 4 — Smart Fashion AI"])
-
-    # Wire IoT frame upload auto-analysis hook to this store
-    set_auto_analyze_hook(lambda sid: _execute_session_job(store, sid))
 
     @router.post("/analyze", response_model=FashionAnalysisResponse)
     async def analyze_outfit(
@@ -110,7 +105,7 @@ def build_fashion_router(store: IoTStore = iot_store) -> APIRouter:
         async_mode: bool = Form(default=False),
         user: AuthenticatedUser = Depends(require_user),
     ) -> FashionAnalysisResponse:
-        """Analyze an ESP32-CAM capture session or a direct uploaded outfit photo."""
+        """Analyze an existing capture session or an uploaded outfit photo (webcam or file)."""
         try:
             wardrobe_parsed = [
                 WardrobeCandidateInput.model_validate(item)
@@ -173,7 +168,6 @@ def build_fashion_router(store: IoTStore = iot_store) -> APIRouter:
             return FashionAnalysisResponse(
                 session_id=sess.id,
                 user_id=sess.user_id,
-                device_id=sess.device_id,
                 status=JobState.QUEUED,
                 capture_source=sess.capture_source,
                 image_url=f"/api/v1/fashion/analysis/{sess.id}/image",
@@ -209,7 +203,6 @@ def build_fashion_router(store: IoTStore = iot_store) -> APIRouter:
             items.append(
                 AnalysisListItem(
                     session_id=s.id,
-                    device_id=s.device_id,
                     status=s.status,
                     capture_source=s.capture_source,
                     detected_count=len(analysis.get("detected_items", [])) if analysis else 0,
@@ -238,7 +231,6 @@ def build_fashion_router(store: IoTStore = iot_store) -> APIRouter:
         return FashionAnalysisResponse(
             session_id=sess.id,
             user_id=sess.user_id,
-            device_id=sess.device_id,
             status=sess.status,
             capture_source=sess.capture_source,
             image_url=f"/api/v1/fashion/analysis/{sess.id}/image" if sess.image_path else None,

@@ -93,7 +93,7 @@ def assess_image_quality(img: Image.Image) -> list[QualityWarning]:
             QualityWarning(
                 code="blurry_frame",
                 severity="warning",
-                message="Frame appears soft or out of focus. Hold still and verify the ESP32-CAM lens focus.",
+                message="Frame appears soft or out of focus. Hold still and make sure the camera is in focus.",
             )
         )
 

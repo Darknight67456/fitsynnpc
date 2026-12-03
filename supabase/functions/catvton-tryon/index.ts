@@ -124,7 +124,7 @@ Deno.serve(async req => {
 
     // 1. Start a job: validate everything before spending GPU time
     const { person_image, garment_image, category, garment_source, garment_id } = body
-    // Real photos (Live Try-On camera frame, uploaded photo, ESP32-CAM capture) are 'human_photo'.
+    // Real photos (Live Try-On camera frame, webcam capture, uploaded photo) are 'human_photo'.
     // 'camera' is the older name for the same thing. Missing = old clients = mannequin.
     const personSource =
       body.person_source === 'human_photo' || body.person_source === 'camera' ? 'human_photo' : 'mannequin'
@@ -146,7 +146,7 @@ Deno.serve(async req => {
     const guidance = Math.min(7.5, Math.max(0, Number(body.guidance_scale) || 2.5))
     const seed = Number.isInteger(body.seed) ? body.seed : 42
     // Mode A (mannequin) uses mannequin reframing + FitSync sleeve mask;
-    // Mode B (ESP32-CAM human_photo) disables mannequin reframing and uses official AutoMasker.
+    // Mode B (human_photo: webcam or uploaded photo) disables mannequin reframing and uses official AutoMasker.
     const isMannequin = personSource === 'mannequin'
     const started = await runpod(`${endpointId}/run`, apiKey, {
       method: 'POST',

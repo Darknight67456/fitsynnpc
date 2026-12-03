@@ -21,7 +21,7 @@ os.environ["FITSYNC_ALLOW_DEV_AUTH"] = "1"
 os.environ["FITSYNC_FORCE_LIGHTWEIGHT_AI"] = "1"
 
 import main as service_main  # noqa: E402
-from iot.store import iot_store  # noqa: E402
+from capture.store import capture_store  # noqa: E402
 from smart_fashion import chat_service, trend_radar  # noqa: E402
 
 client = TestClient(service_main.app)
@@ -124,7 +124,7 @@ def _make_jpeg_bytes() -> bytes:
 
 @pytest.fixture(autouse=True)
 def reset_state(monkeypatch: pytest.MonkeyPatch):
-    iot_store.reset()
+    capture_store.reset()
     chat_service.user_wardrobe_registry.reset()
     chat_service.gemini_rate_limiter.reset()
     trend_radar.trend_store.clear()
@@ -134,7 +134,7 @@ def reset_state(monkeypatch: pytest.MonkeyPatch):
     chat_service.user_wardrobe_registry.set_user_wardrobe(USER_A, SAMPLE_WARDROBE_A)
     chat_service.user_wardrobe_registry.set_user_profile(USER_A, {"skin_undertone": "neutral"})
     yield
-    iot_store.reset()
+    capture_store.reset()
     chat_service.user_wardrobe_registry.reset()
     chat_service.gemini_rate_limiter.reset()
     trend_radar.trend_store.clear()
@@ -152,7 +152,7 @@ def test_01_unauthenticated_chat_rejected():
 # 2. Cross-user session_id rejected (404)
 def test_02_cross_user_session_rejected():
     raw = _make_jpeg_bytes()
-    sess = iot_store.create_direct_session(
+    sess = capture_store.create_direct_session(
         user_id=USER_A,
         raw_bytes=raw,
         mime="image/jpeg",
@@ -161,7 +161,7 @@ def test_02_cross_user_session_rejected():
         sha256="abc123",
         quality_warnings=[],
     )
-    iot_store.save_analysis(sess.id, {"detected_items": []})
+    capture_store.save_analysis(sess.id, {"detected_items": []})
 
     res = client.post(
         "/api/v1/fashion/chat",

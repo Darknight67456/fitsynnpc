@@ -22,7 +22,7 @@
 ### 2.1 Strict Separation of Training vs. Inference
 - **Training runs offline** (Google Colab or dedicated ephemeral RunPod GPU pod) strictly on licensed academic datasets (`DeepFashion`, `Polyvore Outfits`).
 - **CatVTON RunPod inference endpoint** (`runpod-worker/`) is completely isolated from training pods.
-- **Privacy rule:** Private user images captured by the ESP32-CAM (`iot-captures` bucket) are **never** automatically added to any training dataset.
+- **Privacy rule:** Private user photos from the webcam or uploads (`iot-captures` bucket) are **never** automatically added to any training dataset.
 
 ### 2.2 Step-by-Step Training Commands (Colab or RunPod Training Pod)
 

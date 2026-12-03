@@ -11,9 +11,7 @@ import { useFittingRoomItems } from '../modules/fittingRoom/useFittingRoomItems'
 import { useSavedLooks } from '../modules/fittingRoom/useSavedLooks'
 import { setRightsConfirmed } from '../modules/catalog/catalogReview'
 import { DEMO_ITEM_PREFIX } from '../modules/catalog/demoGarment'
-import { useIoTDevices } from '../modules/iot/useIoTDevices'
-import SmartCameraPanel from '../modules/iot/SmartCameraPanel'
-import type { FashionAnalysisResponse } from '../modules/iot/iotService'
+import type { FashionAnalysisResponse } from '../modules/fashionAnalysis/fashionService'
 import OutfitAnalysisPanel from '../modules/fashionAnalysis/OutfitAnalysisPanel'
 import GayaLauncher from '../modules/fashionChat/GayaLauncher'
 import OutfitChatBox from '../modules/fashionChat/OutfitChatBox'
@@ -34,6 +32,7 @@ import type { CameraCaptureFn } from '../modules/liveTryOn/LiveTryOnStage'
 
 // Camera + MediaPipe code is only downloaded when someone opens Live Try-On.
 const LiveTryOnStage = lazy(() => import('../modules/liveTryOn/LiveTryOnStage'))
+const WebcamDetectPanel = lazy(() => import('../modules/webcam/WebcamDetectPanel'))
 
 // Order garments are layered on the mannequin and listed in the outfit name.
 const WEARABLE: Category[] = ['dress', 'top', 'bottom', 'outerwear', 'shoes', 'accessory']
@@ -46,7 +45,7 @@ type StudioMode = '3d' | 'live' | 'camera' | 'tryon' | 'analysis'
 const STUDIO_TABS: { id: StudioMode; label: string }[] = [
   { id: '3d', label: '3D Studio' },
   { id: 'live', label: 'Live Try-On' },
-  { id: 'camera', label: 'IoT Camera' },
+  { id: 'camera', label: 'Webcam' },
   { id: 'tryon', label: 'AI Try-On' },
   { id: 'analysis', label: 'Analysis' },
 ]
@@ -135,7 +134,6 @@ export default function Visualizer() {
   const captureFrontRef = useRef<FrontCaptureFn | null>(null)
   const captureCameraRef = useRef<CameraCaptureFn | null>(null)
 
-  const iot = useIoTDevices(studioMode === 'camera')
 
   useEffect(() => {
     if (!ready) return
@@ -249,18 +247,18 @@ export default function Visualizer() {
       if (studioMode === '3d' && nextMode !== '3d' && captureFrontRef.current) {
         void captureMannequinPose().finally(() => {
           if (nextMode === 'tryon') {
-            setPreferredTryOnSource(capturedPhotoUrl || iot.latestFrameUrl ? 'human_photo' : 'mannequin')
+            setPreferredTryOnSource(capturedPhotoUrl ? 'human_photo' : 'mannequin')
           }
           setStudioMode(nextMode)
         })
         return
       }
       if (nextMode === 'tryon') {
-        setPreferredTryOnSource(capturedPhotoUrl || iot.latestFrameUrl ? 'human_photo' : 'mannequin')
+        setPreferredTryOnSource(capturedPhotoUrl ? 'human_photo' : 'mannequin')
       }
       setStudioMode(nextMode)
     },
-    [studioMode, captureMannequinPose, capturedPhotoUrl, iot.latestFrameUrl]
+    [studioMode, captureMannequinPose, capturedPhotoUrl]
   )
 
   const handleUsePoseForTryOn = useCallback(async () => {
@@ -321,7 +319,7 @@ export default function Visualizer() {
       })
     }
     const openTryOn = () => {
-      setPreferredTryOnSource(capturedPhotoUrl || iot.latestFrameUrl ? 'human_photo' : 'mannequin')
+      setPreferredTryOnSource(capturedPhotoUrl ? 'human_photo' : 'mannequin')
       setStudioMode('tryon')
     }
     if (studioMode === '3d' && captureFrontRef.current) {
@@ -329,7 +327,7 @@ export default function Visualizer() {
     } else {
       openTryOn()
     }
-  }, [capturedPhotoUrl, iot.latestFrameUrl, studioMode, captureMannequinPose])
+  }, [capturedPhotoUrl, studioMode, captureMannequinPose])
 
   const resolveTrendVisualItem = useCallback(
     (it: TrendVisualItem): ClothingItem => {
@@ -402,12 +400,11 @@ export default function Visualizer() {
   const closeChat = useCallback(() => setChatOpen(false), [])
   const primaryThumb = primary ? thumbOf(primary) : null
 
-  const activePhotoForTryOn = capturedPhotoUrl ?? iot.latestFrameUrl
+  const activePhotoForTryOn = capturedPhotoUrl
 
-  // The user's own photo (memory only, never stored). Removing it also clears the IoT frame.
+  // The user's own photo (memory only, never stored).
   const handlePersonPhotoChange = (photo: string | null) => {
     setCapturedPhotoUrl(photo)
-    if (!photo) iot.setLatestFrameUrl(null)
     setPreferredTryOnSource(photo ? 'human_photo' : 'mannequin')
   }
 
@@ -570,28 +567,24 @@ export default function Visualizer() {
         </div>
       )}
 
-      {/* MODE 3: SMART IOT CAMERA */}
+      {/* MODE 3: WEBCAM (live position tips, auto capture, outfit analysis) */}
       {studioMode === 'camera' && (
-        <SmartCameraPanel
-          devices={iot.devices}
-          selectedDevice={iot.selectedDevice}
-          onSelectDevice={iot.setSelectedId}
-          latestFrameUrl={activePhotoForTryOn}
-          onLatestFrameChange={url => {
-            setCapturedPhotoUrl(url)
-            iot.setLatestFrameUrl(url)
-          }}
-          pairing={iot.pairing}
-          onGeneratePairCode={iot.generatePairCode}
-          onDisconnectDevice={iot.disconnectDevice}
-          onRefreshDevices={iot.refreshDevices}
-          wardrobe={wardrobe.items}
-          bodyProfile={profile}
-          analysis={analysis}
-          onAnalysisReady={handleAnalysisReady}
-          onOpenAnalysisTab={() => switchStudioMode('analysis')}
-          serverError={iot.error}
-        />
+        <Suspense fallback={<p className='p-6 text-center text-sm text-muted'>Loading Webcam…</p>}>
+          <WebcamDetectPanel
+            photoUrl={activePhotoForTryOn}
+            onPhotoChange={setCapturedPhotoUrl}
+            wardrobe={wardrobe.items}
+            bodyProfile={profile}
+            analysis={analysis}
+            onAnalysisReady={handleAnalysisReady}
+            onOpenAnalysisTab={() => switchStudioMode('analysis')}
+            onTryOnPhoto={url => {
+              setCapturedPhotoUrl(url)
+              setPreferredTryOnSource('human_photo')
+              switchStudioMode('tryon')
+            }}
+          />
+        </Suspense>
       )}
 
       {/* MODE 4: AI VIRTUAL TRY-ON (3D mannequin pose or the user's own photo) */}
@@ -606,7 +599,7 @@ export default function Visualizer() {
               onUseCamera={() => switchStudioMode('live')}
             />
             <p className='text-xs text-muted'>
-              Upload a full-body photo, capture one in IoT Camera, or leave it empty to use the 3D mannequin pose.
+              Upload a full-body photo, capture one in Webcam, or leave it empty to use the 3D mannequin pose.
             </p>
           </Card>
 
@@ -640,7 +633,6 @@ export default function Visualizer() {
           onAnalysisDeleted={() => {
             setAnalysis(null)
             setCapturedPhotoUrl(null)
-            iot.setLatestFrameUrl(null)
             setMessage('Captured photo and outfit analysis permanently deleted.')
           }}
           onOpenInTryOn={handleOpenInTryOn}

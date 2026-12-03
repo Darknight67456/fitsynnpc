@@ -39,16 +39,16 @@ interface AiTryOnPanelProps {
   mannequinSnapshotUrl?: string | null
   /** Optional callback to open 3D Studio if no mannequin snapshot exists yet. */
   onOpen3DStudio?: () => void
-  /** Optional user photo captured from ESP32-CAM / Smart Camera. */
+  /** Optional user photo (webcam capture or upload). */
   capturedPersonPhotoUrl?: string | null
-  /** Optional server-verified IoT capture session_id for server try-on. */
+  /** Optional server-verified capture session_id for server try-on. */
   sessionId?: string | null
   /** Active Studio UI language ('en' | 'ms') for bilingual FASHN consent & error messages. */
   uiLang?: 'en' | 'ms'
   /** Preferred initial try-on input source (defaults to camera photo when available). */
   defaultPersonSource?: 'mannequin' | 'human_photo'
   /**
-   * 'studio' (AI Try-On tab): the person is the 3D mannequin or a real photo (upload / IoT camera).
+   * 'studio' (AI Try-On tab): the person is the 3D mannequin or a real photo (upload / webcam).
    * 'camera' (Live Try-On): a clean frame from the live camera; there is no mannequin option.
    */
   variant?: 'studio' | 'camera'
@@ -444,7 +444,7 @@ export default function AiTryOnPanel({
         </button>
       </div>
 
-      {/* Subject source: 3D Mannequin snapshot vs a real photo (upload / IoT camera) */}
+      {/* Subject source: 3D Mannequin snapshot vs a real photo (upload / webcam) */}
       {!isCamera && (
       <div className='grid grid-cols-2 rounded-lg border border-ink/15 p-0.5 text-xs' role='group' aria-label='Try-on subject source'>
         <button
@@ -461,7 +461,7 @@ export default function AiTryOnPanel({
           type='button'
           disabled={working || !capturedPersonPhotoUrl}
           onClick={() => setPersonSource('human_photo')}
-          title={capturedPersonPhotoUrl ? 'Use your photo' : 'Upload a photo or capture one in IoT Camera first'}
+          title={capturedPersonPhotoUrl ? 'Use your photo' : 'Upload a photo or capture one in Webcam first'}
           className={`rounded-md px-2.5 py-1.5 font-medium transition disabled:cursor-not-allowed disabled:opacity-45 ${
             effectiveSource === 'human_photo' ? 'bg-[#223029] text-white' : 'text-ink hover:bg-ink/5'
           }`}

@@ -6,7 +6,7 @@ from typing import Any, Literal
 
 from pydantic import BaseModel, Field
 
-from iot.schemas import JobState, QualityWarning
+from capture.schemas import JobState, QualityWarning
 
 CategoryLiteral = Literal["top", "bottom", "dress", "outerwear", "shoes", "accessory"]
 
@@ -134,7 +134,6 @@ class ModelWeightsStatus(BaseModel):
 class FashionAnalysisResponse(BaseModel):
     session_id: str
     user_id: str
-    device_id: str | None = None
     status: JobState
     capture_source: str
     image_mode: Literal["person", "item", "unknown"] = "unknown"
@@ -169,7 +168,6 @@ class CorrectionsRequest(BaseModel):
 
 class AnalysisListItem(BaseModel):
     session_id: str
-    device_id: str | None = None
     status: JobState
     capture_source: str
     detected_count: int = 0

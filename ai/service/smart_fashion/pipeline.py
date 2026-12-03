@@ -33,8 +33,8 @@ import features
 import recommend as R
 import stylist
 import tagger
-from iot.schemas import JobState, QualityWarning
-from iot.validation import assess_image_quality
+from capture.schemas import JobState, QualityWarning
+from capture.validation import assess_image_quality
 
 from .gemini_advisor import compute_sizing_guidance, generate_style_feedback
 from .schemas import (
@@ -318,7 +318,6 @@ def _rank_wardrobe_recommendations(
 def run_fashion_analysis_pipeline(
     session_id: str,
     user_id: str,
-    device_id: str | None,
     capture_source: str,
     raw_bytes: bytes,
     mime_type: str,
@@ -437,7 +436,6 @@ def run_fashion_analysis_pipeline(
     return FashionAnalysisResponse(
         session_id=session_id,
         user_id=user_id,
-        device_id=device_id,
         status=JobState.COMPLETED,
         capture_source=capture_source,
         image_mode=image_mode,  # type: ignore[arg-type]

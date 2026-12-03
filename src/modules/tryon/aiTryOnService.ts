@@ -90,7 +90,7 @@ export interface AiTryOnRequest {
   sleeveLength?: 'auto' | 'short_sleeve' | 'long_sleeve' | 'sleeveless'
   /**
    * What personImageBase64 shows: the 3D mannequin capture ('mannequin', Mode A) or a real photo
-   * ('human_photo', Mode B: Live Try-On camera frame, uploaded photo or ESP32-CAM capture).
+   * ('human_photo', Mode B: Live Try-On camera frame, uploaded photo or webcam capture).
    * The CatVTON worker skips its mannequin-only reframing for real photos.
    */
   personSource?: 'mannequin' | 'human_photo'

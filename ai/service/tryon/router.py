@@ -11,8 +11,8 @@ import requests
 from fastapi import APIRouter, Depends, Header, HTTPException
 from PIL import Image
 
-from iot.auth import AuthenticatedUser, require_user
-from iot.store import IoTStore, iot_store
+from capture.auth import AuthenticatedUser, require_user
+from capture.store import CaptureStore, capture_store
 from smart_fashion.catalog_store import FashnCategory, catalog_store, map_to_fashn_category
 from smart_fashion.chat_service import load_user_wardrobe_and_profile
 
@@ -51,7 +51,7 @@ def _resolve_person_and_garment(
     req: TryOnRequest,
     user: AuthenticatedUser,
     bearer_token: str | None,
-    store: IoTStore,
+    store: CaptureStore,
 ) -> tuple[bytes, bytes, FashnCategory]:
     """Verify ownership of session_id and resolve garment_item_id strictly server-side."""
     # 1. Person image (verified session ownership -> 404 for cross-user access)
@@ -106,7 +106,7 @@ def _resolve_person_and_garment(
     raise HTTPException(status_code=404, detail="Garment item not found or inactive.")
 
 
-def build_tryon_router(store: IoTStore = iot_store) -> APIRouter:
+def build_tryon_router(store: CaptureStore = capture_store) -> APIRouter:
     router = APIRouter(prefix="/api/v1/tryon", tags=["Module 4 — Dual-Engine Virtual Try-On"])
 
     @router.post("", response_model=TryOnResponse)

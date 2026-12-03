@@ -591,7 +591,7 @@ def verify_mask_torso_and_head_regions(
       1. Matches exact canonical dimensions (768x1024) in grayscale mode 'L'.
       2. For `person_source == 'mannequin'`, preserves the faceless mannequin head region
          and covers the calibrated mannequin torso / lower-body zones.
-      3. For `person_source == 'human_photo'` (Mode B ESP32-CAM capture), verifies canonical
+      3. For `person_source == 'human_photo'` (Mode B webcam or uploaded photo), verifies canonical
          dimensions and plausible non-empty mask coverage without rigid mannequin-only framing boxes.
     """
     part = map_category_to_automasker_part(category)

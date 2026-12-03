@@ -3,6 +3,8 @@
 Migration file: [`supabase/migrations/20261124000100_module4_iot_smart_fashion.sql`](../../supabase/migrations/20261124000100_module4_iot_smart_fashion.sql)  
 Rollback script: [`supabase/migrations/20261124000100_module4_iot_smart_fashion.rollback.sql`](../../supabase/migrations/20261124000100_module4_iot_smart_fashion.rollback.sql)
 
+> **2026-12-03:** the ESP32-CAM was removed and the webcam replaced it. `iot_devices`, `iot_pairing_codes` and `iot_commands` below are no longer used by the app but stay in the database (dropping them can't be undone). New `capture_sessions` rows use `capture_source = 'upload'` and `device_id = null`.
+
 > **Safety Rule:** This migration is strictly additive. Existing tables (`clothing_items`, `outfits`, `body_profiles`, `wear_log`) and bucket (`wardrobe-images`) are never altered or dropped. Apply manually in Supabase SQL Editor or via `supabase db push` only after review.
 
 ---

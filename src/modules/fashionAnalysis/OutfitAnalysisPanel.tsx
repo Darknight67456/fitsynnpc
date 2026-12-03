@@ -10,7 +10,7 @@ import {
   submitGarmentCorrections,
   type DetectedGarment,
   type FashionAnalysisResponse,
-} from '../iot/iotService'
+} from './fashionService'
 
 interface OutfitAnalysisPanelProps {
   analysis: FashionAnalysisResponse | null
@@ -60,11 +60,11 @@ export default function OutfitAnalysisPanel({
         <Card className='space-y-3 bg-white py-10 text-center'>
           <h2 className='text-lg font-semibold text-ink'>No outfit analysis yet</h2>
           <p className='text-sm text-muted'>
-            Capture an outfit from your ESP32-CAM or upload a photo in Smart IoT Camera to inspect detected garments, colour harmony, Gemini style feedback, and wardrobe recommendations.
+            Take a photo in the Webcam tab or upload one to see detected garments, colour harmony, Gemini style feedback and wardrobe picks.
           </p>
           <div className='pt-2'>
             <Button onClick={onGoToCamera} className='bg-[#223029] hover:bg-[#1a251f]'>
-              Open Smart IoT Camera
+              Open Webcam
             </Button>
           </div>
         </Card>

@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import SidePanel from '../../components/SidePanel'
 import { useAuth } from '../../lib/auth'
 import type { ClothingItem } from '../../types'
-import type { FashionAnalysisResponse } from '../iot/iotService'
+import type { FashionAnalysisResponse } from '../fashionAnalysis/fashionService'
 import {
   sendOutfitChatMessage,
   type ChatMessageTurn,
@@ -175,8 +175,8 @@ export default function OutfitChatBox({
     }
     if (analysis) {
       return uiLang === 'ms'
-        ? `Rakaman ESP32-CAM · ${analysis.detected_items.length} dikesan`
-        : `ESP32-CAM Capture · ${analysis.detected_items.length} detected`
+        ? `Tangkapan webcam · ${analysis.detected_items.length} dikesan`
+        : `Webcam capture · ${analysis.detected_items.length} detected`
     }
     return uiLang === 'ms'
       ? 'Tiada pakaian aktif · Mod cadangan'
