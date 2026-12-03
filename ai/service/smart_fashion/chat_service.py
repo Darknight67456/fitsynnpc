@@ -14,7 +14,7 @@ Academic & safety architecture:
 3. Anti-hallucination & prompt-injection defense: untrusted wardrobe names are
    sanitized and wrapped in `<wardrobe_data>` delimiters; every Gemini output is
    validated with Pydantic and intersected against server-verified item IDs.
-4. Safety, privacy & reliability: PDPA-respecting `user_consent_gemini` gate,
+4. Safety, privacy & reliability: the capture photo is attached when one exists,
    per-user rate limiting (10/min, 100/day), 15s Gemini timeout, body/weight
    remark filter, and deterministic bilingual fallback on any failure.
 """
@@ -583,6 +583,33 @@ _OCCASION_FIT: tuple[tuple[tuple[str, ...], tuple[str, ...], tuple[str, ...]], .
 )
 _PLACEHOLDER_NAME = re.compile(r"^(top|bottom|dress|outerwear|shoes|accessory|item)\s+[0-9a-f]{6}$", re.I)
 
+# Pieces worn by women; left out when the message is clearly about a man's outfit.
+_WOMENS_WORDS = (
+    "kebaya", "kurung", "dress", "gown", "skirt", "heel", "mule", "pump", "blouse", "halter", "corset",
+    "nyonya", "tudung", "lehenga", "sari", "choli", "cheongsam", "maxi", "midi", "camisole",
+)
+
+
+def _item_text(c: "GroundedItem") -> str:
+    return f"{c.name} {c.subtype or ''}".lower()
+
+
+def _is_womens(c: "GroundedItem") -> bool:
+    return c.category == "dress" or any(w in _item_text(c) for w in _WOMENS_WORDS)
+
+
+def _matches_named_garment(c: "GroundedItem", parsed: ParsedChatIntent) -> bool:
+    return any(term in _item_text(c) for term in parsed.garment_terms)
+
+
+def _suitable_candidate(c: "GroundedItem", parsed: ParsedChatIntent) -> bool:
+    """Code-named rows look broken, a piece two levels off the occasion's formality is wrong, and men's hints are honoured."""
+    if _PLACEHOLDER_NAME.match(c.name.strip()):
+        return False
+    if parsed.wants_mens and _is_womens(c):
+        return False
+    return abs(_effective_formality(c, parsed.target_formality) - parsed.target_formality) < 2
+
 
 # Names that describe a complete outfit on their own, so no separate bottom is added.
 _FULL_OUTFIT_WORDS = ("baju kurung", "baju_kurung", "jubah", "sari", "lehenga", "salwar", "kameez", " set", "sarong", "skirt", "trousers", "dress", "gown", "choli")
@@ -620,8 +647,7 @@ def _rank_candidates(
     active_cats = {i.category for i in active_items}
     style_fn = compat.pair_score if compat.available() else None
 
-    # Catalog rows still named like "Outerwear 519833" look broken to people; leave them out.
-    pool = [c for c in candidates if c.id and c.id not in active_ids and not _PLACEHOLDER_NAME.match(c.name.strip())]
+    pool = [c for c in candidates if c.id and c.id not in active_ids and _suitable_candidate(c, parsed)]
     if not pool:
         return [], []
 
@@ -633,12 +659,12 @@ def _rank_candidates(
         if anchor_items:
             colors = [a.color for a in anchor_items] + [c.color]
             cats = [a.category for a in anchor_items] + [c.category]
-            pal = colortheory.score_palette(colors, cats, undertone)
+            pal = colortheory.score_palette(colors, cats, undertone, lang=parsed.language)
             c_score = int(pal["score"])
             scheme = str(pal["scheme"])
             color_reason = str(pal["reason"])
         else:
-            pal = colortheory.score_palette([c.color], [c.category], undertone)
+            pal = colortheory.score_palette([c.color], [c.category], undertone, lang=parsed.language)
             c_score = int(pal["score"])
             scheme = str(pal["scheme"])
             color_reason = str(pal["reason"])
@@ -659,7 +685,11 @@ def _rank_candidates(
 
         cat_bonus = 10.0 if parsed.requested_categories and c.category in parsed.requested_categories else 0.0
         fit_bonus = _occasion_fit_bonus(c, parsed.occasion_label)
-        total = max(0.0, min(100.0, 0.45 * c_score + 0.45 * f_score + style_bonus + weather_bonus + cat_bonus + fit_bonus))
+        named_bonus = 30.0 if _matches_named_garment(c, parsed) else 0.0
+        total = max(
+            0.0,
+            min(100.0, 0.45 * c_score + 0.45 * f_score + style_bonus + weather_bonus + cat_bonus + fit_bonus + named_bonus),
+        )
         return total, c_score, scheme, color_reason
 
     def sort_key(pair: tuple[tuple[float, int, str, str], GroundedItem]) -> tuple[float, int]:
@@ -741,6 +771,8 @@ def _rank_candidates(
             desired_order = ["dress", "top", "bottom", "outerwear", "shoes", "accessory"]
         else:
             desired_order = ["top", "bottom", "outerwear", "shoes", "dress", "accessory"]
+        named_cats = [c.category for c in pool if _matches_named_garment(c, parsed)]
+        desired_order = list(dict.fromkeys(named_cats + desired_order))
         chosen_so_far: list[GroundedItem] = []
         for cat in desired_order:
             cat_pool = [c for c in pool if c.category == cat]
@@ -771,7 +803,7 @@ def _rank_candidates(
                     score=round(total / 100.0, 2),
                     color_score=c_score,
                     scheme=scheme,
-                    reason=f"Formality {pick.formality}/5 · {color_reason}",
+                    reason=f"{'Formaliti' if parsed.language == 'ms' else 'Formality'} {pick.formality}/5 · {color_reason}",
                     verified_in_wardrobe=pick.source == "wardrobe",
                     source=pick.source,
                 )
@@ -1202,10 +1234,7 @@ def generate_outfit_chat_reply(
             disclaimer=disclaimer,
         )
 
-    # 5. Consent, API key & rate-limit gates
-    if not req.user_consent_gemini:
-        return _fallback_response("no_consent")
-
+    # 5. API key & rate-limit gates
     api_key = os.getenv("GEMINI_API_KEY", "").strip()
     if not api_key:
         return _fallback_response("no_api_key")
@@ -1230,6 +1259,11 @@ def generate_outfit_chat_reply(
         "shortlist_recommended_ids": [r.item_id for r in eval_res.recommended_items],
         "shortlist_swaps": [s.model_dump() for s in eval_res.swaps],
         "using_catalog_fallback": eval_res.used_catalog_fallback,
+        "not_in_catalog": [
+            term
+            for term in parsed.garment_terms
+            if not any(term in _item_text(i) for i in eval_res.candidate_pool + eval_res.active_items)
+        ],
     }
     wardrobe_shortlist_dicts = [
         {
@@ -1241,7 +1275,7 @@ def generate_outfit_chat_reply(
             "season": item.season,
             "source": item.source,
         }
-        for item in eval_res.candidate_pool[:25]
+        for item in [c for c in eval_res.candidate_pool if _suitable_candidate(c, parsed)][:25]
     ]
     prompt = build_delimited_chat_prompt(
         user_message=req.message,
@@ -1253,20 +1287,29 @@ def generate_outfit_chat_reply(
     )
 
     model_name = os.getenv("GEMINI_MODEL", GEMINI_MODEL_DEFAULT)
-    attach_image = bool(req.user_consent_gemini and session_image_bytes and session_image_mime)
+    attach_image = bool(session_image_bytes and session_image_mime)
+    gemini_kwargs = dict(
+        prompt=prompt,
+        model_name=model_name,
+        image_bytes=session_image_bytes if attach_image else None,
+        mime_type=session_image_mime if attach_image else None,
+        timeout_s=GEMINI_CHAT_TIMEOUT_S,
+    )
     try:
-        raw_text = _invoke_gemini_with_timeout(
-            prompt=prompt,
-            model_name=model_name,
-            image_bytes=session_image_bytes if attach_image else None,
-            mime_type=session_image_mime if attach_image else None,
-            timeout_s=GEMINI_CHAT_TIMEOUT_S,
-        )
+        try:
+            raw_text = _invoke_gemini_with_timeout(**gemini_kwargs)
+        except TimeoutError:
+            raise
+        except Exception as exc:
+            # Gemini returns the odd 503/429; one retry clears most of them.
+            logger.warning("gaya_gemini_retry", extra={"error_type": type(exc).__name__})
+            raw_text = _invoke_gemini_with_timeout(**gemini_kwargs)
         parsed_json = json.loads(_strip_code_fences(raw_text))
         validated = GeminiChatRawOutput.model_validate(parsed_json)
     except TimeoutError:
         return _fallback_response("timeout")
-    except (ValidationError, ValueError, RuntimeError, Exception):
+    except Exception as exc:
+        logger.warning("gaya_gemini_failed", extra={"error_type": type(exc).__name__, "detail": str(exc)[:200]})
         return _fallback_response("error")
 
     # 7. Output safety guard: block any body/weight/measurement commentary
@@ -1284,7 +1327,7 @@ def generate_outfit_chat_reply(
         reply_text = fallback_reply
 
     # 8. Strict anti-hallucination intersection against server-verified candidate pool
-    pool_by_id = {c.id: c for c in eval_res.candidate_pool}
+    pool_by_id = {c.id: c for c in eval_res.candidate_pool if _suitable_candidate(c, parsed)}
     det_rec_by_id = {r.item_id: r for r in eval_res.recommended_items}
 
     verified_recs: list[ChatRecommendedItem] = []

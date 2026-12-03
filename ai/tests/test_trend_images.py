@@ -347,7 +347,6 @@ def test_10_gaya_trend_notes_include_wardrobe_quick_picks_and_preserve_verdict()
     payload = {
         "message": "Is this outfit suitable for an office presentation?",
         "active_outfit_ids": ["w-brown-blazer", "w-black-slacks"],
-        "user_consent_gemini": False,
         "language": "en",
     }
     base = client.post("/api/v1/fashion/chat", json=payload, headers=AUTH_A).json()

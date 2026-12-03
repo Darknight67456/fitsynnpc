@@ -27,7 +27,7 @@
 4. Point out:
    - The pose and gesture checks run in the browser (MediaPipe); only the one captured photo is sent to the server.
    - A blurry photo is caught before upload ("Photo looks blurry — Retake?").
-   - Choose an occasion (e.g., `smart casual`) and keep **Gemini style review** ticked before capturing.
+   - Choose an occasion (e.g., `smart casual`) before capturing. Every capture is reviewed by Gemini when a key is set.
 
 ### Act 3 — Genuine Fashion AI & Multimodal Gemini Analysis (2.5 min)
 1. Click **Explore recommendations & full analysis** (switches to **Analysis** tab).

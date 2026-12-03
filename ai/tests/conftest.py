@@ -1,9 +1,8 @@
-"""Shared test setup: keep tests away from the real server's Trend Radar cache.
+import pytest
 
-`trend_radar.trend_store` reads TREND_CACHE_PATH when the module is first imported, and tests
-clear and rewrite it. Point it at a throwaway file before any test module imports the service.
-"""
-import os
-import tempfile
 
-os.environ["TREND_CACHE_PATH"] = os.path.join(tempfile.mkdtemp(prefix="fitsync-tests-"), "trends_cache.json")
+@pytest.fixture(autouse=True)
+def no_real_llm_keys(monkeypatch: pytest.MonkeyPatch):
+    """The server loads ai/service/.env on import; tests that need a key set a fake one themselves."""
+    monkeypatch.delenv("GEMINI_API_KEY", raising=False)
+    monkeypatch.delenv("ANTHROPIC_API_KEY", raising=False)

@@ -21,6 +21,8 @@ class ParsedChatIntent:
     weather_explicit: bool
     formality_delta: int = 0
     requested_categories: tuple[str, ...] = ()
+    garment_terms: tuple[str, ...] = ()
+    wants_mens: bool = False
 
 
 # Ordered longest/most-specific phrase first so "formal wedding" beats "formal" or "wedding".
@@ -34,6 +36,8 @@ OCCASION_FORMALITY_MAP: tuple[tuple[str, int, str], ...] = (
     ("gala", 5, "gala"),
     ("convocation", 5, "convocation"),
     ("konvokesyen", 5, "konvokesyen"),
+    ("konvo", 5, "konvokesyen"),
+    ("convo", 5, "konvokesyen"),
     ("award ceremony", 5, "award ceremony"),
     ("job interview", 4, "job interview"),
     ("office presentation", 4, "office presentation"),
@@ -137,6 +141,19 @@ MALAY_MARKERS = (
     "keluar",
 )
 
+# Everyday Malay grammar and chat words, short forms included. English speakers rarely type these,
+# unlike Malay nouns such as "baju kurung" or "raya", so two of them are enough to reply in Malay.
+MALAY_CHAT_WORDS = frozenset({
+    "nak", "nk", "tak", "tk", "x", "takde", "xde", "ni", "tu", "ke", "kat", "dgn", "dengan", "utk", "untuk",
+    "yg", "yang", "dah", "da", "belum", "blm", "lagi", "sikit", "je", "jer", "la", "lah", "kan", "ek", "eh",
+    "weh", "wei", "jom", "boleh", "bole", "pakai", "pakaikan", "apa", "ape", "camne", "macam", "mcm",
+    "mana", "saya", "sy", "aku", "aq", "kau", "awak", "korang", "kita", "pergi", "pegi", "gi", "esok",
+    "malam", "mlm", "petang", "pagi", "nanti", "kalau", "kalo", "sebab", "sbb", "tolong", "bagi", "bg",
+    "cuba", "nampak", "lawa", "hensem", "segak", "cantik", "sesuai", "padan", "tukar", "ganti", "umah",
+    "rumah", "member", "kawan", "gila", "betul",
+})
+MALAY_CHAT_WORDS_STRONG = MALAY_CHAT_WORDS - {"la", "x", "ni", "tu", "ke", "kan", "eh"}
+
 CRITIQUE_KEYWORDS = (
     "suitable",
     "suit ",
@@ -159,7 +176,25 @@ CRITIQUE_KEYWORDS = (
     "nampak ok",
     "kritik",
     "padan tak",
+    "padan ke",
     "boleh pakai",
+    "sesuai ke",
+    "sesuai x",
+    "ok ke",
+    "okay ke",
+    "ok x",
+    "okey ke",
+    "lawa tak",
+    "lawa ke",
+    "lawa x",
+    "hensem tak",
+    "hensem ke",
+    "segak tak",
+    "segak ke",
+    "cantik ke",
+    "match tak",
+    "match ke",
+    "jadi tak",
 )
 
 SWAP_KEYWORDS = (
@@ -197,6 +232,12 @@ RECOMMEND_KEYWORDS = (
     "cadangkan",
     "nak pakai apa",
     "pakai apa",
+    "pakai ape",
+    "bagi idea",
+    "bg idea",
+    "idea baju",
+    "idea outfit",
+    "suggest",
     "baju apa",
     "lebih formal",
     "lebih santai",
@@ -207,6 +248,16 @@ WEATHER_PATTERNS: tuple[tuple[WeatherLiteral, tuple[str, ...]], ...] = (
     ("rainy", ("rainy", "rain", "raining", "hujan", "storm", "ribut", "monsoon", "tengkujuh", "wet")),
     ("hot", ("hot", "humid", "panas", "bahang", "terik", "sunny", "summer", "tropical", "heat")),
     ("cool", ("cool", "cold", "chilly", "sejuk", "aircond", "air-cond", "aircon", "ac room", "winter", "genting", "cameron")),
+)
+
+# Specific garments a user may name; the first matching catalog piece is put forward.
+GARMENT_TERMS: tuple[str, ...] = (
+    "baju melayu", "baju kurung", "kebaya", "batik", "songket", "jubah", "sampin", "songkok",
+    "cheongsam", "kurta", "sari", "blazer", "kemeja", "tudung", "selendang", "loafers", "sneakers",
+)
+# Clear signs the outfit is for a man; women's pieces (heels, kebaya, dresses) are then left out.
+MENS_HINTS: tuple[str, ...] = (
+    "bro", "abang", "lelaki", "baju melayu", "sampin", "songkok", "men", "mens", "men's", "male", "for him",
 )
 
 CATEGORY_KEYWORDS: dict[str, tuple[str, ...]] = {
@@ -245,10 +296,12 @@ def detect_language(
     if not tokens:
         return "en"
 
-    malay_vocab = set(MALAY_MARKERS) | {"ke", "dengan", "nak", "pakaian", "majlis", "hujung", "minggu"}
-    hits = sum(1 for tok in tokens if tok in malay_vocab)
-    ratio = hits / len(tokens)
-    if ratio >= 0.30:
+    malay_vocab = set(MALAY_MARKERS) | MALAY_CHAT_WORDS | {"pakaian", "majlis", "hujung", "minggu"}
+    chat_hits = sum(1 for tok in tokens if tok in MALAY_CHAT_WORDS)
+    strong_hits = sum(1 for tok in tokens if tok in MALAY_CHAT_WORDS_STRONG)
+    ratio = sum(1 for tok in tokens if tok in malay_vocab) / len(tokens)
+    # Mixed messages ("i nak pergi interview, what should i wear ah?") are Malay speakers writing casually.
+    if ratio >= 0.30 or strong_hits >= 1 and chat_hits >= 2:
         return "ms"
 
     # Carry over Malay if the current message is a very short follow-up and previous user turn was Malay.
@@ -329,6 +382,8 @@ def parse_chat_intent(
 
     delta = _extract_formality_delta(message)
     categories = _extract_categories(message)
+    garment_terms = tuple(t for t in GARMENT_TERMS if _has_phrase(low, t))
+    wants_mens = any(_has_phrase(low, h) for h in MENS_HINTS)
 
     # 1. Determine intent
     has_critique = any(kw in low for kw in CRITIQUE_KEYWORDS)
@@ -423,4 +478,6 @@ def parse_chat_intent(
         weather_explicit=weather_explicit,
         formality_delta=delta,
         requested_categories=categories,
+        garment_terms=garment_terms,
+        wants_mens=wants_mens,
     )

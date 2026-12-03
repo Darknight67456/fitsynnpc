@@ -127,7 +127,7 @@ def _analyze(client: TestClient, raw: bytes, name: str = "outfit.jpg", uid: str 
         "/api/v1/fashion/analyze",
         headers=_user_headers(uid),
         files={"file": (name, raw, "image/jpeg")},
-        data={"wardrobe_items": "[]", "user_consent_gemini": "false"},
+        data={"wardrobe_items": "[]"},
     )
 
 
@@ -199,7 +199,6 @@ def test_fashion_analysis_corrections_gemini_grounding_fallback_and_deletion(cli
                     "wardrobe_items": json.dumps(wardrobe),
                     "body_profile": json.dumps(profile),
                     "size_chart": json.dumps(size_chart),
-                    "user_consent_gemini": "true",
                 },
             )
     assert res.status_code == 200
@@ -236,7 +235,7 @@ def test_fashion_analysis_corrections_gemini_grounding_fallback_and_deletion(cli
                 "/api/v1/fashion/analyze",
                 headers=_user_headers("user-a"),
                 files={"file": ("outfit2.jpg", jpg, "image/jpeg")},
-                data={"wardrobe_items": json.dumps(wardrobe), "user_consent_gemini": "true"},
+                data={"wardrobe_items": json.dumps(wardrobe)},
             )
     assert res_fb.status_code == 200
     fb_body = res_fb.json()

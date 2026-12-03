@@ -79,7 +79,6 @@ export default function WebcamDetectPanel({
   const live = stream !== null
 
   const [occasion, setOccasion] = useState<string>(OCCASION_PRESETS[0])
-  const [consentGemini, setConsentGemini] = useState(true)
   const [autoCapture, setAutoCapture] = useState(true)
   const [gestureOn, setGestureOn] = useState(true)
   const [poseLoad, setPoseLoad] = useState<ModelLoad>('loading')
@@ -121,7 +120,7 @@ export default function WebcamDetectPanel({
       setNotice(null)
       setBusy(true)
       try {
-        const res = await analyzeOutfit({ file, occasion, wardrobe, bodyProfile, userConsentGemini: consentGemini })
+        const res = await analyzeOutfit({ file, occasion, wardrobe, bodyProfile })
         const stored = (await fetchAnalysisImageDataUrl(res.session_id)) ?? previewUrl
         // The parent keeps the result even if the user already switched tabs.
         onAnalysisReady(res, stored)
@@ -133,7 +132,7 @@ export default function WebcamDetectPanel({
         if (mountedRef.current) setBusy(false)
       }
     },
-    [occasion, wardrobe, bodyProfile, consentGemini, onAnalysisReady]
+    [occasion, wardrobe, bodyProfile, onAnalysisReady]
   )
 
   const analyseDataUrl = useCallback(
@@ -485,10 +484,6 @@ export default function WebcamDetectPanel({
                 </option>
               ))}
             </select>
-          </label>
-          <label className='flex items-center gap-1.5 text-[var(--studio-muted)]'>
-            <input type='checkbox' checked={consentGemini} onChange={e => setConsentGemini(e.target.checked)} className='h-3.5 w-3.5 accent-[var(--studio-pine)]' />
-            Gemini style review
           </label>
           <label className='flex items-center gap-1.5 text-[var(--studio-muted)]'>
             <input type='checkbox' checked={autoCapture} onChange={e => setAutoCapture(e.target.checked)} className='h-3.5 w-3.5 accent-[var(--studio-pine)]' data-testid='webcam-auto-toggle' />

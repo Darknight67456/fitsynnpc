@@ -2,13 +2,13 @@
 
 Safety and academic integrity guarantees:
 1. API key (`GEMINI_API_KEY`) stays strictly server-side.
-2. Image bytes are sent to Gemini ONLY when `user_consent_gemini=True`.
+2. The outfit photo is sent to Gemini for every analysis when a key is configured (users are told in the app).
 3. Every Gemini response is parsed and validated against `GeminiStructuredOutput` (Pydantic).
 4. Recommended wardrobe item IDs are strictly intersected with the caller's actual wardrobe IDs;
    Gemini can NEVER invent wardrobe item IDs.
 5. Sizing guidance is computed deterministically ONLY when both `body_profile` measurements and
    `size_chart` rows are supplied — never estimated from an uncalibrated camera photo.
-6. Whenever Gemini is unavailable, unconsented, or fails validation, a deterministic Fashion AI +
+6. Whenever Gemini is unavailable or fails validation, a deterministic Fashion AI +
    color-theory fallback produces structured feedback cleanly.
 """
 from __future__ import annotations
@@ -228,17 +228,17 @@ def generate_style_feedback(
     recommendations: list[WardrobeRecommendationItem],
     wardrobe_candidates: list[WardrobeCandidateInput],
     occasion: str,
-    user_consent_gemini: bool,
     preferences: dict[str, Any] | None = None,
 ) -> StyleFeedback:
-    """Run Gemini multimodal styling when consented & configured, else deterministic fallback."""
-    if not user_consent_gemini or not os.getenv("GEMINI_API_KEY", "").strip():
-        prefix = (
-            "Gemini multimodal review was not enabled for this capture. "
-            if not user_consent_gemini
-            else "Gemini API key is not configured on the server; using local Fashion AI fallback. "
+    """Run Gemini multimodal styling when a key is configured, else deterministic fallback."""
+    if not os.getenv("GEMINI_API_KEY", "").strip():
+        return build_rule_based_feedback(
+            detected,
+            palette,
+            recommendations,
+            occasion,
+            reason_prefix="Gemini API key is not configured on the server; using local Fashion AI fallback. ",
         )
-        return build_rule_based_feedback(detected, palette, recommendations, occasion, reason_prefix=prefix)
 
     allowed_ids = {w.id for w in wardrobe_candidates}
     wardrobe_brief = [
