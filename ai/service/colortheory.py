@@ -25,6 +25,18 @@ SCHEME_REASON = {
     'multicolor': 'Several unrelated bright colors at once. Try keeping one bright color and making the rest neutral.',
 }
 
+SCHEME_REASON_MS = {
+    'neutral': 'Semua warna neutral, jadi mudah dipadankan dengan hampir apa sahaja.',
+    'accent': 'Satu warna di atas asas neutral: ringkas dan sukar tersilap.',
+    'monochromatic': 'Satu keluarga warna dalam rona berbeza: gaya tenang dan sekata.',
+    'analogous': 'Warna bersebelahan pada roda warna bergabung dengan lembut.',
+    'complementary': 'Warna bertentangan pada roda warna saling menonjolkan satu sama lain.',
+    'split-complementary': 'Satu warna utama dengan dua warna di sebelah lawannya: meriah tetapi masih seimbang.',
+    'triadic': 'Tiga warna yang jaraknya sama: ceria. Lebih menjadi jika satu warna yang menonjol.',
+    'contrasting': 'Warna yang agak jauh pada roda warna: lebih kontras, kurang harmoni. Lebih menjadi jika satu warna dilembutkan.',
+    'multicolor': 'Beberapa warna terang yang tidak berkaitan. Cuba kekalkan satu warna terang dan jadikan yang lain neutral.',
+}
+
 
 def _rgb(hex_color):
     h = hex_color.lstrip('#')
@@ -143,13 +155,20 @@ UNDERTONE_NOTE = {
     True: 'also suits your {u} undertone.',
     False: 'may be less flattering near your face with a {u} undertone.',
 }
+UNDERTONE_NOTE_MS = {
+    True: 'Warna dekat wajah juga sesuai dengan ton kulit {u} anda.',
+    False: 'Warna dekat wajah mungkin kurang menyerlah dengan ton kulit {u} anda.',
+}
+UNDERTONE_NAME_MS = {'warm': 'hangat', 'cool': 'sejuk'}
 
 
-def score_palette(colors, categories=None, undertone=None):
-    """colors: list of hex. categories: same length (optional), used to decide which colors sit near the face."""
+def score_palette(colors, categories=None, undertone=None, lang='en'):
+    """colors: list of hex. categories: same length (optional), used to decide which colors sit near the face.
+    lang='ms' writes the reason in Bahasa Melayu."""
+    ms = lang == 'ms'
     colors = [c for c in colors if valid_hex(c)]
     if not colors:
-        return {'score': 0, 'scheme': 'neutral', 'reason': 'No colors to compare.'}
+        return {'score': 0, 'scheme': 'neutral', 'reason': 'Tiada warna untuk dibandingkan.' if ms else 'No colors to compare.'}
     scheme = scheme_of(colors)
     score = float(SCHEME_BASE[scheme])
     chromatic = [c for c in colors if not is_neutral(c)]
@@ -159,9 +178,9 @@ def score_palette(colors, categories=None, undertone=None):
     sats = [hls(c)[1] for c in chromatic]
     if len(chromatic) >= 2 and sum(sats) / len(sats) > 0.75:
         score -= 8                                      # two loud colors fight
-    reason = SCHEME_REASON[scheme]
+    reason = (SCHEME_REASON_MS if ms else SCHEME_REASON)[scheme]
     if scheme != 'neutral' and chromatic and has_anchor and scheme not in ('contrasting', 'multicolor'):
-        reason += ' A neutral piece keeps it grounded.'
+        reason += ' Satu helai neutral menyeimbangkannya.' if ms else ' A neutral piece keeps it grounded.'
 
     if undertone in ('warm', 'cool'):
         idx = [i for i, c in enumerate(colors) if (categories is None or (i < len(categories) and categories[i] in NEAR_FACE))]
@@ -170,9 +189,9 @@ def score_palette(colors, categories=None, undertone=None):
             f = sum(fits) / len(fits)
             score += 8 * f
             if f >= 0.35:
-                reason += ' The color near your face ' + UNDERTONE_NOTE[True].format(u=undertone)
+                reason += (' ' + UNDERTONE_NOTE_MS[True].format(u=UNDERTONE_NAME_MS[undertone])) if ms else (' The color near your face ' + UNDERTONE_NOTE[True].format(u=undertone))
             elif f <= -0.35:
-                reason += ' The color near your face ' + UNDERTONE_NOTE[False].format(u=undertone)
+                reason += (' ' + UNDERTONE_NOTE_MS[False].format(u=UNDERTONE_NAME_MS[undertone])) if ms else (' The color near your face ' + UNDERTONE_NOTE[False].format(u=undertone))
     return {'score': int(round(max(0, min(100, score)))), 'scheme': scheme, 'reason': reason}
 
 
