@@ -83,3 +83,26 @@ test('hips out of view asks to show the hips, not to turn', () => {
   const r = new CaptureReadiness()
   assert.deepEqual(r.update(at(0, { ...body(), hipsEstimated: true })), { phase: 'not_ready', issue: 'show_hips' })
 })
+
+test('a manual countdown is not cancelled when the person is not ready', () => {
+  const r = new CaptureReadiness()
+  r.startCountdown(0)
+  assert.deepEqual(r.update(at(1000, body(), { issue: 'move_back' })), { phase: 'countdown', left: 2 })
+  assert.deepEqual(r.update(at(3000, null)), { phase: 'fire' })
+})
+
+test('a manual countdown runs on the clock alone while body tracking is unavailable', () => {
+  const r = new CaptureReadiness()
+  r.startCountdown(0)
+  assert.deepEqual(r.update({ now: 1500, issue: null, body: null, autoEnabled: false }), { phase: 'countdown', left: 2 })
+  assert.deepEqual(r.update({ now: 3000, issue: null, body: null, autoEnabled: false }), { phase: 'fire' })
+})
+
+test('reset keeps a paused machine paused', () => {
+  const r = new CaptureReadiness()
+  r.setPaused(true)
+  r.reset()
+  assert.deepEqual(r.update(at(0)), { phase: 'paused' })
+  r.setPaused(false)
+  assert.deepEqual(r.update(at(100)), { phase: 'steadying', progress: 0 })
+})

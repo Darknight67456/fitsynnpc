@@ -123,9 +123,9 @@ export default function WebcamDetectPanel({
       try {
         const res = await analyzeOutfit({ file, occasion, wardrobe, bodyProfile, userConsentGemini: consentGemini })
         const stored = (await fetchAnalysisImageDataUrl(res.session_id)) ?? previewUrl
-        if (!mountedRef.current) return
+        // The parent keeps the result even if the user already switched tabs.
         onAnalysisReady(res, stored)
-        setAnalysedPhoto(previewUrl)
+        if (mountedRef.current) setAnalysedPhoto(previewUrl)
       } catch (err) {
         if (!mountedRef.current) return
         setNotice({ kind: 'error', message: err instanceof Error ? err.message : 'The photo could not be analysed. Try again.' })
@@ -237,12 +237,7 @@ export default function WebcamDetectPanel({
       const state = readiness.update({ now, issue, body, autoEnabled: settingsRef.current.autoCapture })
       const good = state.phase === 'ready' || state.phase === 'steadying' || state.phase === 'countdown'
       draw(view, state.phase === 'paused' ? undefined : landmarks, good)
-      if (state.phase === 'fire') captureRef.current()
-      const key = stateKey(state)
-      if (key !== reported) {
-        reported = key
-        setReadinessUi(state)
-      }
+      report(state)
     }
 
     const runGesture = (now: number) => {
@@ -260,9 +255,25 @@ export default function WebcamDetectPanel({
       if (fired) readiness.startCountdown(now)
     }
 
+    const report = (state: ReadinessState) => {
+      if (state.phase === 'fire') captureRef.current()
+      const key = stateKey(state)
+      if (key !== reported) {
+        reported = key
+        setReadinessUi(state)
+      }
+    }
+
+    // Without body tracking (still loading, or failed) a Capture or ✌️ countdown runs on the clock alone.
+    const runClock = (now: number) => {
+      lastPoseAt = now
+      report(readiness.update({ now, issue: null, body: null, autoEnabled: false }))
+    }
+
     const tick = (now: number) => {
       raf = requestAnimationFrame(tick)
       if (video.readyState < 2 || !video.videoWidth) return
+      if (landmarker === null && now - lastPoseAt >= POSE_INTERVAL_MS) runClock(now)
       const poseDue = landmarker !== null && now - lastPoseAt >= POSE_INTERVAL_MS
       const gestureDue = recognizer !== null && settingsRef.current.gestureOn && now - lastGestureAt >= GESTURE_INTERVAL_MS
       // One model per animation frame keeps the page smooth.
@@ -300,11 +311,12 @@ export default function WebcamDetectPanel({
       recognizer = null
       canvas?.getContext('2d')?.clearRect(0, 0, canvas.width, canvas.height)
       if (video.srcObject === stream) video.srcObject = null
+      if (mountedRef.current) setReadinessUi({ phase: 'not_ready', issue: null })
     }
   }, [stream, readiness, trigger])
 
   // Esc cancels a running countdown.
-  const counting = readinessUi.phase === 'countdown' && !reviewing
+  const counting = live && !reviewing && readinessUi.phase === 'countdown'
   useEffect(() => {
     if (!counting) return
     const onKey = (e: KeyboardEvent) => {
