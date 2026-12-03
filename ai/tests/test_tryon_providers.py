@@ -24,7 +24,7 @@ os.environ["FITSYNC_ALLOW_DEV_AUTH"] = "1"
 os.environ["FITSYNC_FORCE_LIGHTWEIGHT_AI"] = "1"
 
 import main as service_main  # noqa: E402
-from iot.store import iot_store  # noqa: E402
+from capture.store import capture_store  # noqa: E402
 from smart_fashion import chat_service  # noqa: E402
 from tryon import service as tryon_service  # noqa: E402
 from tryon.providers import fashn as fashn_mod  # noqa: E402
@@ -163,7 +163,7 @@ def test_02_fashn_polling_sequence_and_private_storage(monkeypatch: pytest.Monke
     assert body["credits_used"] == 1
     assert body["storage_path"] is not None
     assert f"tryon-results/{USER_A}" in body["storage_path"]
-    assert iot_store.frames.load(body["storage_path"]) is not None
+    assert capture_store.frames.load(body["storage_path"]) is not None
 
 
 # 3. FASHN PoseError -> friendly EN/BM message, 0 credits counted
@@ -360,7 +360,7 @@ def test_07_no_fashn_consent_never_calls_fashn(monkeypatch: pytest.MonkeyPatch):
 # 8. Cross-user session_id -> 404; unknown garment_item_id -> 404
 def test_08_cross_user_session_and_unknown_garment_return_404():
     # Create a real capture session owned by USER_A
-    sess = iot_store.create_direct_session(
+    sess = capture_store.create_direct_session(
         user_id=USER_A,
         raw_bytes=_make_png_bytes((100, 120, 140)),
         mime="image/png",

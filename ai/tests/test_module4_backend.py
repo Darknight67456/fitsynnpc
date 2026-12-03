@@ -1,16 +1,11 @@
-"""Comprehensive automated tests for FitSync Module 4 Phases 2–5:
-- Legacy Modules 1–3 endpoint regression
+"""Automated tests for the FitSync Module 4 server:
+- Legacy Modules 1–3 endpoint regression and OpenAPI paths (no /api/v1/iot device API)
 - Authentication (missing token, invalid JWT, HS256 JWT verification)
-- Device pairing, invalid/expired/replayed pairing codes, token revocation
-- Heartbeat telemetry and heartbeat timeout -> offline status
-- Remote capture idempotency, device-initiated polling, command expiry
-- Image signature validation, oversized rejection (413), checksum validation, quality warnings
-- Duplicate frame & duplicate command protection
-- Strict cross-user access prevention
+- Upload validation: bad signature, oversized (413), quality warnings
+- Cross-user access prevention and sessions saved before the ESP32 removal
 - Fashion AI pipeline (zero-shot/fallback transparency, zero fabricated confidence, user corrections)
 - Gemini multimodal response validation, hallucinated wardrobe ID stripping, failure fallback, sizing guardrails
 - Permanent image + analysis deletion
-- FastAPI OpenAPI/Swagger documentation verification
 """
 from __future__ import annotations
 
@@ -39,7 +34,7 @@ os.environ["FITSYNC_ALLOW_DEV_AUTH"] = "1"
 os.environ["FITSYNC_FORCE_LIGHTWEIGHT_AI"] = "1"
 
 import main as app_main  # noqa: E402
-from iot.store import iot_store, utcnow  # noqa: E402
+from capture.store import capture_store  # noqa: E402
 from smart_fashion import gemini_advisor  # noqa: E402
 
 
@@ -68,9 +63,9 @@ def _make_hs256_jwt(sub: str, secret: str, exp_offset_s: int = 3600) -> str:
 
 @pytest.fixture(autouse=True)
 def clean_store():
-    iot_store.reset()
+    capture_store.reset()
     yield
-    iot_store.reset()
+    capture_store.reset()
 
 
 @pytest.fixture
@@ -80,27 +75,6 @@ def client() -> TestClient:
 
 def _user_headers(uid: str) -> dict[str, str]:
     return {"Authorization": f"Bearer dev:{uid}"}
-
-
-def _pair_and_register(client: TestClient, uid: str = "user-a", ident: str = "fitsync-cam-AABB1122"):
-    pair = client.post("/api/v1/iot/pair", json={"device_name": "Studio Cam 01"}, headers=_user_headers(uid))
-    assert pair.status_code == 200
-    code = pair.json()["pairing_code"]
-
-    reg = client.post(
-        "/api/v1/iot/devices/register",
-        json={
-            "pairing_code": code,
-            "device_identifier": ident,
-            "firmware_version": "1.0.0-module4",
-            "board_model": "AI-Thinker ESP32-CAM",
-            "has_psram": True,
-            "camera_ready": True,
-        },
-    )
-    assert reg.status_code == 200
-    data = reg.json()
-    return code, data["device_id"], data["device_token"]
 
 
 def test_legacy_endpoints_and_swagger_intact(client: TestClient):
@@ -122,15 +96,9 @@ def test_legacy_endpoints_and_swagger_intact(client: TestClient):
     openapi = client.get("/openapi.json")
     assert openapi.status_code == 200
     paths = openapi.json()["paths"]
+    # The ESP32 device API was removed; the webcam uploads through /api/v1/fashion/analyze.
+    assert not [p for p in paths if p.startswith("/api/v1/iot")]
     for required in (
-        "/api/v1/iot/pair",
-        "/api/v1/iot/devices/register",
-        "/api/v1/iot/devices/{device_id}/heartbeat",
-        "/api/v1/iot/devices",
-        "/api/v1/iot/devices/{device_id}/status",
-        "/api/v1/iot/devices/{device_id}/capture",
-        "/api/v1/iot/devices/{device_id}/commands",
-        "/api/v1/iot/devices/{device_id}/frames",
         "/api/v1/fashion/analyze",
         "/api/v1/fashion/analysis/{session_id}",
     ):
@@ -139,196 +107,61 @@ def test_legacy_endpoints_and_swagger_intact(client: TestClient):
 
 def test_authentication_and_hs256_jwt(client: TestClient):
     # Missing auth -> 401
-    assert client.get("/api/v1/iot/devices").status_code == 401
+    assert client.get("/api/v1/fashion/analyses").status_code == 401
     # Invalid bearer -> 401
-    assert client.get("/api/v1/iot/devices", headers={"Authorization": "Bearer not-a-jwt"}).status_code == 401
+    assert client.get("/api/v1/fashion/analyses", headers={"Authorization": "Bearer not-a-jwt"}).status_code == 401
 
     # Valid HS256 JWT when SUPABASE_JWT_SECRET is set
     secret = "unit-test-jwt-secret-key"
     token = _make_hs256_jwt("jwt-user-42", secret, exp_offset_s=300)
     expired = _make_hs256_jwt("jwt-user-42", secret, exp_offset_s=-30)
     with patch.dict(os.environ, {"SUPABASE_JWT_SECRET": secret, "FITSYNC_ALLOW_DEV_AUTH": "0"}):
-        ok = client.get("/api/v1/iot/devices", headers={"Authorization": f"Bearer {token}"})
+        ok = client.get("/api/v1/fashion/analyses", headers={"Authorization": f"Bearer {token}"})
         assert ok.status_code == 200
-        exp = client.get("/api/v1/iot/devices", headers={"Authorization": f"Bearer {expired}"})
+        exp = client.get("/api/v1/fashion/analyses", headers={"Authorization": f"Bearer {expired}"})
         assert exp.status_code == 401
 
 
-def test_pairing_validation_replay_expiry_and_revocation(client: TestClient):
-    # Invalid pairing code
-    bad = client.post(
-        "/api/v1/iot/devices/register",
-        json={"pairing_code": "INVALID99", "device_identifier": "cam-01"},
+def _analyze(client: TestClient, raw: bytes, name: str = "outfit.jpg", uid: str = "user-a"):
+    return client.post(
+        "/api/v1/fashion/analyze",
+        headers=_user_headers(uid),
+        files={"file": (name, raw, "image/jpeg")},
+        data={"wardrobe_items": "[]", "user_consent_gemini": "false"},
     )
-    assert bad.status_code == 401
-
-    code, device_id, token = _pair_and_register(client)
-
-    # Single-use replay rejected
-    replay = client.post(
-        "/api/v1/iot/devices/register",
-        json={"pairing_code": code, "device_identifier": "cam-02"},
-    )
-    assert replay.status_code == 401
-
-    # Expired pairing code rejected
-    p2 = client.post("/api/v1/iot/pair", json={"device_name": "Cam 2"}, headers=_user_headers("user-a")).json()
-    for rec in iot_store.pairings.values():
-        rec.expires_at = utcnow() - timedelta(seconds=5)
-    exp_reg = client.post(
-        "/api/v1/iot/devices/register",
-        json={"pairing_code": p2["pairing_code"], "device_identifier": "cam-03"},
-    )
-    assert exp_reg.status_code == 401
-
-    # Revoking device token immediately rejects subsequent heartbeats
-    rev = client.post(f"/api/v1/iot/devices/{device_id}/revoke", headers=_user_headers("user-a"))
-    assert rev.status_code == 200
-    hb = client.post(
-        f"/api/v1/iot/devices/{device_id}/heartbeat",
-        json={"firmware_version": "1.0.0"},
-        headers={"X-Device-Token": token},
-    )
-    assert hb.status_code == 401
 
 
-def test_heartbeat_timeout_and_offline_detection(client: TestClient):
-    _, device_id, token = _pair_and_register(client)
-
-    hb = client.post(
-        f"/api/v1/iot/devices/{device_id}/heartbeat",
-        json={
-            "firmware_version": "1.0.0-module4",
-            "status": "online",
-            "wifi_rssi": -52,
-            "local_ip": "192.168.1.77",
-            "camera": {"initialized": True, "resolution": "SVGA", "jpeg_quality": 12},
-        },
-        headers={"X-Device-Token": token},
-    )
-    assert hb.status_code == 200
-    st1 = client.get(f"/api/v1/iot/devices/{device_id}/status", headers=_user_headers("user-a")).json()
-    assert st1["device"]["is_online"] is True
-    assert st1["device"]["status"] == "online"
-
-    # Simulate stale heartbeat beyond timeout -> device reported offline
-    iot_store.devices[device_id].last_seen = utcnow() - timedelta(seconds=120)
-    st2 = client.get(f"/api/v1/iot/devices/{device_id}/status", headers=_user_headers("user-a")).json()
-    assert st2["device"]["is_online"] is False
-    assert st2["device"]["status"] == "offline"
-
-
-def test_capture_idempotency_polling_upload_and_cross_user_isolation(client: TestClient):
-    _, device_id, token = _pair_and_register(client, uid="user-a")
-
-    # Idempotent capture request with same key returns same command & session
-    c1 = client.post(
-        f"/api/v1/iot/devices/{device_id}/capture",
-        json={"idempotency_key": "tap-001", "occasion": "office presentation"},
-        headers=_user_headers("user-a"),
-    )
-    c2 = client.post(
-        f"/api/v1/iot/devices/{device_id}/capture",
-        json={"idempotency_key": "tap-001", "occasion": "office presentation"},
-        headers=_user_headers("user-a"),
-    )
-    assert c1.status_code == 200 and c2.status_code == 200
-    assert c1.json()["command_id"] == c2.json()["command_id"]
-    assert c1.json()["session_id"] == c2.json()["session_id"]
-    assert c2.json()["idempotent_replay"] is True
-
-    cmd_id = c1.json()["command_id"]
-    session_id = c1.json()["session_id"]
-
-    # Device polls pending commands (NAT-safe)
-    poll1 = client.get(f"/api/v1/iot/devices/{device_id}/commands", headers={"X-Device-Token": token})
-    assert poll1.status_code == 200
-    assert len(poll1.json()["commands"]) == 1
-    assert poll1.json()["commands"][0]["command_id"] == cmd_id
-
-    # Second poll returns empty (already dispatched)
-    poll2 = client.get(f"/api/v1/iot/devices/{device_id}/commands", headers={"X-Device-Token": token})
-    assert poll2.json()["commands"] == []
-
-    # Upload valid JPEG frame
-    jpg = _make_jpeg()
-    sha = hashlib.sha256(jpg).hexdigest()
-    up = client.post(
-        f"/api/v1/iot/devices/{device_id}/frames",
-        headers={"X-Device-Token": token, "X-Command-Id": cmd_id, "X-Frame-SHA256": sha},
-        files={"file": ("frame.jpg", jpg, "image/jpeg")},
-    )
-    assert up.status_code == 200
-    assert up.json()["session_id"] == session_id
-    assert up.json()["duplicate"] is False
-
-    # Re-uploading for the same command_id is idempotent (marked duplicate=True)
-    up_dup = client.post(
-        f"/api/v1/iot/devices/{device_id}/frames",
-        headers={"X-Device-Token": token, "X-Command-Id": cmd_id, "X-Frame-SHA256": sha},
-        files={"file": ("frame.jpg", jpg, "image/jpeg")},
-    )
-    assert up_dup.status_code == 200
-    assert up_dup.json()["duplicate"] is True
-
-    # User A can fetch proxied latest frame and completed analysis
-    img_res = client.get(f"/api/v1/iot/devices/{device_id}/latest-frame", headers=_user_headers("user-a"))
-    assert img_res.status_code == 200
-    assert img_res.headers["content-type"] == "image/jpeg"
-
-    analysis_a = client.get(f"/api/v1/fashion/analysis/{session_id}", headers=_user_headers("user-a"))
-    assert analysis_a.status_code == 200
-    assert analysis_a.json()["status"] == "completed"
-
-    # Cross-user access prevention: User B MUST NOT see or modify User A's device, frame, or analysis
-    assert client.get("/api/v1/iot/devices", headers=_user_headers("user-b")).json()["devices"] == []
-    assert client.get(f"/api/v1/iot/devices/{device_id}/status", headers=_user_headers("user-b")).status_code == 404
-    assert client.post(f"/api/v1/iot/devices/{device_id}/capture", json={}, headers=_user_headers("user-b")).status_code == 404
-    assert client.get(f"/api/v1/iot/devices/{device_id}/latest-frame", headers=_user_headers("user-b")).status_code == 404
-    assert client.get(f"/api/v1/fashion/analysis/{session_id}", headers=_user_headers("user-b")).status_code == 404
-    assert client.delete(f"/api/v1/fashion/analysis/{session_id}", headers=_user_headers("user-b")).status_code == 404
-
-
-def test_image_validation_rejects_bad_oversized_and_corrupt_checksum(client: TestClient):
-    _, device_id, token = _pair_and_register(client)
-
+def test_image_validation_rejects_bad_and_oversized_uploads(client: TestClient):
     # 1. Invalid file signature (plain text masquerading as image/jpeg)
-    bad_sig = client.post(
-        f"/api/v1/iot/devices/{device_id}/frames",
-        headers={"X-Device-Token": token},
-        files={"file": ("evil.jpg", b"not a real jpeg file at all!!", "image/jpeg")},
-    )
-    assert bad_sig.status_code == 400
+    assert _analyze(client, b"not a real jpeg file at all!!", "evil.jpg").status_code == 400
 
-    # 2. Checksum mismatch
-    jpg = _make_jpeg()
-    bad_hash = client.post(
-        f"/api/v1/iot/devices/{device_id}/frames",
-        headers={"X-Device-Token": token, "X-Frame-SHA256": "0" * 64},
-        files={"file": ("frame.jpg", jpg, "image/jpeg")},
-    )
-    assert bad_hash.status_code == 400
-
-    # 3. Oversized payload (> 5 MB)
+    # 2. Oversized payload (> 5 MB)
     huge = b"\xff\xd8\xff" + (b"\x00" * (5 * 1024 * 1024 + 128))
-    too_big = client.post(
-        f"/api/v1/iot/devices/{device_id}/frames",
-        headers={"X-Device-Token": token},
-        files={"file": ("huge.jpg", huge, "image/jpeg")},
-    )
-    assert too_big.status_code == 413
+    assert _analyze(client, huge, "huge.jpg").status_code == 413
 
-    # 4. Dark/blurry frame accepted with explicit quality_warnings
-    dark_jpg = _make_jpeg(bg=(10, 10, 10), high_contrast=False)
-    dark_res = client.post(
-        f"/api/v1/iot/devices/{device_id}/frames",
-        headers={"X-Device-Token": token},
-        files={"file": ("dark.jpg", dark_jpg, "image/jpeg")},
-    )
-    assert dark_res.status_code == 200
-    codes = {w["code"] for w in dark_res.json()["quality_warnings"]}
+    # 3. Dark/blurry frame accepted with explicit quality_warnings
+    dark = _analyze(client, _make_jpeg(bg=(10, 10, 10), high_contrast=False), "dark.jpg")
+    assert dark.status_code == 200
+    codes = {w["code"] for w in dark.json()["quality_warnings"]}
     assert "too_dark" in codes
     assert "blurry_frame" in codes
+
+
+def test_old_session_with_device_id_still_reads(client: TestClient):
+    """An analysis saved before the ESP32 removal still carries device_id; it must still open."""
+    res = _analyze(client, _make_jpeg())
+    assert res.status_code == 200
+    sid = res.json()["session_id"]
+    old = dict(capture_store.analyses[sid])
+    old["device_id"] = "dev-1"
+    capture_store.save_analysis(sid, old)
+
+    got = client.get(f"/api/v1/fashion/analysis/{sid}", headers=_user_headers("user-a"))
+    assert got.status_code == 200
+    assert "device_id" not in got.json()
+    # Another user still cannot read or delete it.
+    assert client.get(f"/api/v1/fashion/analysis/{sid}", headers=_user_headers("user-b")).status_code == 404
+    assert client.delete(f"/api/v1/fashion/analysis/{sid}", headers=_user_headers("user-b")).status_code == 404
 
 
 def test_fashion_analysis_corrections_gemini_grounding_fallback_and_deletion(client: TestClient):

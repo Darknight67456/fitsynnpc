@@ -22,7 +22,7 @@ from typing import Any, Literal
 
 from pydantic import BaseModel, Field
 
-from iot.store import PrivateFrameStorage, iot_store
+from capture.store import PrivateFrameStorage, capture_store
 
 from .providers.base import (
     FashnCategory,
@@ -250,7 +250,7 @@ def execute_tryon(
     storage: PrivateFrameStorage | None = None,
 ) -> TryOnResponse:
     """Execute a virtual try-on respecting PDPA consent, daily caps, cache, and fallback."""
-    frame_storage = storage or iot_store.frames
+    frame_storage = storage or capture_store.frames
     env_default = os.getenv("TRYON_PROVIDER", "auto").strip().lower()
     choice: ProviderChoice = requested_provider or (
         env_default if env_default in ("auto", "catvton", "fashn") else "auto"  # type: ignore[assignment]
