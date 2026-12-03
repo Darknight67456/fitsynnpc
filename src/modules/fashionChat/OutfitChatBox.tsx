@@ -175,8 +175,8 @@ export default function OutfitChatBox({
     }
     if (analysis) {
       return uiLang === 'ms'
-        ? `Rakaman ESP32-CAM · ${analysis.detected_items.length} dikesan`
-        : `ESP32-CAM Capture · ${analysis.detected_items.length} detected`
+        ? `Tangkapan webcam · ${analysis.detected_items.length} dikesan`
+        : `Webcam capture · ${analysis.detected_items.length} detected`
     }
     return uiLang === 'ms'
       ? 'Tiada pakaian aktif · Mod cadangan'
