@@ -12,6 +12,7 @@ from pydantic import BaseModel
 import colortheory
 import compat
 import features
+import insights
 import recommend as R
 import stylist
 import tagger
@@ -381,3 +382,68 @@ async def color_selfie(photo: UploadFile = File(...), undertone: str = Form(''),
                    for g in pieces],
         'weakest': weakest, 'swaps': swaps,
     }
+
+
+# ---------------- Module 6: wardrobe insights and smart shopping ----------------
+
+class InsightItem(BaseModel):
+    id: str
+    name: str | None = None
+    category: str
+    subtype: str | None = None
+    color: str = '#808080'
+    pattern: str | None = 'plain'
+    season: str | None = 'all'
+    formality: int | None = None
+    formality_levels: list[int] | None = None
+    wear_count: int | None = 0
+    last_worn_at: str | None = None
+    created_at: str | None = None
+    price: float | None = None
+    embedding: list[float] | None = None
+
+
+class WearRow(BaseModel):
+    item_id: str
+    worn_on: str
+
+
+class InsightsRequest(BaseModel):
+    items: list[InsightItem]
+    wears: list[WearRow] = []
+    today: str | None = None
+
+
+class ShoppingRequest(BaseModel):
+    candidate: InsightItem
+    items: list[InsightItem]
+    wears: list[WearRow] = []
+    today: str | None = None
+
+
+def llm_wardrobe_note(report):
+    """Optional: two friendly sentences from a chat AI. Returns None when no key is set. Never needed."""
+    gaps = [g['title'] for g in report['gaps'][:3]]
+    s = report['summary']
+    prompt = ('You are a friendly stylist. In two short sentences, tell the user what stands out about their wardrobe. '
+              f"Facts: {s['items']} items, {s['worn_recently']} worn in the last {s['window_days']} days, "
+              f"{s['never_worn']} never worn, {s['rarely_worn']} rarely worn. Main gaps: {gaps}. "
+              'Do not invent facts. No lists.')
+    text = ask_llm(prompt, 150)
+    return text.strip() if text else None
+
+
+@app.post('/insights')
+def wardrobe_insights(req: InsightsRequest):
+    """Wardrobe -> usage (most worn, never or rarely worn), pieces that are hard to wear, and what is missing."""
+    items = [i.model_dump() for i in req.items][:500]
+    report = insights.analyze(items, [w.model_dump() for w in req.wears][:5000], req.today)
+    report['note'] = llm_wardrobe_note(report) if len(items) >= 4 else None
+    return report
+
+
+@app.post('/shopping-check')
+def shopping_check(req: ShoppingRequest):
+    """A piece you are thinking of buying -> does it fit your wardrobe, is it a duplicate, does it fill a gap."""
+    return insights.shopping_check(req.candidate.model_dump(), [i.model_dump() for i in req.items][:500],
+                                   [w.model_dump() for w in req.wears][:5000], req.today)
