@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import Button from '../../components/Button'
 import type { ClothingItem } from '../../types'
 import { useLiveCamera } from './useLiveCamera'
+import { loadSavedCamera } from '../webcam/cameraChoice'
 import { useGarmentOverlays } from './garmentAssets'
 import { SKELETON, landmarkScore, overlayOrder, toStage, type LandmarkLike, type StageView } from './poseMath'
 import { BodyTracker, trackingMessage, type BodyFrame, type TrackingIssue } from './bodyTracker'
@@ -582,7 +583,7 @@ export default function LiveTryOnStage({
             <p className='max-w-xs text-sm text-white/80'>
               See the selected clothes follow your shoulders and hips. Stand about 1.5–2 m back, facing the camera, in good light.
             </p>
-            <Button onClick={() => void camera.start('user')} disabled={camera.state.status === 'starting'} data-testid='start-live-camera-btn'>
+            <Button onClick={() => void camera.start('user', loadSavedCamera() ?? undefined)} disabled={camera.state.status === 'starting'} data-testid='start-live-camera-btn'>
               {camera.state.status === 'starting' ? 'Waiting for camera permission…' : 'Start Live Camera'}
             </Button>
             {camera.state.status === 'error' && (
@@ -781,7 +782,7 @@ function ShotPreview({
           {shot.hadOverlay
             ? 'The overlay photo is the 2D preview you saw. '
             : 'No garment overlay in this photo (body not tracked or no cut-out). '}
-          Generate Realistic Fit sends only the clean photo to CatVTON.
+          Generate Realistic Fit sends only the clean photo to FASHN.ai.
         </p>
         <div className='flex flex-wrap gap-2'>
           <Button variant='secondary' onClick={onRetake} data-testid='retake-btn'>

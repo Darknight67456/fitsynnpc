@@ -52,6 +52,41 @@
 
 ---
 
+## Webcam testing phase: OBSBOT Meet SE (2026-12-05)
+
+Hardware: **OBSBOT Meet SE** USB webcam (`VID_3564&PID_FEFE`), plugged in next to the laptop's Integrated Camera. Windows lists both as cameras. The OBSBOT Center app is installed.
+
+### Automated checks
+
+| Check | Command | Status | Result |
+|---|---|---|---|
+| Front-end unit tests (readiness, blur score, camera list, Live Try-On) | `npm test` | **PASS** | 50 / 50 |
+| ESLint | `npm run lint` | **PASS** | 0 problems |
+| Type check + Vite build | `npm run build` | **PASS** | Built; the old >500 kB chunk warning remains |
+| AI service tests | `ai/.venv/Scripts/python -m pytest ai/tests -q` | **FAIL (1, Windows only)** | 102 / 103. `test_02_save_masked_persisted_0600_and_reload` expects file mode `0600`; Windows has no Unix file modes (got `0666`). Not related to the webcam. |
+| AI server starts | `fitsync-ai` launch config, `GET /health` | **PASS** | `{"ok": true}` |
+
+### Change made for the testing phase
+With two cameras, the app had no way to choose: the browser opens its default camera, which can be the laptop one, and the Live Try-On "Switch camera" button only flips front/back, which does not move between two USB webcams. The Webcam tab now has a **Camera** list (shown when more than one camera is found). The choice is saved in the browser (`fitsync.webcam.deviceId`), and Live Try-On opens the same camera. If the saved camera is unplugged, the default camera opens instead.
+
+### Live checks in Chrome (user, on `http://localhost:5173`)
+The Claude desktop browser pane blocks camera access, so these run in Chrome or Edge.
+
+| # | Check | Status |
+|---|---|---|
+| W-01 | Start webcam, pick **OBSBOT Meet SE StreamCamera** in the Camera list; the picture comes from the OBSBOT | NOT TESTED |
+| W-02 | Tips change when stepping too close, too far, and turning sideways | NOT TESTED |
+| W-03 | Standing still, full body in view: "Hold still…" fills, 3-2-1, the photo is taken | NOT TESTED |
+| W-04 | The analysis appears on the right (garments, colours, Gemini review) | NOT TESTED |
+| W-05 | **Try outfit on this photo** opens AI Try-On with this photo | NOT TESTED |
+| W-06 | Walking out during an automatic countdown cancels it | NOT TESTED |
+| W-07 | ✌️ gesture starts the countdown | NOT TESTED |
+| W-08 | Leaving the tab turns the OBSBOT light off | NOT TESTED |
+| W-09 | Reloading the page and pressing Start webcam opens the OBSBOT again (choice remembered) | NOT TESTED |
+| W-10 | Live Try-On's Start Live Camera opens the OBSBOT | NOT TESTED |
+
+---
+
 ## 3. Manual Physical Hardware Validation Checklist (For ESP32-CAM Assembly)
 
 Complete each row on real hardware and mark `PASS` / `FAIL` with date:

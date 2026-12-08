@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import type { BodyProfile, ClothingItem } from '../../types'
 import { useLiveCamera } from '../liveTryOn/useLiveCamera'
 import { BodyTracker, trackingMessage } from '../liveTryOn/bodyTracker'
@@ -8,6 +8,7 @@ import { SKELETON, landmarkScore, toStage, type LandmarkLike, type StageView } f
 import type { GestureRecognizer, PoseLandmarker } from '../liveTryOn/poseLandmarker'
 import { analyzeOutfit, fetchAnalysisImageDataUrl, type FashionAnalysisResponse } from '../fashionAnalysis/fashionService'
 import OutfitAnalysisSummary from '../fashionAnalysis/OutfitAnalysisSummary'
+import { cameraOptions, loadSavedCamera, saveCamera } from './cameraChoice'
 import { CaptureReadiness, type ReadinessState } from './captureReadiness'
 import { BLUR_THRESHOLD, sharpnessOfDataUrl } from './frameQuality'
 import { OCCASION_PRESETS } from './occasions'
@@ -77,6 +78,8 @@ export default function WebcamDetectPanel({
   const camera = useLiveCamera()
   const stream = camera.state.status === 'live' ? camera.state.stream : null
   const live = stream !== null
+  const cameras = useMemo(() => cameraOptions(camera.devices), [camera.devices])
+  const activeCamera = camera.state.status === 'live' ? camera.state.deviceId : ''
 
   const [occasion, setOccasion] = useState<string>(OCCASION_PRESETS[0])
   const [autoCapture, setAutoCapture] = useState(true)
@@ -338,6 +341,12 @@ export default function WebcamDetectPanel({
     camera.stop()
   }
 
+  function chooseCamera(deviceId: string) {
+    saveCamera(deviceId)
+    readiness.cancel()
+    void camera.start('user', deviceId)
+  }
+
   async function handleUpload(file: File) {
     const url = URL.createObjectURL(file)
     readiness.setPaused(true)
@@ -398,7 +407,7 @@ export default function WebcamDetectPanel({
               <button
                 type='button'
                 className='studio-btn-primary px-4 py-2.5 text-sm'
-                onClick={() => void camera.start('user')}
+                onClick={() => void camera.start('user', loadSavedCamera() ?? undefined)}
                 disabled={camera.state.status === 'starting'}
                 data-testid='webcam-start-btn'
               >
@@ -475,6 +484,24 @@ export default function WebcamDetectPanel({
         )}
 
         <div className='flex flex-wrap items-center gap-x-4 gap-y-2 text-xs'>
+          {live && cameras.length > 1 && (
+            <label className='flex items-center gap-2'>
+              <span className='font-medium text-[var(--studio-muted)]'>Camera</span>
+              <select
+                value={activeCamera}
+                onChange={e => chooseCamera(e.target.value)}
+                disabled={counting || busy}
+                className='studio-btn-secondary max-w-[14rem] truncate px-2.5 py-1.5 text-xs'
+                data-testid='webcam-camera-select'
+              >
+                {cameras.map(c => (
+                  <option key={c.deviceId} value={c.deviceId}>
+                    {c.label}
+                  </option>
+                ))}
+              </select>
+            </label>
+          )}
           <label className='flex items-center gap-2'>
             <span className='font-medium text-[var(--studio-muted)]'>Occasion</span>
             <select value={occasion} onChange={e => setOccasion(e.target.value)} className='studio-btn-secondary px-2.5 py-1.5 text-xs'>
