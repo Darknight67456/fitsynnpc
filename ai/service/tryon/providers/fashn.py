@@ -161,6 +161,7 @@ class FashnTryOnProvider:
                 "mode": options.mode,
                 "garment_photo_type": options.garment_photo_type,
                 "num_samples": options.num_samples,
+                "segmentation_free": options.segmentation_free,
                 "seed": options.seed,
                 "return_base64": True,
                 "moderation_level": "conservative",

@@ -121,6 +121,8 @@ def test_01_fashn_provider_builds_tryon_v1_6_nested_payload(monkeypatch: pytest.
     assert inputs["category"] == "tops"
     assert inputs["return_base64"] is True
     assert inputs["moderation_level"] == "conservative"
+    # The person's own clothes are removed first, so a long T-shirt cannot show under a cropped top.
+    assert inputs["segmentation_free"] is False
     assert res.provider == "fashn_v1_6"
     assert res.credits_used == 1
 
@@ -244,7 +246,7 @@ def test_04_fashn_timeout_auto_falls_back_to_catvton(monkeypatch: pytest.MonkeyP
     assert body["credits_used"] == 0
 
 
-# 5. Per-user daily cap (5/day) -> 6th FASHN request falls back to CatVTON with 0 FASHN calls
+# 5. Per-user daily cap (5/day) -> 6th FASHN request is refused with a clear message, 0 FASHN calls
 def test_05_per_user_daily_cap_enforced(monkeypatch: pytest.MonkeyPatch):
     fashn_calls = 0
 
@@ -279,7 +281,7 @@ def test_05_per_user_daily_cap_enforced(monkeypatch: pytest.MonkeyPatch):
 
     assert fashn_calls == 5
 
-    # 6th distinct request must NOT call FASHN; falls back to CatVTON
+    # 6th distinct request must NOT call FASHN, and must not quietly switch to CatVTON
     r6 = client.post(
         "/api/v1/tryon",
         headers=AUTH_A,
@@ -291,9 +293,9 @@ def test_05_per_user_daily_cap_enforced(monkeypatch: pytest.MonkeyPatch):
             "user_consent_fashn": True,
         },
     )
-    assert r6.status_code == 200
-    assert r6.json()["provider"] == "catvton_runpod"
-    assert r6.json()["fallback_used"] is True
+    assert r6.status_code == 422
+    assert r6.json()["detail"]["code"] == "FashnUnavailable"
+    assert "per-user daily" in r6.json()["detail"]["message"].lower()
     assert fashn_calls == 5
 
 
@@ -350,11 +352,10 @@ def test_07_no_fashn_consent_never_calls_fashn(monkeypatch: pytest.MonkeyPatch):
             "user_consent_fashn": False,
         },
     )
-    assert r.status_code == 200
-    body = r.json()
-    assert body["provider"] == "catvton_runpod"
-    assert body["fallback_used"] is True
-    assert "consent" in (body["fallback_reason"] or "").lower()
+    assert r.status_code == 422
+    detail = r.json()["detail"]
+    assert detail["code"] == "FashnUnavailable"
+    assert "consent" in detail["message"].lower()
 
 
 # 8. Cross-user session_id -> 404; unknown garment_item_id -> 404

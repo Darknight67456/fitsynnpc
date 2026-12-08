@@ -30,6 +30,9 @@ class TryOnOptions:
     garment_photo_type: Literal["auto", "flat-lay", "model"] = "auto"
     num_samples: int = 1
     language: Literal["en", "ms"] = "en"
+    # FASHN keeps the person's own clothes when True, so a longer T-shirt shows under a
+    # cropped top. False removes them first: the new garment is shown as it is worn.
+    segmentation_free: bool = False
 
 
 @dataclass(frozen=True)

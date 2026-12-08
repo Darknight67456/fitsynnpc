@@ -79,7 +79,8 @@ export default function DemoCatalog() {
       })
     if (reviewMode) return shown
     // Pieces with a real name first; generic "demo image #" rows go last.
-    return [...shown].sort((a, b) => Number(GENERIC_NAME.test(a.displayName)) - Number(GENERIC_NAME.test(b.displayName)))
+    const generic = (i: (typeof shown)[number]) => Number(!i.named || GENERIC_NAME.test(i.displayName))
+    return [...shown].sort((a, b) => generic(a) - generic(b))
   }, [items, category, source, status, gender, readyOnly, reviewMode])
 
   const preview = previewId ? items.find(i => i.id === previewId) ?? null : null
@@ -342,7 +343,7 @@ export default function DemoCatalog() {
                       <Button
                         className='flex-1 px-2 py-1 text-xs'
                         disabled={block !== null}
-                        title={block ?? 'Send to AI Try-On'}
+                        title={block ?? 'Send to Try-On'}
                         onClick={() => sendToTryOn(item)}
                       >
                         Try on

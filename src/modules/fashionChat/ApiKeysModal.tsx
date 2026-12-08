@@ -34,7 +34,6 @@ export default function ApiKeysModal({ open, onClose, onSaved }: ApiKeysModalPro
 
   const [fashnKey, setFashnKey] = useState('')
   const [showFashn, setShowFashn] = useState(false)
-  const [tryonProvider, setTryonProvider] = useState<'auto' | 'catvton' | 'fashn'>('auto')
 
   const [adminKey, setAdminKey] = useState('')
   const [testResult, setTestResult] = useState<ApiKeysTestResponse | null>(null)
@@ -54,7 +53,6 @@ export default function ApiKeysModal({ open, onClose, onSaved }: ApiKeysModalPro
         if (cancelled) return
         setStatus(res)
         setGeminiModel(res.gemini_model || 'gemini-3.5-flash')
-        setTryonProvider(res.tryon_provider || 'auto')
         setLoading(false)
       })
       .catch(err => {
@@ -90,7 +88,8 @@ export default function ApiKeysModal({ open, onClose, onSaved }: ApiKeysModalPro
           gemini_model: geminiModel,
           serpapi_key: serpKey.trim() || null,
           fashn_api_key: fashnKey.trim() || null,
-          tryon_provider: tryonProvider,
+          // FitSync makes every try-on photo with FASHN.ai.
+          tryon_provider: 'fashn',
           refresh_trends: Boolean(serpKey.trim() && refreshTrends),
         },
         adminKey
@@ -362,7 +361,7 @@ export default function ApiKeysModal({ open, onClose, onSaved }: ApiKeysModalPro
               <div>
                 <p className='text-sm font-semibold text-[var(--studio-ink)]'>FASHN.ai (Premium Try-On tryon-v1.6)</p>
                 <p className='text-[11px] text-[var(--studio-muted)]'>
-                  Optional second VTON engine alongside free CatVTON. Test uses <code className='font-mono'>/v1/credits</code> (0 credits).
+                  Makes every try-on photo in FitSync. Test uses <code className='font-mono'>/v1/credits</code> (0 credits).
                 </p>
               </div>
               <span
@@ -402,21 +401,6 @@ export default function ApiKeysModal({ open, onClose, onSaved }: ApiKeysModalPro
             </div>
 
             <div className='flex flex-wrap items-center justify-between gap-2'>
-              <div className='flex items-center gap-2'>
-                <label htmlFor='select-tryon-provider' className='text-xs font-medium text-[var(--studio-ink)]'>
-                  Default engine
-                </label>
-                <select
-                  id='select-tryon-provider'
-                  value={tryonProvider}
-                  onChange={e => setTryonProvider(e.target.value as 'auto' | 'catvton' | 'fashn')}
-                  className='rounded-lg border border-[var(--studio-hairline)] bg-white px-2.5 py-1.5 font-mono text-xs text-[var(--studio-ink)]'
-                >
-                  <option value='auto'>auto (CatVTON + FASHN fallback)</option>
-                  <option value='catvton'>catvton (free self-hosted)</option>
-                  <option value='fashn'>fashn (tryon-v1.6 premium)</option>
-                </select>
-              </div>
 
               {status?.fashn_configured && (
                 <button

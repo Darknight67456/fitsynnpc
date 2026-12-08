@@ -11,7 +11,7 @@ export function tryOnBlockReason(item: CatalogItem): string | null {
   if (item.status === 'rejected') return 'Rejected in review'
   if (!item.category) return 'Set a category first'
   if (mapCategoryToCatVTON(item.category) === null) {
-    return `${item.category} is not supported by CatVTON`
+    return `${item.category} cannot be tried on in an AI photo`
   }
   return null
 }
