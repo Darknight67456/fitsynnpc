@@ -1,6 +1,23 @@
 import fs from 'node:fs'
 import path from 'node:path'
 import zlib from 'node:zlib'
+import { addEdgeRim } from './garments/edgeRim.mjs'
+import { armAxisDist, frontOpeningPlane, makeUpperClipPlanes, neckPlane, wristCuffDist } from './garments/cutLines.mjs'
+import { bodyClearance, straightenSleeves } from './garments/sleeve.mjs'
+import { chestLine, drapeMesh } from './garments/drape.mjs'
+import { addNeckBand, addNotchedLapels, addShirtCollar, neckProfile } from './garments/collar.mjs'
+import { domeMorph, domePatch, targetCentres } from './body/patch.mjs'
+import { clothGarment } from './garments/transfer.mjs'
+
+// The breast apex (nipple and the cone around it) is pressed onto a dome fitted to the skin
+// 3.5-5 cm around it, so the mannequin has a plain rounded chest like a shop mannequin. Metres.
+const CHEST_DOME = { inner: 0.035, outer: 0.05 }
+// Draped cloth meshes and their OBJ files in scripts/garments/assets (female mannequin only).
+const DRAPED_CLOTH = [
+  ['GarmentSariPleats', 'pleats.obj'],
+  ['GarmentSariPallu', 'pallu.obj'],
+  ['GarmentDupatta', 'dupatta.obj'],
+]
 
 /**
  * Real MakeHuman / MPFB2 HM08 Asset Pipeline & Multi-Mesh GLB Compiler
@@ -44,6 +61,19 @@ import zlib from 'node:zlib'
 const CACHE_DIR = path.resolve('.cache/mpfb2')
 // MANNEQUIN_GENDER=male builds public/models/fashion-mannequin-male.glb with male MakeHuman targets.
 const GENDER = process.env.MANNEQUIN_GENDER === 'male' ? 'male' : 'female'
+// MANNEQUIN_FACE=faceless builds the older sculpted egg head; the default keeps a soft human face.
+// MANNEQUIN_FACE: 'eyes' (default) a soft human face with open eyes and eyeballs (MannequinEyes),
+// 'closed' the same face with the lids shut, 'faceless' the older sculpted egg head.
+const FACE_MODE = ['closed', 'faceless'].includes(process.env.MANNEQUIN_FACE) ? process.env.MANNEQUIN_FACE : 'eyes'
+const FACE = FACE_MODE === 'faceless' ? 'faceless' : 'soft'
+// Weights of the MakeHuman "decr" targets that soften the face, and how far the eyelids
+// rotate shut (degrees).
+const FACE_WEIGHTS = {
+  faceless: { noseDepth: 0.95, noseVert: 0.65, noseFlare: 0.85, mouthDepth: 0.9, mouthLip: 0.9, eyePush: 0.65, eyeScale: 0.85 },
+  closed: { noseDepth: 0.35, noseVert: 0.2, noseFlare: 0.3, mouthDepth: 0.3, mouthLip: 0.3, eyePush: 0, eyeScale: 0.3 },
+  eyes: { noseDepth: 0.35, noseVert: 0.2, noseFlare: 0.3, mouthDepth: 0.3, mouthLip: 0.3, eyePush: 0, eyeScale: 0 },
+}[FACE_MODE]
+const SOFT_FACE = { upperLidDeg: 33, lowerLidDeg: 8 }
 const BASE_RAW_URL =
   'https://raw.githubusercontent.com/makehumancommunity/mpfb2/master/src/mpfb/data/'
 
@@ -59,6 +89,10 @@ const TARGET_FILES = {
     'targets/breast/female-young-averagemuscle-averageweight-mincup-averagefirmness.target.gz',
   femaleFirmMax:
     'targets/breast/female-young-averagemuscle-averageweight-averagecup-maxfirmness.target.gz',
+
+  // Only used to find the nipple area, which is smoothed flat (a retail mannequin has none)
+  nipplePointIncr: 'targets/breast/nipple-point-incr.target.gz',
+  nippleSizeIncr: 'targets/breast/nipple-size-incr.target.gz',
 
   // Facial feature reduction targets for faceless studio mannequin head
   noseDepthDecr: 'targets/nose/nose-scale-depth-decr.target.gz',
@@ -152,6 +186,8 @@ function parseBaseObj(objText) {
     body: [],
     'helper-tights': [],
     'helper-skirt': [],
+    'helper-l-eye': [],
+    'helper-r-eye': [],
   }
 
   let currentGroup = ''
@@ -354,6 +390,90 @@ function buildPristineMannequinHead({
     allBodyFaces: [...bodySubFaces, ...headFaces],
     neckCycle: cycle,
     cz0,
+  }
+}
+
+// Rotates the eyelids around each eyeball centre like the MakeHuman blink bones, so the
+// empty eye sockets read as calm, closed eyes. Angles are in degrees.
+function closeEyelids(rawPos, weights) {
+  const BODY_VERTS = 13380
+  for (const side of ['L', 'R']) {
+    const eye = weights[`eye.${side}`] || []
+    const centre = [0, 0, 0]
+    for (const [idx] of eye) for (let k = 0; k < 3; k++) centre[k] += rawPos[idx * 3 + k] / eye.length
+    const lids = [
+      [weights[`orbicularis03.${side}`] || [], SOFT_FACE.upperLidDeg],
+      [weights[`orbicularis04.${side}`] || [], -SOFT_FACE.lowerLidDeg],
+    ]
+    for (const [lid, deg] of lids) {
+      for (const [idx, w] of lid) {
+        if (idx >= BODY_VERTS) continue
+        const a = (deg * w * Math.PI) / 180
+        const y = rawPos[idx * 3 + 1] - centre[1]
+        const z = rawPos[idx * 3 + 2] - centre[2]
+        rawPos[idx * 3 + 1] = centre[1] + y * Math.cos(a) - z * Math.sin(a)
+        rawPos[idx * 3 + 2] = centre[2] + y * Math.sin(a) + z * Math.cos(a)
+      }
+    }
+  }
+}
+
+/**
+ * `MannequinEyes`: a smooth eyeball per eye, placed and sized like the MakeHuman helper eye
+ * (72-vertex sphere) and moved rigidly by the measurement morphs. UVs are a front planar
+ * projection, so the iris texture (scripts/blender/bake_eyes.py) sits centred at u = v = 0.5
+ * with the iris edge at a radius of EYE_UV.iris. The cornea bulges slightly over the iris.
+ */
+const EYE_UV = { scale: 2.2, iris: Math.sin((30 * Math.PI) / 180) / 2.2 }
+function buildEyesMesh(masterPos, masterMorphs, eyeGroups) {
+  const RINGS = 24
+  const SEGMENTS = 32
+  const positions = []
+  const uvs = []
+  const indices = []
+  const morphs = Object.fromEntries(Object.keys(masterMorphs).map(name => [name, []]))
+
+  for (const faces of eyeGroups) {
+    const verts = [...new Set(faces.flatMap(f => f.map(c => c.v)))]
+    const centre = [0, 1, 2].map(k => verts.reduce((sum, v) => sum + masterPos[v * 3 + k], 0) / verts.length)
+    const radius = verts.reduce((sum, v) => sum + Math.hypot(...[0, 1, 2].map(k => masterPos[v * 3 + k] - centre[k])), 0) / verts.length
+    const shift = Object.fromEntries(Object.entries(masterMorphs).map(([name, delta]) => [
+      name,
+      [0, 1, 2].map(k => verts.reduce((sum, v) => sum + delta[v * 3 + k], 0) / verts.length),
+    ]))
+
+    const first = positions.length / 3
+    // Rings run from the front pole (looking along +z) to the back pole.
+    for (let r = 0; r <= RINGS; r++) {
+      const theta = (r / RINGS) * Math.PI
+      const cornea = theta < 0.62 ? 0.07 * Math.cos((theta / 0.62) * (Math.PI / 2)) ** 2 : 0
+      const rr = radius * (1 + cornea)
+      for (let s = 0; s <= SEGMENTS; s++) {
+        const phi = (s / SEGMENTS) * Math.PI * 2
+        const x = Math.sin(theta) * Math.cos(phi)
+        const y = Math.sin(theta) * Math.sin(phi)
+        const z = Math.cos(theta)
+        positions.push(centre[0] + x * rr, centre[1] + y * rr, centre[2] + z * rr)
+        uvs.push(0.5 + x / EYE_UV.scale, 0.5 - y / EYE_UV.scale)
+        for (const name of Object.keys(morphs)) morphs[name].push(...shift[name])
+      }
+    }
+    for (let r = 0; r < RINGS; r++) {
+      for (let s = 0; s < SEGMENTS; s++) {
+        const a = first + r * (SEGMENTS + 1) + s
+        const b = a + SEGMENTS + 1
+        indices.push(a, b, a + 1, a + 1, b, b + 1) // counter-clockwise seen from outside
+      }
+    }
+  }
+
+  return {
+    name: 'MannequinEyes',
+    positions: new Float32Array(positions),
+    uvs: new Float32Array(uvs),
+    indices: new Uint32Array(indices),
+    morphs: Object.fromEntries(Object.entries(morphs).map(([name, values]) => [name, new Float32Array(values)])),
+    armWeights: new Float32Array(positions.length / 3),
   }
 }
 
@@ -1294,19 +1414,44 @@ function subdivideBody(mesh) {
     }
     refined[name] = output
   }
+  // Geometry is smoothed on the welded mesh, but UVs are interpolated linearly per source
+  // triangle so the MakeHuman texture layout survives. Vertices are split again where the
+  // same point carries different UVs (texture seams); normals are welded later by position.
+  const sourceUvs = mesh.uvs
+  const uvOf = index => [sourceUvs[index * 2], sourceUvs[index * 2 + 1]]
+  const mid = (p, q) => [(p[0] + q[0]) / 2, (p[1] + q[1]) / 2]
+  const splitMap = new Map()
+  const outFields = Object.fromEntries(Object.keys(refined).map(name => [name, []]))
+  const outUvs = []
+  const corner = (vertex, uv) => {
+    const key = `${vertex}_${uv[0].toFixed(6)}_${uv[1].toFixed(6)}`
+    if (splitMap.has(key)) return splitMap.get(key)
+    const index = outUvs.length / 2
+    splitMap.set(key, index)
+    outUvs.push(uv[0], uv[1])
+    for (const [name, values] of Object.entries(refined)) {
+      const size = name === 'armWeights' ? 1 : 3
+      for (let axis = 0; axis < size; axis++) outFields[name].push(values[vertex * size + axis])
+    }
+    return index
+  }
   const indices = []
   for (let i = 0; i < triangles.length; i += 3) {
     const [a, b, c] = triangles.slice(i, i + 3)
     const ab = edges.get(edgeKey(a, b)).index
     const bc = edges.get(edgeKey(b, c)).index
     const ca = edges.get(edgeKey(c, a)).index
-    indices.push(a, ab, ca, b, bc, ab, c, ca, bc, ab, bc, ca)
+    const [ua, ub, uc] = [0, 1, 2].map(j => uvOf(mesh.indices[i + j]))
+    const [uab, ubc, uca] = [mid(ua, ub), mid(ub, uc), mid(uc, ua)]
+    const A = corner(a, ua), B = corner(b, ub), C = corner(c, uc)
+    const AB = corner(ab, uab), BC = corner(bc, ubc), CA = corner(ca, uca)
+    indices.push(A, AB, CA, B, BC, AB, C, CA, BC, AB, BC, CA)
   }
-  mesh.positions = refined.positions
-  mesh.armWeights = refined.armWeights
+  mesh.positions = new Float32Array(outFields.positions)
+  mesh.armWeights = new Float32Array(outFields.armWeights)
   mesh.indices = new Uint32Array(indices)
-  mesh.uvs = new Float32Array(mesh.positions.length / 3 * 2)
-  for (const name of Object.keys(mesh.morphs)) mesh.morphs[name] = refined[name]
+  mesh.uvs = new Float32Array(outUvs)
+  for (const name of Object.keys(mesh.morphs)) mesh.morphs[name] = new Float32Array(outFields[name])
 }
 
 function computeSurfaceNormals(positions, indices) {
@@ -1334,17 +1479,36 @@ function computeSurfaceNormals(positions, indices) {
   return normals
 }
 
+/**
+ * Lowers an arm point from the source pose: a 0.40 rad turn about the shoulder at
+ * (side * 0.17, 1.34), scaled by the point's arm weight. Returns the new [x, y].
+ */
+function armPose(x0, y0, weight, side) {
+  const angle = -side * 0.40
+  const x = x0 - side * 0.17
+  const y = y0 - 1.34
+  return [
+    x0 + weight * (Math.cos(angle) * x - Math.sin(angle) * y - x),
+    y0 + weight * (Math.sin(angle) * x + Math.cos(angle) * y - y),
+  ]
+}
+
+/** A copy of xyz positions with the arms lowered by armPose, as they appear in the exported GLB. */
+function posedCopy(positions, armWeights) {
+  const out = Float32Array.from(positions)
+  for (let i = 0; i < out.length; i += 3) {
+    const weight = Math.min(1, armWeights[i / 3] ?? 0)
+    ;[out[i], out[i + 1]] = armPose(out[i], out[i + 1], weight, Math.sign(positions[i]))
+  }
+  return out
+}
+
 function finishSurface(mesh) {
   const source = mesh.positions.slice()
   const pose = (positions) => {
     for (let i = 0; i < positions.length; i += 3) {
       const weight = Math.min(1, mesh.armWeights?.[i / 3] ?? 0)
-      const side = Math.sign(source[i])
-      const angle = -side * 0.40
-      const x = positions[i] - side * 0.17
-      const y = positions[i + 1] - 1.34
-      positions[i] += weight * (Math.cos(angle) * x - Math.sin(angle) * y - x)
-      positions[i + 1] += weight * (Math.sin(angle) * x + Math.cos(angle) * y - y)
+      ;[positions[i], positions[i + 1]] = armPose(positions[i], positions[i + 1], weight, Math.sign(source[i]))
     }
   }
   pose(mesh.positions)
@@ -1623,15 +1787,17 @@ async function main() {
   }
 
   // Bake facial feature reduction targets to flatten nose/lips/eye sockets before Laplacian smoothing
-  addScaledDeltas(rawPos, targets.noseDepthDecr, 0.95)
-  addScaledDeltas(rawPos, targets.noseVertDecr, 0.65)
-  addScaledDeltas(rawPos, targets.noseFlareDecr, 0.85)
-  addScaledDeltas(rawPos, targets.mouthDepthDecr, 0.90)
-  addScaledDeltas(rawPos, targets.mouthLipDecr, 0.90)
-  addScaledDeltas(rawPos, targets.eyePushOutL, 0.65)
-  addScaledDeltas(rawPos, targets.eyePushOutR, 0.65)
-  addScaledDeltas(rawPos, targets.eyeScaleDecrL, 0.85)
-  addScaledDeltas(rawPos, targets.eyeScaleDecrR, 0.85)
+  addScaledDeltas(rawPos, targets.noseDepthDecr, FACE_WEIGHTS.noseDepth)
+  addScaledDeltas(rawPos, targets.noseVertDecr, FACE_WEIGHTS.noseVert)
+  addScaledDeltas(rawPos, targets.noseFlareDecr, FACE_WEIGHTS.noseFlare)
+  addScaledDeltas(rawPos, targets.mouthDepthDecr, FACE_WEIGHTS.mouthDepth)
+  addScaledDeltas(rawPos, targets.mouthLipDecr, FACE_WEIGHTS.mouthLip)
+  addScaledDeltas(rawPos, targets.eyePushOutL, FACE_WEIGHTS.eyePush)
+  addScaledDeltas(rawPos, targets.eyePushOutR, FACE_WEIGHTS.eyePush)
+  addScaledDeltas(rawPos, targets.eyeScaleDecrL, FACE_WEIGHTS.eyeScale)
+  addScaledDeltas(rawPos, targets.eyeScaleDecrR, FACE_WEIGHTS.eyeScale)
+  if (FACE_MODE === 'closed') closeEyelids(rawPos, defaultWeights.weights)
+
 
   // Convert to canonical FitSync metric coordinates (feet grounded at y = 0, total height = 1.65 m)
   let minY = Infinity
@@ -1650,12 +1816,26 @@ async function main() {
     masterPos[i * 3 + 2] = rawPos[i * 3 + 2] * metricScale
   }
 
-  // 2. Build Pristine Mannequin Head (sculpted, faceless, welded seamlessly to neck seam)
-  const headResult = buildPristineMannequinHead({
-    bodyFaces: groups.body,
-    masterPos,
-    totalBodyVerts: totalVerts,
-  })
+  // Take the nipples off: dome each breast apex (see CHEST_DOME)
+  const chestCentres = targetCentres([targets.nipplePointIncr, targets.nippleSizeIncr], masterPos)
+  // Body skin only: the helper meshes the garments are cut from sit just in front of it.
+  const bodyOnly = new Uint8Array(totalVerts)
+  for (const face of groups.body) for (const c of face) bodyOnly[c.v] = 1
+  const chestDome = centre => ({ centre, only: bodyOnly, ...CHEST_DOME })
+  const beforeDome = masterPos.slice()
+  for (const centre of chestCentres) domePatch(masterPos, chestDome(centre))
+  let domeMove = 0
+  for (let i = 0; i < masterPos.length; i++) domeMove = Math.max(domeMove, Math.abs(masterPos[i] - beforeDome[i]))
+  console.log(`Chest domed at ${chestCentres.length} nipples, largest move ${(domeMove * 1000).toFixed(1)} mm`)
+
+  // 2. Head: the MakeHuman head (closed, so nothing to add) or the sculpted faceless head welded at the neck
+  const headResult = FACE === 'soft'
+    ? { allBodyFaces: groups.body, newVerts: [] }
+    : buildPristineMannequinHead({
+      bodyFaces: groups.body,
+      masterPos,
+      totalBodyVerts: totalVerts,
+    })
 
   // Expand master vertex arrays with new pristine head sculpture vertices
   const baseVertsCount = totalVerts
@@ -1744,6 +1924,11 @@ async function main() {
     targets.upperarmIncr,
     metricScale * 0.50
   )
+
+  // The cup and bust targets carry nipple shape too: dome the same apexes in every morph.
+  for (const delta of Object.values(masterMorphs)) {
+    for (const centre of chestCentres) domeMorph(expandedMasterPos, delta, chestDome(centre))
+  }
 
   // Carry neck deformation into the new head rings to keep the welded transition smooth.
   for (let i = 0; i < headResult.newVerts.length - 1; i++) {
@@ -1861,9 +2046,6 @@ async function main() {
   // --- EXTRACT AUTHENTIC TOPOLOGY-MATCHED GARMENT SUB-MESHES ---
 
   // Upper bodice candidate predicate (includes a 6.5cm margin past the hem & cuff so clipPlanes slices every straddling quad cleanly)
-  const armAxisDist = (x, y, z) =>
-    (Math.abs(x) - 0.17) * 0.652 + (1.34 - y) * 0.658 + z * 0.377
-
   const isUpperGarmentCandidate = (vIdx, maxArmDist, minTorsoY = 0.82) => {
     const x = Math.abs(masterPos[vIdx * 3])
     const y = masterPos[vIdx * 3 + 1]
@@ -1878,35 +2060,12 @@ async function main() {
     return y >= minTorsoY && y <= 1.425
   }
 
-  const makeUpperClipPlanes = ({ hemY, cuffDist, neckStyle = 'crew' }) => [
-    // 1. Exact horizontal torso hem plane (y >= hemY for torso region)
-    {
-      eval: (x, y, z, aw) => (aw > 0.35 ? 1.0 : y - hemY),
-      snap: (x, y, z, aw) => (aw > 0.35 ? [x, y, z] : [x, hemY, z]),
-      snapEps: 0.003,
-    },
-    // 2. Exact perpendicular sleeve cuff plane along arm axis
-    {
-      eval: (x, y, z, aw) => (aw < 0.18 ? 1.0 : cuffDist - armAxisDist(x, y, z)),
-      snapEps: 0.003,
-    },
-    // 3. Smooth scoop / crew neckline contour plane
-    {
-      eval: (x, y, z, aw) => {
-        if (aw > 0.15 || y < 1.28 || Math.abs(x) > 0.125) return 1.0
-        const neckY =
-          neckStyle === 'scoop'
-            ? z > 0.015
-              ? 1.334 + 0.062 * Math.min(1.25, Math.pow(x / 0.098, 2))
-              : 1.386
-            : z > 0.015
-            ? 1.352 + 0.044 * Math.min(1.25, Math.pow(x / 0.092, 2))
-            : 1.392
-        return neckY - y
-      },
-      snapEps: 0.0025,
-    },
-  ]
+  // Outerwear sleeves end 2 cm above the wrist (un-posed wrist from the rig weights, both sides averaged).
+  const OUTER_CUFF =
+    (wristCuffDist(jointCentroid(masterPos, wGame, 'lowerarm_l', 'hand_l')) +
+      wristCuffDist(jointCentroid(masterPos, wGame, 'lowerarm_r', 'hand_r'))) /
+    2
+  console.log('  Outerwear cuff at arm-axis distance', OUTER_CUFF.toFixed(3))
 
   // 0: MannequinBody (Continuous watertight studio mannequin with pristine sculpted faceless head)
   const meshBody = buildSubMesh({
@@ -2043,6 +2202,8 @@ async function main() {
         eval: (x, y, z, aw) => (aw < 0.18 ? 1.0 : 0.395 - armAxisDist(x, y, z)),
         snapEps: 0.003,
       },
+      // Clean round neckline (the raw tights edge zigzagged by about 1 cm).
+      neckPlane('crew'),
     ],
   })
 
@@ -2234,48 +2395,176 @@ async function main() {
     ],
   })
 
-  // Open-front predicate for outerwear (clips a clean center-front opening so inner top/dress shows through)
-  const isNotCenterFrontOpening = (f, gapHalfWidth = 0.034) => {
-    let frontCenterCount = 0
-    for (const c of f) {
-      const x = masterPos[c.v * 3]
-      const z = masterPos[c.v * 3 + 2]
-      if (z > 0.03 && Math.abs(x) < gapHalfWidth) {
-        frontCenterCount++
-      }
-    }
-    return frontCenterCount < 2
-  }
-
-  // 11: GarmentOuterJacket (Open-front waist/hip jacket with exact iso-clipped hem & cuffs)
-  const meshOuterJacket = buildSubMesh({
-    name: 'GarmentOuterJacket',
-    faces: filterFaces(groups['helper-tights'], v =>
-      isUpperGarmentCandidate(v, 0.395, 0.815)
-    ).filter(f => isNotCenterFrontOpening(f, 0.034)),
+  // Plan 007: dress shapes by type, built from the same helper topology as the midi and maxi dress.
+  // Mini dress: the midi dress bodice with an above-knee A-line skirt.
+  const meshDressMini = buildSubMesh({
+    name: 'GarmentDressMini',
+    faces: [
+      ...dressBodiceFaces,
+      ...filterFaces(groups['helper-skirt'], v => (skirtRingDist.get(v) ?? 99) <= 9),
+    ],
     masterPos,
     masterNormals,
     masterArmWeights: armWeights,
     masterUvs: uvs,
     masterMorphs,
-    normalOffset: 0.026,
-    clipPlanes: makeUpperClipPlanes({
-      hemY: 0.885,
-      cuffDist: 0.395,
-      neckStyle: 'crew',
-    }),
-    boundaryAlign: (x, y, z) => {
-      if (z > 0.03 && Math.abs(x) < 0.055 && y < 1.32) {
-        const signX = x >= 0 ? 1 : -1
-        return [signX * 0.036, y, z]
-      }
-      return [x, y, z]
-    },
+    normalOffset: 0.009,
+    vertexTransform: (x, y, z, vIdx) =>
+      skirtRingDist.has(vIdx) ? transformSkirtVertex(x, y, z, vIdx, 9, 0.2, 0.615) : [x, y, z],
+    clipPlanes: [
+      {
+        eval: (x, y, z, aw) => (aw < 0.18 ? 1.0 : 0.140 - armAxisDist(x, y, z)),
+        snapEps: 0.003,
+      },
+    ],
   })
+
+  // Lehenga skirt: a full, floor-length flared skirt from the waist (worn under a short blouse).
+  const meshLehengaSkirt = buildSubMesh({
+    name: 'GarmentLehengaSkirt',
+    faces: groups['helper-skirt'],
+    masterPos,
+    masterNormals,
+    masterArmWeights: armWeights,
+    masterUvs: uvs,
+    masterMorphs,
+    normalOffset: 0.010,
+    vertexTransform: (x, y, z, vIdx) => transformSkirtVertex(x, y, z, vIdx, 19, 0.78, 0.125),
+  })
+
+  // Qipao: fitted bodice with cap sleeves and a crew neckline (a mandarin collar is added later), a narrow
+  // straight skirt, and a slit on each side. The slit is a wedge around the +x and -x sides of the body,
+  // SLIT_DEG wide on each side at the hem and closing to nothing at slitTop.
+  const SLIT_DEG = 12
+  const slitPlane = (hemY, slitTop) => ({
+    eval: (x, y, z) => {
+      if (y >= slitTop) return 1.0
+      const phi = Math.abs(Math.atan2(z - 0.03, x))
+      const fromSide = Math.min(phi, Math.PI - phi)
+      const half = ((SLIT_DEG * Math.PI) / 180) * Math.min(1, (slitTop - y) / (slitTop - hemY))
+      return fromSide - half
+    },
+    snapEps: 0.0015,
+  })
+  // The flare eases from `flare` to `calfFlare` over the lowest 30% of the skirt, so the calves stay inside.
+  const buildQipao = (name, maxRing, flare, calfFlare, hemY, slitTop) =>
+    buildSubMesh({
+      name,
+      faces: [
+        ...dressMaxiBodiceFaces,
+        ...filterFaces(groups['helper-skirt'], v => (skirtRingDist.get(v) ?? 99) <= maxRing),
+      ],
+      masterPos,
+      masterNormals,
+      masterArmWeights: armWeights,
+      masterUvs: uvs,
+      masterMorphs,
+      normalOffset: 0.009,
+      vertexTransform: (x, y, z, vIdx) => {
+        if (!skirtRingDist.has(vIdx)) return [x, y, z]
+        const t = Math.min(1, skirtRingDist.get(vIdx) / maxRing)
+        const f = flare + (calfFlare - flare) * Math.max(0, (t - 0.7) / 0.3)
+        return transformSkirtVertex(x, y, z, vIdx, maxRing, f, hemY)
+      },
+      clipPlanes: [
+        {
+          eval: (x, y, z, aw) => (aw < 0.18 ? 1.0 : 0.085 - armAxisDist(x, y, z)),
+          snapEps: 0.003,
+        },
+        neckPlane('crew'),
+        slitPlane(hemY, slitTop),
+      ],
+    })
+  const meshQipao = buildQipao('GarmentQipao', 19, -0.15, 0.0, 0.125, 0.62)
+  const meshQipaoMini = buildQipao('GarmentQipaoMini', 9, -0.05, -0.05, 0.615, 0.72)
+
+  // Halter and one-shoulder dresses: the midi or maxi dress with its top cut to a new line (un-posed metres).
+  const buildCutDress = (name, { bodiceFaces, maxRing, flare, hemY, cut }) =>
+    buildSubMesh({
+      name,
+      faces: [
+        ...bodiceFaces,
+        ...filterFaces(groups['helper-skirt'], v => (skirtRingDist.get(v) ?? 99) <= maxRing),
+      ],
+      masterPos,
+      masterNormals,
+      masterArmWeights: armWeights,
+      masterUvs: uvs,
+      masterMorphs,
+      normalOffset: 0.009,
+      vertexTransform: (x, y, z, vIdx) =>
+        skirtRingDist.has(vIdx) ? transformSkirtVertex(x, y, z, vIdx, maxRing, flare, hemY) : [x, y, z],
+      clipPlanes: cut,
+    })
+  // Halter: bare shoulders and back above HALTER_Y; a front panel narrowing from 10 cm to 3.5 cm either side
+  // of the centre at the neck, joined by a strap around the back of the neck. No sleeves.
+  const HALTER_Y = 1.24
+  const halterCut = [
+    { eval: (x, y, z, aw) => (aw < 0.18 ? 1.0 : -armAxisDist(x, y, z)), snapEps: 0.003 },
+    {
+      eval: (x, y, z) => {
+        const below = HALTER_Y - y
+        const w = 0.1 + (0.035 - 0.1) * Math.min(1, Math.max(0, (y - HALTER_Y) / (1.42 - HALTER_Y)))
+        const panel = Math.min(w - Math.abs(x), (z - 0.03) * 0.5)
+        const strap = Math.min(y - 1.38, 0.05 - Math.abs(x))
+        return Math.max(below, panel, strap)
+      },
+      snapEps: 0.002,
+    },
+  ]
+  const meshDressHalter = buildCutDress('GarmentDressHalter', {
+    bodiceFaces: dressMaxiBodiceFaces,
+    maxRing: 19,
+    flare: 0.36,
+    hemY: 0.125,
+    cut: halterCut,
+  })
+  const meshDressHalterMidi = buildCutDress('GarmentDressHalterMidi', {
+    bodiceFaces: dressBodiceFaces,
+    maxRing: 14,
+    flare: 0.29,
+    hemY: 0.388,
+    cut: halterCut,
+  })
+  // One-shoulder: everything below a line from the right underarm (x -0.15, y 1.20) up to the left shoulder
+  // (x 0.16, y 1.40); the left cap sleeve stays, the right sleeve goes.
+  const meshDressOneShoulder = buildCutDress('GarmentDressOneShoulder', {
+    bodiceFaces: dressMaxiBodiceFaces,
+    maxRing: 19,
+    flare: 0.36,
+    hemY: 0.125,
+    cut: [
+      {
+        eval: (x, y, z, aw) => (aw < 0.18 ? 1.0 : (x > 0 ? 0.085 : 0) - armAxisDist(x, y, z)),
+        snapEps: 0.003,
+      },
+      { eval: (x, y) => 1.2 + ((x + 0.15) * 0.2) / 0.31 - y, snapEps: 0.002 },
+    ],
+  })
+
+  // Open-front predicate for outerwear (clips a clean center-front opening so inner top/dress shows through)
+  // 11: GarmentOuterJacket (collared) and GarmentOuterCardigan (collarless): open-front hip jackets
+  const buildOpenJacket = name =>
+    buildSubMesh({
+      name,
+      faces: filterFaces(groups['helper-tights'], v => isUpperGarmentCandidate(v, OUTER_CUFF, 0.815)),
+      masterPos,
+      masterNormals,
+      masterArmWeights: armWeights,
+      masterUvs: uvs,
+      masterMorphs,
+      normalOffset: 0.026,
+      clipPlanes: [
+        ...makeUpperClipPlanes({ hemY: 0.885, cuffDist: OUTER_CUFF, neckStyle: 'crew' }),
+        frontOpeningPlane(0.034),
+      ],
+    })
+  const meshOuterJacket = buildOpenJacket('GarmentOuterJacket')
+  const meshOuterCardigan = buildOpenJacket('GarmentOuterCardigan')
 
   // 12: GarmentOuterBlazer (Open-front tailored blazer extending over hips)
   const blazerUpperFaces = filterFaces(groups['helper-tights'], v =>
-    isUpperGarmentCandidate(v, 0.395, 0.915)
+    isUpperGarmentCandidate(v, OUTER_CUFF, 0.915)
   )
   const blazerLowerFaces = filterFaces(
     groups['helper-skirt'],
@@ -2283,9 +2572,7 @@ async function main() {
   )
   const meshOuterBlazer = buildSubMesh({
     name: 'GarmentOuterBlazer',
-    faces: [...blazerUpperFaces, ...blazerLowerFaces].filter(f =>
-      isNotCenterFrontOpening(f, 0.036)
-    ),
+    faces: [...blazerUpperFaces, ...blazerLowerFaces],
     masterPos,
     masterNormals,
     masterArmWeights: armWeights,
@@ -2294,9 +2581,11 @@ async function main() {
     normalOffset: 0.026,
     clipPlanes: [
       {
-        eval: (x, y, z, aw) => (aw < 0.18 ? 1.0 : 0.395 - armAxisDist(x, y, z)),
+        eval: (x, y, z, aw) => (aw < 0.18 ? 1.0 : OUTER_CUFF - armAxisDist(x, y, z)),
         snapEps: 0.003,
       },
+      frontOpeningPlane(0.036),
+      neckPlane('crew'),
     ],
   })
 
@@ -2307,9 +2596,7 @@ async function main() {
   )
   const meshOuterCoat = buildSubMesh({
     name: 'GarmentOuterCoat',
-    faces: [...blazerUpperFaces, ...coatLowerFaces].filter(f =>
-      isNotCenterFrontOpening(f, 0.038)
-    ),
+    faces: [...blazerUpperFaces, ...coatLowerFaces],
     masterPos,
     masterNormals,
     masterArmWeights: armWeights,
@@ -2326,9 +2613,11 @@ async function main() {
     },
     clipPlanes: [
       {
-        eval: (x, y, z, aw) => (aw < 0.18 ? 1.0 : 0.395 - armAxisDist(x, y, z)),
+        eval: (x, y, z, aw) => (aw < 0.18 ? 1.0 : OUTER_CUFF - armAxisDist(x, y, z)),
         snapEps: 0.003,
       },
+      frontOpeningPlane(0.038),
+      neckPlane('crew'),
     ],
   })
 
@@ -2378,6 +2667,71 @@ async function main() {
     ],
   })
 
+  // Tops and outerwear hang from the chest and shoulder blades instead of tracing belly and lower back.
+  // Clearances are measured with the arms lowered, as in the exported model.
+  const DRAPE_ARM_CLEARANCE = 0.012
+  const posedBody = posedCopy(masterPos.slice(0, BODY_VERTS * 3), armWeights)
+  const bodyArm = []
+  for (let v = 0; v < BODY_VERTS; v++) {
+    if (armWeights[v] > 0.35) bodyArm.push(posedBody[v * 3], posedBody[v * 3 + 1], posedBody[v * 3 + 2])
+  }
+  const { chestY, bladeY } = chestLine(masterPos.slice(0, BODY_VERTS * 3), armWeights)
+  console.log('  Drape line: chest', chestY.toFixed(3), 'blades', bladeY.toFixed(3))
+  for (const [m, taper] of [
+    [meshTopTshirt, 0.1],
+    [meshTopBlouse, 0.1],
+    [meshTopLong, 0.1],
+    [meshTopKurung, 0.1],
+    [meshOuterJacket, 0.05],
+    [meshOuterCardigan, 0.05],
+    [meshOuterBlazer, 0.05],
+    [meshOuterCoat, 0.05],
+  ]) {
+    // Never push the fabric to within DRAPE_ARM_CLEARANCE of the arm (the sides under the armpit).
+    const maxOutward = bodyClearance(posedCopy(m.positions, m.armWeights), bodyArm).map(c => Math.max(0, c - DRAPE_ARM_CLEARANCE))
+    drapeMesh(m, { chestY, bladeY, hemY: 0, taper, maxOutward })
+  }
+
+  // Sleeves fall as a tube: no bell flare toward the cuff.
+  // Each sleeve point may be pulled in only as far as keeps it SLEEVE_CLEARANCE off the arm and INNER_CLEARANCE
+  // off every top that can be worn under it (nearest-vertex distance overstates the gap to a sparse sleeve).
+  const SLEEVE_CLEARANCE = 0.01
+  const INNER_CLEARANCE = 0.008
+  const posedInner = [meshTopTshirt, meshTopBlouse, meshTopLong, meshTopKurung].flatMap(m => Array.from(posedCopy(m.positions, m.armWeights)))
+  const sleeveCap = m => {
+    const posed = posedCopy(m.positions, m.armWeights)
+    const inner = bodyClearance(posed, posedInner)
+    return bodyClearance(posed, posedBody).map((c, v) => Math.max(0, Math.min(c - SLEEVE_CLEARANCE, inner[v] - INNER_CLEARANCE)))
+  }
+  for (const m of [meshOuterJacket, meshOuterCardigan, meshOuterBlazer, meshOuterCoat]) {
+    straightenSleeves(m, { fromDist: 0.2, cuffDist: OUTER_CUFF, maxInward: sleeveCap(m) })
+  }
+
+  // Collared variants: copies of the long top and T-shirt taken after the drape, so they hang the same.
+  const copyMesh = (m, name) => ({
+    ...m,
+    name,
+    positions: m.positions.slice(),
+    indices: m.indices.slice(),
+    uvs: m.uvs.slice(),
+    armWeights: m.armWeights.slice(),
+    morphs: Object.fromEntries(Object.entries(m.morphs).map(([k, d]) => [k, d.slice()])),
+  })
+  const meshTopLongCollar = copyMesh(meshTopLong, 'GarmentTopLongCollar')
+  const meshTopTshirtCollar = copyMesh(meshTopTshirt, 'GarmentTopTshirtCollar')
+
+  // Necklines: rib bands on tees and long tops, folded collars on shirts and the jacket (blouse, kurung and
+  // cardigan keep their clean clipped neckline).
+  const neck = neckProfile(masterPos.slice(0, BODY_VERTS * 3), armWeights)
+  addNeckBand(meshTopTshirt, neck)
+  addNeckBand(meshTopLong, neck)
+  addShirtCollar(meshTopLongCollar, neck)
+  addShirtCollar(meshTopTshirtCollar, neck)
+  addShirtCollar(meshOuterJacket, neck, { stand: 0.03, fall: 0.05, clearance: 0.016 })
+  for (const m of [meshTopTshirt, meshTopLong, meshTopLongCollar, meshTopTshirtCollar, meshOuterJacket]) {
+    console.log(`  Neck on ${m.name}: from vertex ${m.extras?.collarStart} of ${m.positions.length / 3}`)
+  }
+
   const allMeshes = [
     meshBody,
     meshTopTshirt,
@@ -2400,6 +2754,12 @@ async function main() {
     meshShawl,
     meshBelt,
   ]
+
+  if (FACE_MODE === 'eyes') {
+    allMeshes.push(buildEyesMesh(masterPos, masterMorphs, [groups['helper-l-eye'], groups['helper-r-eye']]))
+  }
+  // Plan 005 meshes are appended after the existing ones (the app looks meshes up by name).
+  allMeshes.push(meshOuterCardigan, meshTopLongCollar, meshTopTshirtCollar)
 
   subdivideBody(meshBody)
 
@@ -2498,7 +2858,7 @@ async function main() {
       1.015
     )
 
-    const topMeshesToClear = [meshTopBlouse, meshTopTshirt, meshTopLong, meshTopKurung]
+    const topMeshesToClear = [meshTopBlouse, meshTopTshirt, meshTopLong, meshTopKurung, meshTopLongCollar, meshTopTshirtCollar]
     for (const tm of topMeshesToClear) {
       const pos = tm.positions
       const nVerts = pos.length / 3
@@ -2534,11 +2894,11 @@ async function main() {
 
     // Ensure outerwear clears both tops and bottoms in the waist/hip zone
     const innerEnvelope = buildRadialEnvelope(
-      [meshTopBlouse, meshTopTshirt, meshTopLong, meshSkirtMidi, meshTrousers],
+      [meshTopBlouse, meshTopTshirt, meshTopLong, meshTopLongCollar, meshTopTshirtCollar, meshSkirtMidi, meshTrousers],
       0.81,
       1.12
     )
-    for (const om of [meshOuterJacket, meshOuterBlazer, meshOuterCoat]) {
+    for (const om of [meshOuterJacket, meshOuterCardigan, meshOuterBlazer, meshOuterCoat]) {
       const pos = om.positions
       const nVerts = pos.length / 3
       for (let v = 0; v < nVerts; v++) {
@@ -2559,7 +2919,60 @@ async function main() {
     }
   }
 
+  // Fabric thickness: a thin strip turned inward along every open edge (hems, cuffs, neck, front).
+  const RIM_THICKNESS = new Map([
+    [meshTopTshirt, 0.003],
+    [meshTopBlouse, 0.003],
+    [meshTopLong, 0.003],
+    [meshTopLongCollar, 0.003],
+    [meshTopTshirtCollar, 0.003],
+    [meshTopKurung, 0.003],
+    [meshOuterJacket, 0.005],
+    [meshOuterCardigan, 0.005],
+    [meshOuterBlazer, 0.005],
+    [meshOuterCoat, 0.005],
+  ])
+  // Notched lapels on the blazer and coat, after the layering pass so they sit on the coat's final surface.
+  const lapelBreakY = computeJoints(masterPos, armWeights, wGame, meshBody).waistY + 0.04
+  for (const m of [meshOuterBlazer, meshOuterCoat]) {
+    addNotchedLapels(m, neck, { breakY: lapelBreakY })
+    console.log(`  Lapels on ${m.name}: from vertex ${m.extras?.lapelStart}, collar from ${m.extras?.collarStart}`)
+  }
+
+  for (const [mesh, thickness] of RIM_THICKNESS) addEdgeRim(mesh, thickness)
+
   for (const mesh of allMeshes) finishSurface(mesh)
+
+  // Plan 006: cloth draped in Blender on the finished female body (scripts/blender/drape_cloth.py).
+  // Added after the other meshes, which stay as they were; morphs come from the nearest body vertices.
+  if (GENDER === 'female') {
+    for (const [name, file] of DRAPED_CLOTH) {
+      const objPath = path.resolve('scripts/garments/assets', file)
+      if (!fs.existsSync(objPath)) {
+        console.warn(`  ${name}: ${file} not found, skipped (run scripts/blender/drape_cloth.py)`)
+        continue
+      }
+      allMeshes.push(clothGarment(name, fs.readFileSync(objPath, 'utf8'), meshBody))
+    }
+  }
+
+  // Plan 007 dress shapes, appended last so every earlier mesh keeps its place in the GLB.
+  const dressMeshes007 = [
+    meshDressMini,
+    meshLehengaSkirt,
+    meshQipao,
+    meshQipaoMini,
+    meshDressHalter,
+    meshDressHalterMidi,
+    meshDressOneShoulder,
+  ]
+  // Mandarin collar: a tall, close standing band on the qipao's crew neckline.
+  for (const m of [meshQipao, meshQipaoMini]) addNeckBand(m, neck, { height: 0.035, clearance: 0.009, lean: 0.04, uScale: 1 })
+  for (const mesh of dressMeshes007) finishSurface(mesh)
+  allMeshes.push(...dressMeshes007)
+
+  const joints = computeJoints(masterPos, armWeights, wGame, meshBody)
+  console.log('  Joints:', JSON.stringify(joints))
 
   for (const m of allMeshes) {
     console.log(
@@ -2571,12 +2984,91 @@ async function main() {
 
   // Export all 17 meshes into a single binary glTF 2.0 (.glb) file
   const outPath = path.resolve(
-    GENDER === 'male' ? 'public/models/fashion-mannequin-male.glb' : 'public/models/fashion-mannequin.glb'
+    process.env.MANNEQUIN_OUT ||
+      (GENDER === 'male' ? 'public/models/fashion-mannequin-male.glb' : 'public/models/fashion-mannequin.glb')
   )
-  exportMultiMeshGlb(allMeshes, outPath)
+  exportMultiMeshGlb(allMeshes, outPath, { joints })
 }
 
-function exportMultiMeshGlb(meshes, outPath) {
+const BODY_VERTS = 13380
+
+/**
+ * Elbow and knee centres and the waist height, in the exported (posed) body's metres, for the
+ * garment shader's fold placement. A joint is the centroid of body vertices weighted at least
+ * 0.25 to both bones that meet there, posed like finishSurface poses the arms. Uses the master
+ * vertex indices (the rig weights' numbering), so the body's later re-indexing does not matter.
+ */
+/** Un-posed centroid of the body vertices weighted at least 0.25 to both bones. */
+function jointCentroid(masterPos, wGame, a, b) {
+  const wa = new Float32Array(BODY_VERTS)
+  const wb = new Float32Array(BODY_VERTS)
+  for (const [idx, w] of wGame[a] || []) if (idx < BODY_VERTS) wa[idx] += w
+  for (const [idx, w] of wGame[b] || []) if (idx < BODY_VERTS) wb[idx] += w
+  const sum = [0, 0, 0]
+  let n = 0
+  for (let i = 0; i < BODY_VERTS; i++) {
+    if (wa[i] < 0.25 || wb[i] < 0.25) continue
+    for (let k = 0; k < 3; k++) sum[k] += masterPos[i * 3 + k]
+    n++
+  }
+  if (!n) throw new Error(`no vertices weighted to both ${a} and ${b}`)
+  return sum.map(v => v / n)
+}
+
+function computeJoints(masterPos, armWeights, wGame, body) {
+  const weightOf = bone => {
+    const map = new Float32Array(BODY_VERTS)
+    for (const [idx, w] of wGame[bone] || []) if (idx < BODY_VERTS) map[idx] += w
+    return map
+  }
+  const joint = (a, b) => {
+    const wa = weightOf(a)
+    const wb = weightOf(b)
+    const sum = [0, 0, 0]
+    let n = 0
+    for (let i = 0; i < BODY_VERTS; i++) {
+      if (wa[i] < 0.25 || wb[i] < 0.25) continue
+      const x0 = masterPos[i * 3]
+      const [x, y] = armPose(x0, masterPos[i * 3 + 1], Math.min(1, armWeights[i]), Math.sign(x0))
+      sum[0] += x
+      sum[1] += y
+      sum[2] += masterPos[i * 3 + 2]
+      n++
+    }
+    if (!n) throw new Error(`no vertices weighted to both ${a} and ${b}`)
+    return sum.map(v => Number((v / n).toFixed(4)))
+  }
+
+  // Waist: the narrowest torso slice (arms and hands excluded) between 0.90 and 1.15 m.
+  const p = body.positions
+  let waistY = 1.0
+  let narrowest = Infinity
+  for (let y = 0.9; y <= 1.15 + 1e-9; y += 0.005) {
+    let lo = Infinity
+    let hi = -Infinity
+    for (let i = 0; i < p.length / 3; i++) {
+      if ((body.armWeights[i] ?? 0) > 0.05 || Math.abs(p[i * 3 + 1] - y) > 0.0025) continue
+      lo = Math.min(lo, p[i * 3])
+      hi = Math.max(hi, p[i * 3])
+    }
+    if (hi > lo && hi - lo < narrowest) {
+      narrowest = hi - lo
+      waistY = Number(y.toFixed(3))
+    }
+  }
+
+  return {
+    elbowL: joint('upperarm_l', 'lowerarm_l'),
+    elbowR: joint('upperarm_r', 'lowerarm_r'),
+    kneeL: joint('thigh_l', 'calf_l'),
+    kneeR: joint('thigh_r', 'calf_r'),
+    waistY,
+    wristL: joint('lowerarm_l', 'hand_l'),
+    wristR: joint('lowerarm_r', 'hand_r'),
+  }
+}
+
+function exportMultiMeshGlb(meshes, outPath, sceneExtras = {}) {
   const bufferViews = []
   const accessors = []
   const chunks = []
@@ -2698,6 +3190,7 @@ function exportMultiMeshGlb(meshes, outPath) {
       ],
       weights: [0, 0, 0, 0, 0],
       extras: {
+        ...(m.extras ?? {}),
         targetNames,
       },
     })
@@ -2720,7 +3213,7 @@ function exportMultiMeshGlb(meshes, outPath) {
         'CC0 1.0 Universal (Public Domain) — MakeHuman Community / MPFB2 HM08 Mesh & Targets',
     },
     scene: 0,
-    scenes: [{ name: 'FitSyncHM08MannequinScene', nodes: nodeIndices }],
+    scenes: [{ name: 'FitSyncHM08MannequinScene', nodes: nodeIndices, extras: sceneExtras }],
     nodes: gltfNodes,
     materials: [
       {

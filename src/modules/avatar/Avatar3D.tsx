@@ -10,8 +10,10 @@ import {
 } from './avatarMeasurements'
 import FashionMannequinModel from './FashionMannequinModel'
 import GarmentMesh from './GarmentMesh'
+import { withBaseLayer } from './baseLayer'
 import MannequinPedestal, { PEDESTAL_FLOOR_Y } from './MannequinPedestal'
 import FittingRoomStage from './FittingRoomStage'
+import OptionalScenery from './OptionalScenery'
 import { MannequinGenderContext } from './mannequinGender'
 import { setMannequinGender, useSelectedMannequinGender } from './mannequinGenderStore'
 import { PREVIEW_FRAME_HEIGHT } from './previewFrame'
@@ -322,6 +324,8 @@ export default function Avatar3D({
   })
   const [manualOrbited, setManualOrbited] = useState(false)
   const gender = useSelectedMannequinGender()
+  // A plain T-shirt and shorts wherever the outfit leaves the mannequin bare (display only)
+  const dressed = useMemo(() => withBaseLayer(worn), [worn])
   const hasBackdrop = useBackdropPhoto(BACKDROP_URL)
   const chooseGender = (next: MannequinGender) => setMannequinGender(next)
 
@@ -437,14 +441,31 @@ export default function Avatar3D({
           far: 30,
         }}
         dpr={[1, 2]}
+        shadows='soft'
         style={{ width: '100%', height: '100%', display: 'block' }}
       >
-        <ambientLight intensity={0.25} />
-        <hemisphereLight args={['#fffcf5', '#9d9690', 0.65]} />
-        <directionalLight position={[-3, 4, 4]} intensity={2.4} color='#fff6e8' />
-        <directionalLight position={[3, 2, 1]} intensity={0.7} color='#e6efff' />
+        {/* Skin reads as skin with a clear key light and less flat fill */}
+        <ambientLight intensity={0.12} />
+        <hemisphereLight args={['#fffcf5', '#9d9690', 0.5]} />
+        {/* High and frontal, so the hanging hands' shadows fall down rather than across the thighs */}
+        <directionalLight
+          position={[-1.2, 5.5, 4.5]}
+          intensity={2.6}
+          color='#fff6e8'
+          castShadow
+          shadow-mapSize={[4096, 4096]}
+          shadow-bias={-0.0004}
+          shadow-normalBias={0.02}
+          shadow-camera-left={-3.6}
+          shadow-camera-right={3.6}
+          shadow-camera-top={4.8}
+          shadow-camera-bottom={-1.6}
+          shadow-camera-near={1}
+          shadow-camera-far={12}
+        />
+        <directionalLight position={[3, 2, 1]} intensity={0.6} color='#e6efff' />
         <directionalLight position={[1, 3, -3]} intensity={1.6} />
-        <Environment resolution={128}>
+        <Environment resolution={256}>
           <Lightformer position={[-3, 3, 3]} rotation={[0, Math.PI / 4, 0]} scale={[3, 5, 1]} intensity={3} />
           <Lightformer position={[3, 2, 0]} rotation={[0, -Math.PI / 2, 0]} scale={[2, 4, 1]} intensity={1.5} />
           <Lightformer position={[0, 4, -3]} rotation={[0, Math.PI, 0]} scale={[3, 3, 1]} intensity={2} />
@@ -452,12 +473,15 @@ export default function Avatar3D({
         <MannequinGenderContext.Provider value={gender}>
         <group name='display-stage'>
           {!hasBackdrop && (
-            <Suspense fallback={null}>
+            <OptionalScenery>
               <FittingRoomStage />
-            </Suspense>
+            </OptionalScenery>
           )}
           <ContactShadows position={[0, PEDESTAL_FLOOR_Y, 0]} opacity={0.5} scale={4} blur={2.2} far={2.5} resolution={512} color='#3d3a36' />
-          <MannequinPedestal />
+          {/* The stone texture must never hold up or break the mannequin */}
+          <OptionalScenery>
+            <MannequinPedestal />
+          </OptionalScenery>
         </group>
 
         {/* High-Quality GLB Studio Mannequin with Morph Targets (and Procedural Fallback) */}
@@ -467,7 +491,7 @@ export default function Avatar3D({
 
         {/* Equipped Modular Garments */}
         <Suspense fallback={null}>
-          {worn.map(item => (
+          {dressed.map(item => (
             <group key={item.id} name={`garment-${item.category}`}>
               <GarmentMesh item={item} dims={dims} />
             </group>

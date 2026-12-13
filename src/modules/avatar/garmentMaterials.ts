@@ -6,6 +6,8 @@ export interface FabricPBRProps {
   roughness: number
   metalness: number
   patternTexture: CanvasTexture | null
+  /** The item's fabric, or one guessed from its name and tags; null when neither says. */
+  fabric: string | null
 }
 
 /**
@@ -191,8 +193,8 @@ export function getProceduralPatternTexture(
  */
 export function resolveGarmentMaterial(item: ClothingItem): FabricPBRProps {
   const combinedMeta = `${item.name || ''} ${(item.tags || []).join(' ')}`.toLowerCase()
-  const effectiveFabric = item.fabric || (combinedMeta.includes('leather') ? 'leather' : combinedMeta.includes('silk') || combinedMeta.includes('satin') ? 'silk' : combinedMeta.includes('denim') || combinedMeta.includes('jean') ? 'denim' : 'cotton')
-  const { roughness, metalness } = getFabricSurfaceProps(effectiveFabric)
+  const knownFabric = item.fabric || (combinedMeta.includes('leather') ? 'leather' : combinedMeta.includes('silk') || combinedMeta.includes('satin') ? 'silk' : combinedMeta.includes('denim') || combinedMeta.includes('jean') ? 'denim' : null)
+  const { roughness, metalness } = getFabricSurfaceProps(knownFabric ?? 'cotton')
 
   let effectivePattern = item.pattern
   if (!effectivePattern || effectivePattern === 'plain') {
@@ -208,6 +210,7 @@ export function resolveGarmentMaterial(item: ClothingItem): FabricPBRProps {
     roughness,
     metalness,
     patternTexture,
+    fabric: knownFabric,
   }
 }
 

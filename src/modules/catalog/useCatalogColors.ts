@@ -1,11 +1,11 @@
 import { useEffect, useRef, useState } from 'react'
 import { detectDominantColorFromUrl } from '../wardrobe/photoTools'
+import { catalogColorReads } from './catalogColorReads'
 import type { CatalogItem } from './catalogTypes'
 
 // Shared across mounts so each thumbnail is only analysed once per page load.
 // Two-piece outfits also store "<id>:lower" for the trousers or skirt.
 const colorCache = new Map<string, string>()
-const TWO_PIECE_TYPES = new Set(['kurta_set', 'salwar_kameez', 'baju_kurung', 'kebaya', 'lehenga'])
 
 /** Every cached color for these items, including the lower-piece colors. */
 function cachedColors(items: CatalogItem[]): Record<string, string> {
@@ -47,22 +47,8 @@ export function useCatalogColors(items: CatalogItem[], priorityIds: string[] = [
         await Promise.all(
           batch.map(async item => {
             try {
-              if (item.details && TWO_PIECE_TYPES.has(item.details.garment_type)) {
-                // Tunic over a separate lower piece: read each from its own part of the photo.
-                colorCache.set(
-                  item.id,
-                  await detectDominantColorFromUrl(item.thumbUrl, {
-                    band: { from: 0.05, to: 0.5 },
-                    preferColorful: true,
-                    ignoreBackground: true,
-                  })
-                )
-                colorCache.set(
-                  `${item.id}:lower`,
-                  await detectDominantColorFromUrl(item.thumbUrl, { band: { from: 0.62, to: 0.95 }, ignoreBackground: true })
-                )
-              } else {
-                colorCache.set(item.id, await detectDominantColorFromUrl(item.thumbUrl))
+              for (const { key, options } of catalogColorReads(item)) {
+                colorCache.set(key, await detectDominantColorFromUrl(item.thumbUrl, options))
               }
             } catch {
               // Leave it out: the garment keeps its placeholder color.

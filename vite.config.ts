@@ -83,7 +83,9 @@ export default defineConfig({
   plugins: [react(), tailwindcss(), liveTryOnDevWriter()],
   server: {
     host: true,
-    port: 5173,
+    // 5174, not Vite's default 5173: another local project uses 5173 on this machine.
+    port: 5174,
+    strictPort: true,
     allowedHosts: true,
     // Files written by the batch step must not reload the page that is running it.
     watch: { ignored: ['**/public/live-tryon/**'] },

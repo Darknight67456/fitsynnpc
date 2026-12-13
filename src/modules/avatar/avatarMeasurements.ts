@@ -15,7 +15,10 @@ export const NEUTRAL_BASELINE: BodyProfile = {
   shoulder: 38,
   fit_pref: 'regular',
   skin_undertone: 'neutral',
+  skin_tone: 'medium',
 }
+
+const SKIN_TONES = ['light', 'medium', 'tan', 'deep'] as const
 
 /**
  * Safe anatomical clamping ranges for parametric avatar generation.
@@ -80,6 +83,8 @@ export function sanitizeBodyProfile(
       ? raw.skin_undertone
       : NEUTRAL_BASELINE.skin_undertone
 
+  const skinTone = SKIN_TONES.find(tone => tone === raw.skin_tone) ?? NEUTRAL_BASELINE.skin_tone
+
   const fitPref =
     raw.fit_pref === 'slim' ||
     raw.fit_pref === 'regular' ||
@@ -97,6 +102,7 @@ export function sanitizeBodyProfile(
     shoulder: clampField(raw.shoulder, MEASUREMENT_BOUNDS.shoulder, NEUTRAL_BASELINE.shoulder),
     fit_pref: fitPref,
     skin_undertone: undertone,
+    skin_tone: skinTone,
   }
 }
 

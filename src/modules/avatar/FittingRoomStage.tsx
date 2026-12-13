@@ -1,26 +1,36 @@
 import { useEffect, useLayoutEffect, useMemo, useRef } from 'react'
 import {
   BackSide,
+  BufferGeometry,
   CanvasTexture,
   Color,
+  CylinderGeometry,
+  DoubleSide,
+  Float32BufferAttribute,
   InstancedMesh,
-  Object3D,
+  Matrix4,
+  Quaternion,
   Shape,
   SRGBColorSpace,
   Vector2,
+  Vector3,
 } from 'three'
+import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js'
 import { PEDESTAL_FLOOR_Y } from './MannequinPedestal'
+import { createOliveLeafGeometry, random, scatterCrown } from './oliveTree'
+import { TILE_METRES, WALL_H, wallRepeat, wallShade } from './roomTextures'
+import { useRoomTextures, useTiled } from './useRoomTextures'
 
 /**
  * Boutique fitting room around the mannequin, following the team's concept photo:
  * warm plaster wall with an arched alcove, olive tree in a stone pot, a fluted walnut
- * sideboard with framed art and a vase, pale stone floor and a cream rug.
- * The wall is a full circle so every orbit angle still shows a room; the decor sits
- * behind the mannequin where the front camera sees it.
+ * sideboard with framed art and a vase, a light oak floor and a cream woven rug.
+ * Surfaces use the tileable textures from scripts/blender/bake_room.py; the furniture and
+ * tree cast real shadows from the key light. The wall is a full circle so every orbit angle
+ * still shows a room; the decor sits behind the mannequin where the front camera sees it.
  * Purely decorative: Avatar3D hides it while capturing the front view for CatVTON.
  */
 const R = 3.4
-const WALL_H = 3.2
 const Y0 = PEDESTAL_FLOOR_Y
 
 /** Position + rotation for something standing at `inset` metres in front of the wall at angle `deg` (0 = straight behind). */
@@ -28,14 +38,6 @@ function onWall(deg: number, inset: number): { position: [number, number, number
   const a = (deg * Math.PI) / 180
   const r = R - inset
   return { position: [Math.sin(a) * r, Y0, -Math.cos(a) * r], rotation: [0, -a, 0] }
-}
-
-function random(seed: number) {
-  let s = seed
-  return () => {
-    s = (s * 16807) % 2147483647
-    return s / 2147483647
-  }
 }
 
 // ---------- Arched alcove ----------
@@ -51,12 +53,16 @@ function ArchAlcove() {
     s.lineTo(-w / 2, 0)
     return s
   }, [])
+  const maps = useRoomTextures()
+  // Shape UVs are in metres
+  const albedo = useTiled(maps.plasterAlbedo, 1 / TILE_METRES.plaster, 1 / TILE_METRES.plaster)
+  const normal = useTiled(maps.plasterNormal, 1 / TILE_METRES.plaster, 1 / TILE_METRES.plaster)
   const { position, rotation } = onWall(33, 0.02)
   return (
     <group position={position} rotation={rotation}>
-      <mesh>
+      <mesh receiveShadow>
         <shapeGeometry args={[shape, 48]} />
-        <meshStandardMaterial color='#cbbfae' roughness={0.97} />
+        <meshStandardMaterial color='#e6ddd0' map={albedo} normalMap={normal} normalScale={[0.2, 0.2]} roughness={0.97} />
       </mesh>
     </group>
   )
@@ -112,29 +118,36 @@ function Sideboard() {
   const LEG = 0.08
   const flutes = 26
   const { position, rotation } = onWall(24, D / 2 + 0.03)
-  const walnut = '#7b4f2f'
+  const maps = useRoomTextures()
+  const walnut = useTiled(maps.walnutAlbedo, W / TILE_METRES.walnut, H / TILE_METRES.walnut)
+  const fluteWood = useTiled(maps.walnutAlbedo, 0.06, H / TILE_METRES.walnut)
+  const fluteGeometry = useMemo(() => {
+    const parts = Array.from({ length: flutes }, (_, i) => {
+      const g = new CylinderGeometry(0.02, 0.02, H - 0.08, 10, 1, false, -Math.PI / 2, Math.PI)
+      g.translate(-W / 2 + 0.06 + (i * (W - 0.12)) / (flutes - 1), 0, 0)
+      return g
+    })
+    const merged = mergeGeometries(parts)
+    for (const g of parts) g.dispose()
+    return merged
+  }, [])
+  useEffect(() => () => fluteGeometry.dispose(), [fluteGeometry])
   return (
     <group position={position} rotation={rotation}>
       {/* Body */}
-      <mesh position={[0, LEG + H / 2, 0]}>
+      <mesh castShadow receiveShadow position={[0, LEG + H / 2, 0]}>
         <boxGeometry args={[W, H, D]} />
-        <meshStandardMaterial color={walnut} roughness={0.55} />
+        <meshStandardMaterial color='#e2d8cf' map={walnut} roughness={0.55} />
       </mesh>
       {/* Top board */}
-      <mesh position={[0, LEG + H + 0.015, 0]}>
+      <mesh castShadow position={[0, LEG + H + 0.015, 0]}>
         <boxGeometry args={[W + 0.04, 0.03, D + 0.03]} />
-        <meshStandardMaterial color='#6e4529' roughness={0.5} />
+        <meshStandardMaterial color='#cfc2b6' map={walnut} roughness={0.5} />
       </mesh>
-      {/* Fluted front */}
-      {Array.from({ length: flutes }, (_, i) => {
-        const x = -W / 2 + 0.06 + (i * (W - 0.12)) / (flutes - 1)
-        return (
-          <mesh key={i} position={[x, LEG + H / 2, D / 2]}>
-            <cylinderGeometry args={[0.02, 0.02, H - 0.08, 10, 1, false, -Math.PI / 2, Math.PI]} />
-            <meshStandardMaterial color='#83563a' roughness={0.5} />
-          </mesh>
-        )
-      })}
+      {/* Fluted front: all flutes in one mesh (one draw call) */}
+      <mesh geometry={fluteGeometry} position={[0, LEG + H / 2, D / 2]}>
+        <meshStandardMaterial map={fluteWood} roughness={0.5} />
+      </mesh>
       {/* Legs */}
       {[-1, 1].flatMap(sx =>
         [-1, 1].map(sz => (
@@ -147,7 +160,7 @@ function Sideboard() {
 
       {/* Framed art leaning on the wall */}
       <group position={[-0.18, LEG + H + 0.03, -D / 2 + 0.06]} rotation={[-0.08, 0, 0]}>
-        <mesh position={[0, 0.3, 0]}>
+        <mesh castShadow position={[0, 0.3, 0]}>
           <boxGeometry args={[0.46, 0.6, 0.025]} />
           <meshStandardMaterial color='#c9a77c' roughness={0.6} />
         </mesh>
@@ -159,7 +172,7 @@ function Sideboard() {
 
       {/* Amber glass vase with a few green sprigs */}
       <group position={[0.32, LEG + H + 0.03, 0.02]}>
-        <mesh position={[0, 0.1, 0]}>
+        <mesh castShadow position={[0, 0.1, 0]}>
           <sphereGeometry args={[0.085, 24, 16]} />
           <meshPhysicalMaterial color='#8a4f22' roughness={0.15} transmission={0.4} thickness={0.05} transparent opacity={0.85} />
         </mesh>
@@ -180,6 +193,15 @@ function Sideboard() {
 }
 
 // ---------- Olive tree ----------
+let leafGeometry: BufferGeometry | null = null
+/** One leaf shape shared by every leaf in the room (tiny, never disposed). */
+function getLeafGeometry() {
+  leafGeometry ??= createOliveLeafGeometry()
+  return leafGeometry
+}
+
+const LEAF_COLOURS = ['#4f5d38', '#66744a', '#7c8862']
+
 function Leaves({
   count,
   seed,
@@ -197,32 +219,68 @@ function Leaves({
   useLayoutEffect(() => {
     const mesh = ref.current
     if (!mesh) return
-    const rnd = random(seed)
-    const dummy = new Object3D()
+    const shrink = new Matrix4().makeScale(scale, scale, scale)
+    const rnd = random(seed + 1000)
     const color = new Color()
-    for (let i = 0; i < count; i++) {
-      // Gaussian-ish cloud of leaves around the branch tip
-      const g = () => (rnd() + rnd() + rnd() - 1.5) / 1.5
-      dummy.position.set(center[0] + g() * spread[0], center[1] + g() * spread[1], center[2] + g() * spread[2])
-      dummy.rotation.set(rnd() * Math.PI, rnd() * Math.PI, rnd() * Math.PI)
-      // Olive leaf: about 5 cm long, 1.2 cm wide, very thin
-      const s = (0.8 + rnd() * 0.5) * scale
-      dummy.scale.set(0.012 * s, 0.004 * s, 0.05 * s)
-      dummy.updateMatrix()
-      mesh.setMatrixAt(i, dummy.matrix)
-      color.set(rnd() > 0.5 ? '#76845c' : '#8a9670').offsetHSL(0, 0, (rnd() - 0.5) * 0.06)
+    scatterCrown(seed, count, center, spread).forEach((matrix, i) => {
+      mesh.setMatrixAt(i, matrix.multiply(shrink))
+      color.set(LEAF_COLOURS[Math.floor(rnd() * LEAF_COLOURS.length)]).offsetHSL(0, 0, (rnd() - 0.5) * 0.05)
       mesh.setColorAt(i, color)
-    }
+    })
     mesh.instanceMatrix.needsUpdate = true
     if (mesh.instanceColor) mesh.instanceColor.needsUpdate = true
+    mesh.computeBoundingSphere()
   }, [count, seed, center, spread, scale])
   return (
-    <instancedMesh ref={ref} args={[undefined, undefined, count]}>
-      {/* A long thin leaf: squashed, stretched sphere */}
-      <sphereGeometry args={[1, 6, 4]} />
-      <meshStandardMaterial roughness={0.8} />
+    <instancedMesh ref={ref} args={[getLeafGeometry(), undefined, count]} castShadow>
+      <meshStandardMaterial roughness={0.7} side={DoubleSide} />
     </instancedMesh>
   )
+}
+
+/** A tapered wooden limb from `from` to `to` (tree-local metres). */
+function Limb({ from, to, r0, r1 }: { from: [number, number, number]; to: [number, number, number]; r0: number; r1: number }) {
+  const { position, quaternion, length } = useMemo(() => {
+    const a = new Vector3(...from)
+    const b = new Vector3(...to)
+    const dir = b.clone().sub(a)
+    return {
+      position: a.clone().add(b).multiplyScalar(0.5),
+      quaternion: new Quaternion().setFromUnitVectors(new Vector3(0, 1, 0), dir.clone().normalize()),
+      length: dir.length(),
+    }
+  }, [from, to])
+  return (
+    <mesh castShadow position={position} quaternion={quaternion}>
+      <cylinderGeometry args={[r1, r0, length, 8]} />
+      <meshStandardMaterial color='#5c4632' roughness={0.9} />
+    </mesh>
+  )
+}
+
+/** Trunk points: up from the soil with a gentle bend. */
+const TRUNK: [number, number, number][] = [
+  [0, 0.53, 0],
+  [0.03, 1.2, 0.01],
+  [-0.02, 1.95, 0],
+]
+/** Where each crown sits (tree-local metres) and its size. */
+const CROWNS: { tip: [number, number, number]; spread: [number, number, number] }[] = [
+  { tip: [-0.35, 1.75, 0.05], spread: [0.32, 0.26, 0.22] },
+  { tip: [0.3, 1.95, -0.05], spread: [0.32, 0.26, 0.22] },
+  { tip: [-0.2, 2.25, 0.1], spread: [0.32, 0.26, 0.22] },
+  { tip: [0.18, 2.4, 0.05], spread: [0.3, 0.24, 0.22] },
+  { tip: [0.02, 2.6, 0], spread: [0.28, 0.22, 0.2] },
+  { tip: [-0.45, 1.45, 0.12], spread: [0.26, 0.2, 0.2] },
+  { tip: [0.42, 1.6, -0.1], spread: [0.26, 0.2, 0.2] },
+]
+
+/** The trunk point a branch to `tip` starts from: about half a metre lower, on the trunk. */
+function branchStart(tip: [number, number, number]): [number, number, number] {
+  const y = Math.min(1.9, Math.max(1.05, tip[1] - 0.55))
+  const [a, b] = y < TRUNK[1][1] ? [TRUNK[0], TRUNK[1]] : [TRUNK[1], TRUNK[2]]
+  const t = (y - a[1]) / (b[1] - a[1])
+  return [a[0] + (b[0] - a[0]) * t, y, a[2] + (b[2] - a[2]) * t]
 }
 
 function OliveTree() {
@@ -240,69 +298,94 @@ function OliveTree() {
     []
   )
   const { position } = onWall(-38, 0.75)
-  const branches: { tip: [number, number, number]; len: number; rot: [number, number, number] }[] = [
-    { tip: [-0.35, 1.75, 0.05], len: 0.55, rot: [0, 0, 0.7] },
-    { tip: [0.3, 1.95, -0.05], len: 0.5, rot: [0, 0, -0.6] },
-    { tip: [-0.2, 2.25, 0.1], len: 0.45, rot: [0.2, 0, 0.4] },
-    { tip: [0.18, 2.4, 0.05], len: 0.4, rot: [-0.1, 0, -0.35] },
-    { tip: [0.02, 2.6, 0], len: 0.3, rot: [0, 0, 0] },
-  ]
+  const maps = useRoomTextures()
+  const potAlbedo = useTiled(maps.stoneAlbedo, 4, 1.2)
+  const potNormal = useTiled(maps.stoneNormal, 4, 1.2)
   return (
     <group position={position}>
-      <mesh>
+      <mesh castShadow receiveShadow>
         <latheGeometry args={[pot, 40]} />
-        <meshStandardMaterial color='#c6a684' roughness={0.9} />
+        <meshStandardMaterial color='#eadccb' map={potAlbedo} normalMap={potNormal} roughness={0.85} />
       </mesh>
       {/* Soil */}
       <mesh position={[0, 0.53, 0]} rotation={[-Math.PI / 2, 0, 0]}>
         <circleGeometry args={[0.29, 32]} />
         <meshStandardMaterial color='#4a3a2c' roughness={1} />
       </mesh>
-      {/* Trunk */}
-      <mesh position={[0, 0.53 + 0.8, 0]} rotation={[0, 0, 0.04]}>
-        <cylinderGeometry args={[0.022, 0.04, 1.6, 10]} />
-        <meshStandardMaterial color='#5c4632' roughness={0.9} />
-      </mesh>
-      {branches.map((b, i) => (
+      <Limb from={TRUNK[0]} to={TRUNK[1]} r0={0.042} r1={0.032} />
+      <Limb from={TRUNK[1]} to={TRUNK[2]} r0={0.032} r1={0.02} />
+      {CROWNS.map((c, i) => (
         <group key={i}>
-          <mesh position={[b.tip[0] / 2, b.tip[1] - b.len / 2, b.tip[2] / 2]} rotation={b.rot}>
-            <cylinderGeometry args={[0.008, 0.016, b.len, 6]} />
-            <meshStandardMaterial color='#5c4632' roughness={0.9} />
-          </mesh>
-          <Leaves count={230} seed={100 + i} center={b.tip} spread={[0.32, 0.26, 0.22]} scale={1} />
+          <Limb from={branchStart(c.tip)} to={c.tip} r0={0.016} r1={0.007} />
+          <Leaves count={320} seed={100 + i} center={c.tip} spread={c.spread} />
         </group>
       ))}
     </group>
   )
 }
 
+/** Round plaster wall seen from inside, darker at its base, its top and straight behind the mannequin. */
+function useWallGeometry() {
+  const geometry = useMemo(() => {
+    const g = new CylinderGeometry(R, R, WALL_H, 128, 24, true)
+    const p = g.attributes.position
+    const colours = new Float32Array(p.count * 3)
+    for (let i = 0; i < p.count; i++) {
+      const angle = (Math.atan2(p.getX(i), -p.getZ(i)) * 180) / Math.PI
+      const shade = wallShade(angle, p.getY(i) + WALL_H / 2)
+      colours.set([shade, shade, shade], i * 3)
+    }
+    g.setAttribute('color', new Float32BufferAttribute(colours, 3))
+    return g
+  }, [])
+  useEffect(() => () => geometry.dispose(), [geometry])
+  return geometry
+}
+
 export default function FittingRoomStage() {
+  const maps = useRoomTextures()
+  const wall = useWallGeometry()
+  const wallX = wallRepeat(R, TILE_METRES.plaster)
+  const wallY = WALL_H / TILE_METRES.plaster
+  const plaster = useTiled(maps.plasterAlbedo, wallX, wallY)
+  const plasterNormal = useTiled(maps.plasterNormal, wallX, wallY)
+  // The floor disc's UVs span its whole diameter
+  const floorTiles = (2 * (R + 0.2)) / TILE_METRES.oak
+  const oak = useTiled(maps.oakAlbedo, floorTiles, floorTiles)
+  const oakNormal = useTiled(maps.oakNormal, floorTiles, floorTiles)
+  const rug = useTiled(maps.rugAlbedo, 2.6 / TILE_METRES.rug, 1.9 / TILE_METRES.rug)
+  const rugNormal = useTiled(maps.rugNormal, 2.6 / TILE_METRES.rug, 1.9 / TILE_METRES.rug)
   return (
     <group name='fitting-room'>
-      {/* Pale stone floor */}
-      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, Y0 - 0.002, 0]}>
+      {/* Light oak floor, boards running front to back */}
+      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, Y0 - 0.002, 0]} receiveShadow>
         <circleGeometry args={[R + 0.2, 96]} />
-        <meshStandardMaterial color='#d4cdc2' roughness={0.85} />
+        <meshStandardMaterial map={oak} normalMap={oakNormal} roughness={0.6} />
       </mesh>
-      {/* Cream rug under the mannequin */}
-      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, Y0 - 0.0005, 0.35]}>
+      {/* Cream woven rug under the mannequin */}
+      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, Y0 - 0.0005, 0.35]} receiveShadow>
         <planeGeometry args={[2.6, 1.9]} />
-        <meshStandardMaterial color='#ebe5db' roughness={1} />
+        <meshStandardMaterial map={rug} normalMap={rugNormal} roughness={1} />
       </mesh>
 
       {/* Warm plaster wall, seen from inside */}
-      <mesh position={[0, Y0 + WALL_H / 2, 0]}>
-        <cylinderGeometry args={[R, R, WALL_H, 128, 1, true]} />
-        <meshStandardMaterial color='#d8cdbf' roughness={0.97} side={BackSide} />
+      <mesh position={[0, Y0 + WALL_H / 2, 0]} geometry={wall} receiveShadow>
+        <meshStandardMaterial
+          vertexColors
+          map={plaster}
+          normalMap={plasterNormal}
+          normalScale={[0.2, 0.2]}
+          roughness={0.97}
+          side={BackSide}
+        />
       </mesh>
 
       <ArchAlcove />
       <Sideboard />
       <OliveTree />
 
-      {/* Warm window light from the left, plus soft fill */}
-      <pointLight position={[-2.2, Y0 + 2.4, 1.4]} intensity={6} distance={8} decay={1.5} color='#fff0da' />
-      <pointLight position={[1.8, Y0 + 2.2, 0.8]} intensity={2.5} distance={7} decay={1.6} color='#ffe9cf' />
+      {/* Warm window light from the left */}
+      <pointLight position={[-2.6, Y0 + 2.3, 1.2]} intensity={5} distance={8} decay={1.6} color='#ffe8c8' />
     </group>
   )
 }
