@@ -72,8 +72,8 @@ export default function Outfits() {
         outerwear,
         accessories,
       }))
-    } catch (e) {
-      setError(e instanceof Error ? `${e.message} Is the AI service running?` : 'Something went wrong.')
+    } catch {
+      setError("Gaya's style service is not responding right now. Try again in a moment.")
     }
     setBusy(false)
   }
@@ -96,9 +96,12 @@ export default function Outfits() {
       </div>
 
       <Card className='space-y-3'>
-        <textarea rows={2} required aria-required='true' value={event} onChange={e => setEvent(e.target.value)}
+        <label htmlFor='outfit-event' className='block text-sm font-medium'>
+          Where are you going?
+        </label>
+        <textarea id='outfit-event' rows={2} required aria-required='true' value={event} onChange={e => setEvent(e.target.value)}
           placeholder="e.g. friend's wedding, outdoors, evening"
-          className='w-full rounded-lg border border-ink/20 bg-surface p-2 text-sm focus:border-brand focus:outline-none' />
+          className='w-full rounded-lg border border-ink/20 bg-surface p-2 text-sm focus:border-brand' />
         <div className='flex flex-wrap gap-2'>
           {THEMES.map(t => (
             <button key={t} type='button' onClick={() => setEvent(t)}
@@ -152,7 +155,11 @@ export default function Outfits() {
           )}
         </div>
         {ready.length === 0 && !loading && (
-          <p className='text-sm text-muted'>No item is ready yet. Upload items with the AI service running, or press Prepare.</p>
+          <p className='text-sm text-muted'>
+            {missing > 0
+              ? 'Some of your clothes still need a quick scan before Gaya can use them. Press the Prepare button above.'
+              : 'Outfits are built from your own clothes. Add a few to your Wardrobe first.'}
+          </p>
         )}
       </Card>
 

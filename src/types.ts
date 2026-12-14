@@ -30,7 +30,11 @@ export interface BodyProfile {
   shoulder: number
   fit_pref: string
   skin_undertone: 'warm' | 'cool' | 'neutral'
+  /** Depth of the 3D mannequin's skin; missing until body_profiles has the column. */
+  skin_tone?: SkinTone
 }
+
+export type SkinTone = 'light' | 'medium' | 'tan' | 'deep'
 
 export interface SizeChartRow {
   brand: string

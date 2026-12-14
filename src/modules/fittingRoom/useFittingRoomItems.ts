@@ -6,7 +6,7 @@ import { useDemoCatalog } from '../catalog/useDemoCatalog'
 import { useCatalogColors } from '../catalog/useCatalogColors'
 import { DEMO_ITEM_PREFIX, toDemoMeta, toTryOnClothingItem } from '../catalog/demoGarment'
 import type { DemoGarmentMeta } from '../catalog/catalogTypes'
-import { useSelectedMannequinGender } from '../avatar/mannequinGenderStore'
+import { useSelectedMannequinGender } from './mannequinGenderStore'
 
 export type GarmentOrigin = 'wardrobe' | 'demo_catalog' | 'sample'
 

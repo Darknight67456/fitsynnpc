@@ -215,6 +215,11 @@ def main():
     ap.add_argument('--test', type=int, default=3000)
     ap.add_argument('--seed', type=int, default=42)
     ap.add_argument('--fake', action='store_true', help='dry run with fake embeddings (no model needed)')
+    ap.add_argument('--extra-labels', help='JSON from ai/scripts/export_catalog_labels.py (Malaysian wear and other '
+                                           'team catalog photos), used for the category model only')
+    ap.add_argument('--extra-root', help='folder the --extra-labels image paths are relative to (public/demo-catalog)')
+    ap.add_argument('--extra-holdout', type=float, default=0.2,
+                    help='share of the extra photos kept out of training to measure accuracy on them')
     a = ap.parse_args()
     random.seed(a.seed)
     os.makedirs(a.out, exist_ok=True)
@@ -303,6 +308,33 @@ def main():
             yfab.append(fab)
         return np.array(ycat), np.array(ypat), np.array(yfab, dtype=object)
 
+    # Team catalog photos: DeepFashion has no baju kurung or kebaya, so they teach those shapes.
+    extra_train_X, extra_train_y, extra_test_X, extra_test_y = None, None, None, None
+    if a.extra_labels:
+        from PIL import Image
+        with open(a.extra_labels, encoding='utf-8') as f:
+            extra = json.load(f)
+        rng = random.Random(a.seed)
+        rng.shuffle(extra)
+        n_hold = max(1, int(len(extra) * a.extra_holdout))
+        parts = {'test': extra[:n_hold], 'train': extra[n_hold:]}
+        out = {}
+        for part, rows in parts.items():
+            imgs, ys = [], []
+            for r in rows:
+                path = os.path.join(a.extra_root or '.', r['image'])
+                try:
+                    imgs.append(Image.open(path).convert('RGB'))
+                    ys.append(r['category'])
+                except Exception as e:
+                    print(f'  extra photo skipped: {path}: {type(e).__name__}')
+            vecs = np.concatenate([emb.images(imgs[i:i + 64]) for i in range(0, len(imgs), 64)]) if imgs else None
+            out[part] = (vecs, np.array(ys))
+        extra_train_X, extra_train_y = out['train']
+        extra_test_X, extra_test_y = out['test']
+        print(f'extra catalog photos: train {len(extra_train_y)}, held out {len(extra_test_y)}',
+              dict(Counter(extra_train_y)))
+
     print('\nEmbedding training photos (the slow part)...')
     Xtr, ktr = cached_embed('train', chosen['train'])
     print('Embedding test photos...')
@@ -321,7 +353,14 @@ def main():
             print(f'Not enough different labels for {name} (need 2 or more kinds); skipped.')
             continue
         clf = LogisticRegression(max_iter=2000, C=2.0, class_weight='balanced')
-        clf.fit(Xtr[tr], ytr[tr].astype(str))
+        if name == 'category' and extra_train_X is not None:
+            # Same model without the catalog photos, to show what the team's photos add.
+            base = LogisticRegression(max_iter=2000, C=2.0, class_weight='balanced').fit(Xtr[tr], ytr[tr].astype(str))
+            clf.fit(np.concatenate([Xtr[tr], extra_train_X]),
+                    np.concatenate([ytr[tr].astype(str), extra_train_y.astype(str)]))
+        else:
+            base = None
+            clf.fit(Xtr[tr], ytr[tr].astype(str))
         pred = clf.predict(Xte[te])
         truth = yte[te].astype(str)
         entry = {'trained_accuracy': round(float(accuracy_score(truth, pred)), 4),
@@ -332,6 +371,12 @@ def main():
             zs = softmax_pred(Xte[te], tv, list(prompts))
             entry['zero_shot_accuracy'] = round(float(accuracy_score(truth, zs)), 4)
             entry['zero_shot_macro_f1'] = round(float(f1_score(truth, zs, average='macro')), 4)
+        if base is not None and extra_test_X is not None and len(extra_test_y):
+            entry['catalog_holdout'] = {
+                'n': int(len(extra_test_y)),
+                'deepfashion_only_accuracy': round(float(accuracy_score(extra_test_y, base.predict(extra_test_X))), 4),
+                'with_catalog_accuracy': round(float(accuracy_score(extra_test_y, clf.predict(extra_test_X))), 4),
+            }
         report[name] = entry
         models[name] = clf
         print(f'{name:9s}', entry)

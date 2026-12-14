@@ -25,6 +25,18 @@ SCHEME_REASON = {
     'multicolor': 'Several unrelated bright colors at once. Try keeping one bright color and making the rest neutral.',
 }
 
+SCHEME_REASON_MS = {
+    'neutral': 'Semua warna neutral, jadi mudah dipadankan dengan hampir apa sahaja.',
+    'accent': 'Satu warna di atas asas neutral: ringkas dan sukar tersilap.',
+    'monochromatic': 'Satu keluarga warna dalam rona berbeza: gaya tenang dan sekata.',
+    'analogous': 'Warna bersebelahan pada roda warna bergabung dengan lembut.',
+    'complementary': 'Warna bertentangan pada roda warna saling menonjolkan satu sama lain.',
+    'split-complementary': 'Satu warna utama dengan dua warna di sebelah lawannya: meriah tetapi masih seimbang.',
+    'triadic': 'Tiga warna yang jaraknya sama: ceria. Lebih menjadi jika satu warna yang menonjol.',
+    'contrasting': 'Warna yang agak jauh pada roda warna: lebih kontras, kurang harmoni. Lebih menjadi jika satu warna dilembutkan.',
+    'multicolor': 'Beberapa warna terang yang tidak berkaitan. Cuba kekalkan satu warna terang dan jadikan yang lain neutral.',
+}
+
 
 def _rgb(hex_color):
     h = hex_color.lstrip('#')
@@ -57,6 +69,36 @@ def is_neutral(hex_color):
     if 195 <= h <= 255 and l < 0.28:                  # navy and very dark blue
         return True
     return False
+
+
+def color_family(hex_color):
+    """Map a hex colour to a fashion colour-family bucket via HSL rules.
+
+    Buckets: black, white, beige, brown, navy, blue, green, red, other.
+    Both sage (#A3B18A) and olive (#6B6B3A) classify as 'green'.
+    """
+    if not valid_hex(hex_color):
+        return 'other'
+    h, s, l = hls(hex_color)
+    if l <= 0.16:
+        return 'black'
+    if l >= 0.90 and s < 0.28:
+        return 'white'
+    if s < 0.12:
+        if l < 0.24:
+            return 'black'
+        if l >= 0.85:
+            return 'white'
+        return 'other'
+    if 55 <= h <= 170 and s >= 0.12:
+        return 'green'
+    if 185 <= h <= 255:
+        return 'navy' if l < 0.36 else 'blue'
+    if 15 <= h < 55:
+        return 'beige' if l >= 0.62 else 'brown'
+    if h < 15 or h >= 335:
+        return 'red'
+    return 'other'
 
 
 def hue_gap(a, b):
@@ -113,13 +155,20 @@ UNDERTONE_NOTE = {
     True: 'also suits your {u} undertone.',
     False: 'may be less flattering near your face with a {u} undertone.',
 }
+UNDERTONE_NOTE_MS = {
+    True: 'Warna dekat wajah juga sesuai dengan ton kulit {u} anda.',
+    False: 'Warna dekat wajah mungkin kurang menyerlah dengan ton kulit {u} anda.',
+}
+UNDERTONE_NAME_MS = {'warm': 'hangat', 'cool': 'sejuk'}
 
 
-def score_palette(colors, categories=None, undertone=None):
-    """colors: list of hex. categories: same length (optional), used to decide which colors sit near the face."""
+def score_palette(colors, categories=None, undertone=None, lang='en'):
+    """colors: list of hex. categories: same length (optional), used to decide which colors sit near the face.
+    lang='ms' writes the reason in Bahasa Melayu."""
+    ms = lang == 'ms'
     colors = [c for c in colors if valid_hex(c)]
     if not colors:
-        return {'score': 0, 'scheme': 'neutral', 'reason': 'No colors to compare.'}
+        return {'score': 0, 'scheme': 'neutral', 'reason': 'Tiada warna untuk dibandingkan.' if ms else 'No colors to compare.'}
     scheme = scheme_of(colors)
     score = float(SCHEME_BASE[scheme])
     chromatic = [c for c in colors if not is_neutral(c)]
@@ -129,9 +178,9 @@ def score_palette(colors, categories=None, undertone=None):
     sats = [hls(c)[1] for c in chromatic]
     if len(chromatic) >= 2 and sum(sats) / len(sats) > 0.75:
         score -= 8                                      # two loud colors fight
-    reason = SCHEME_REASON[scheme]
+    reason = (SCHEME_REASON_MS if ms else SCHEME_REASON)[scheme]
     if scheme != 'neutral' and chromatic and has_anchor and scheme not in ('contrasting', 'multicolor'):
-        reason += ' A neutral piece keeps it grounded.'
+        reason += ' Satu helai neutral menyeimbangkannya.' if ms else ' A neutral piece keeps it grounded.'
 
     if undertone in ('warm', 'cool'):
         idx = [i for i, c in enumerate(colors) if (categories is None or (i < len(categories) and categories[i] in NEAR_FACE))]
@@ -140,9 +189,9 @@ def score_palette(colors, categories=None, undertone=None):
             f = sum(fits) / len(fits)
             score += 8 * f
             if f >= 0.35:
-                reason += ' The color near your face ' + UNDERTONE_NOTE[True].format(u=undertone)
+                reason += (' ' + UNDERTONE_NOTE_MS[True].format(u=UNDERTONE_NAME_MS[undertone])) if ms else (' The color near your face ' + UNDERTONE_NOTE[True].format(u=undertone))
             elif f <= -0.35:
-                reason += ' The color near your face ' + UNDERTONE_NOTE[False].format(u=undertone)
+                reason += (' ' + UNDERTONE_NOTE_MS[False].format(u=UNDERTONE_NAME_MS[undertone])) if ms else (' The color near your face ' + UNDERTONE_NOTE[False].format(u=undertone))
     return {'score': int(round(max(0, min(100, score)))), 'scheme': scheme, 'reason': reason}
 
 

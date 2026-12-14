@@ -160,7 +160,7 @@ export default function CatalogPreview({ item, onClose, onUseForTryOn }: Props) 
 
             {sleeveRelevant && (
               <label className='block text-xs font-medium'>
-                Sleeve length (used by CatVTON masking)
+                Sleeve length
                 <select
                   className='mt-1 w-full rounded-lg border border-ink/20 bg-surface px-2 py-1.5 text-sm'
                   value={sleeve}
@@ -246,7 +246,7 @@ export default function CatalogPreview({ item, onClose, onUseForTryOn }: Props) 
 
           <div className='space-y-1 border-t border-ink/10 pt-3'>
             <Button className='w-full' onClick={() => onUseForTryOn(item)} disabled={blockReason !== null}>
-              Use in AI Try-On
+              Use in Try-On
             </Button>
             {blockReason && <p className='text-[11px] text-muted'>{blockReason}.</p>}
             {!blockReason && !item.rightsConfirmed && (

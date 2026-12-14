@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState, useSyncExternalStore } from 'react'
+import { fallbackGarmentName } from './catalogLabels'
 import { getReviews, subscribeReviews } from './catalogReview'
 import type { CatalogFile, CatalogItem } from './catalogTypes'
 
@@ -6,15 +7,6 @@ export const DEMO_CATALOG_BASE = `${import.meta.env.BASE_URL}demo-catalog/`
 const EXPECTED_SCHEMA = 'fitsync-demo-catalog/1'
 
 export type CatalogLoadState = 'loading' | 'ready' | 'missing' | 'error'
-
-const CATEGORY_LABEL: Record<string, string> = {
-  top: 'Top',
-  bottom: 'Bottom',
-  outerwear: 'Outerwear',
-  dress: 'Dress',
-  shoes: 'Shoes',
-  accessory: 'Accessory',
-}
 
 /**
  * Loads the local Demo Clothing Catalog (public/demo-catalog/catalog.json)
@@ -66,6 +58,11 @@ export function useDemoCatalog() {
       const confirmedCategory = local?.category ?? raw.review.category
       const category = confirmedCategory ?? raw.suggested.category
       const name = local?.name?.trim() || raw.review.name?.trim() || raw.display_name?.trim() || ''
+      const sleeveLength = local
+        ? local.sleeve_length
+        : raw.review.sleeve_length !== undefined
+          ? raw.review.sleeve_length
+          : raw.suggested.sleeve_length
       return {
         ...raw,
         imageUrl: `${DEMO_CATALOG_BASE}${raw.image}`,
@@ -73,14 +70,9 @@ export function useDemoCatalog() {
         local,
         category,
         categoryConfirmed: confirmedCategory !== null,
-        displayName:
-          name ||
-          `${category ? CATEGORY_LABEL[category] : 'Uncategorized'} · ${raw.origin.label} #${raw.id.slice(0, 6)}`,
-        sleeveLength: local
-          ? local.sleeve_length
-          : raw.review.sleeve_length !== undefined
-            ? raw.review.sleeve_length
-            : raw.suggested.sleeve_length,
+        displayName: name || fallbackGarmentName(category, sleeveLength, raw.suggested.note),
+        named: Boolean(name),
+        sleeveLength,
         status: local?.status ?? raw.review.status,
         rightsConfirmed: local?.rights_confirmed ?? raw.review.rights_confirmed,
         gender: local?.gender ?? raw.review.gender ?? raw.suggested.gender ?? 'unisex',

@@ -55,6 +55,31 @@ const CODE_LABEL: Record<string, string> = {
   draped_garment: 'Draped garment',
 }
 
+const SLEEVE_PREFIX: Record<SleeveLength, string> = {
+  short_sleeve: 'Short-sleeve',
+  long_sleeve: 'Long-sleeve',
+  sleeveless: 'Sleeveless',
+}
+
+/**
+ * A readable name for a catalog photo nobody has named yet: the reviewer's note
+ * ("Knit sweater") when there is one, else what we know of it ("Long-sleeve top").
+ */
+export function fallbackGarmentName(
+  category: Category | null,
+  sleeve: SleeveLength | null,
+  note: string | null
+): string {
+  const n = note?.trim()
+  if (n) return n.charAt(0).toUpperCase() + n.slice(1)
+  if (!category) return 'Unsorted item'
+  const label = CATEGORY_OPTIONS.find(o => o.value === category)?.label ?? codeLabel(category)
+  if (sleeve && (category === 'top' || category === 'outerwear' || category === 'dress')) {
+    return `${SLEEVE_PREFIX[sleeve]} ${label.toLowerCase()}`
+  }
+  return label
+}
+
 /** "smart_casual" → "Smart casual", with the exceptions above. */
 export function codeLabel(code: string): string {
   if (CODE_LABEL[code]) return CODE_LABEL[code]

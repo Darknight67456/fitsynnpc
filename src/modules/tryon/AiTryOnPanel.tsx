@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import Button from '../../components/Button'
 import type { ClothingItem } from '../../types'
 import type { DemoGarmentMeta } from '../catalog/catalogTypes'
@@ -6,9 +6,8 @@ import type { FrontCaptureFn } from '../avatar/Avatar3D'
 import type { GarmentOrigin } from '../fittingRoom/useFittingRoomItems'
 import {
   AiTryOnCancelledError,
-  generateAiTryOn,
   mapCategoryToCatVTON,
-  TRYON_MODE,
+  runServerTryOn,
   type AiTryOnProgress,
   type AiTryOnResponse,
 } from './aiTryOnService'
@@ -29,19 +28,62 @@ interface AiTryOnPanelProps {
   demoMeta: Record<string, DemoGarmentMeta>
   /** Records that the team may use this catalog photo (by catalog id). */
   onConfirmRights: (catalogId: string) => void
-  onCaptureFrontMannequin: FrontCaptureFn
+  /** Optional live capture callback when 3D canvas is mounted. */
+  onCaptureFrontMannequin?: FrontCaptureFn
+  /** Snapshot PNG data URL captured from 3D Studio for mannequin try-on. */
+  mannequinSnapshotUrl?: string | null
+  /** Optional callback to open 3D Studio if no mannequin snapshot exists yet. */
+  onOpen3DStudio?: () => void
+  /** Optional user photo (webcam capture or upload). */
+  capturedPersonPhotoUrl?: string | null
+  /** Optional server-verified capture session_id for server try-on. */
+  sessionId?: string | null
+  /** Active Studio UI language ('en' | 'ms') for bilingual FASHN consent & error messages. */
+  uiLang?: 'en' | 'ms'
+  /** Who is dressed in the studio variant, chosen by the Try-On source switch. */
+  subject?: 'mannequin' | 'human_photo'
+  /**
+   * 'studio': the person is the 3D mannequin or an uploaded / webcam photo (see `subject`).
+   * 'camera': a clean frame from the live camera.
+   */
+  variant?: 'studio' | 'camera'
+  /** Camera only: takes a clean frame from the live camera when no photo was captured yet. */
+  onCapturePerson?: () => Promise<string>
+  /** False while there is nothing to send yet (camera off). */
+  captureReady?: boolean
+  /** Camera only: bumped when the user asks for a realistic fit from the photo preview. */
+  generateRequest?: number
   /** Height classes shared with the 3D preview so both views frame the outfit the same way. */
   frameClassName: string
 }
 
-const STAGE_TEXT: Record<AiTryOnProgress | 'capturing', string> = {
-  capturing: 'Taking a front photo of your mannequin…',
-  preparing: 'Preparing the garment photo…',
-  queued: 'Waiting for a GPU. The first run after a quiet spell can take a few minutes.',
-  running: 'Dressing the mannequin…',
+const QUEUED_TEXT = 'Waiting in the FASHN.ai queue…'
+
+const STAGE_TEXT: Record<'studio' | 'camera', Record<AiTryOnProgress | 'capturing', string>> = {
+  studio: {
+    capturing: 'Preparing subject photo…',
+    preparing: 'Preparing the garment photo…',
+    queued: QUEUED_TEXT,
+    running: 'Generating virtual try-on…',
+  },
+  camera: {
+    capturing: 'Capturing a clean camera frame…',
+    preparing: 'Preparing the garment photo…',
+    queued: QUEUED_TEXT,
+    running: 'Generating the realistic fit…',
+  },
 }
 
-/** Why a worn garment cannot go to CatVTON, or null when it can. */
+/** A short tag that changes when the person photo changes (results are kept per photo). */
+function photoFingerprint(photo: string | null): string {
+  if (!photo) return 'none'
+  let h = 0
+  const step = Math.max(1, Math.floor(photo.length / 4096))
+  for (let i = 0; i < photo.length; i += step) h = (h * 31 + photo.charCodeAt(i)) | 0
+  return `${photo.length.toString(36)}${(h >>> 0).toString(36)}`
+}
+
+/** Why a worn garment cannot go to AI Try-On, or null when it can. */
 function blockReason(item: ClothingItem, origin: GarmentOrigin): string | null {
   if (!mapCategoryToCatVTON(item.category)) return `${item.category} is not part of the AI photo`
   if (origin === 'sample' || !item.image_url) return 'no real photo'
@@ -49,7 +91,7 @@ function blockReason(item: ClothingItem, origin: GarmentOrigin): string | null {
 }
 
 /**
- * The order CatVTON dresses the mannequin, one garment per run: a dress or bottom first,
+ * The order AI Try-On dresses the subject, one garment per run: a dress or bottom first,
  * then the top, and outerwear last so it ends up on the outside.
  */
 function layerOrder(items: ClothingItem[]): ClothingItem[] {
@@ -66,10 +108,33 @@ export default function AiTryOnPanel({
   demoMeta,
   onConfirmRights,
   onCaptureFrontMannequin,
+  mannequinSnapshotUrl = null,
+  onOpen3DStudio,
+  capturedPersonPhotoUrl = null,
+  sessionId = null,
+  uiLang = 'en',
+  subject = 'mannequin',
   frameClassName,
+  variant = 'studio',
+  onCapturePerson,
+  captureReady = true,
+  generateRequest,
 }: AiTryOnPanelProps) {
+  const isCamera = variant === 'camera'
   const [simulateError, setSimulateError] = useState(false)
-  const isLive = TRYON_MODE === 'edge_function'
+  // The error-simulation switch is a developer aid: shown only with ?debug in the URL, never in a demo.
+  const [debug] = useState(() => new URLSearchParams(window.location.search).has('debug'))
+  // Every AI photo (camera, uploaded photo, 3D mannequin) is made by FASHN.ai, after the user's consent.
+  const [fashnConsent, setFashnConsent] = useState(false)
+  // The camera always dresses the real person in front of it; a missing photo falls back to the mannequin.
+  const effectiveSource: 'mannequin' | 'human_photo' = isCamera
+    ? 'human_photo'
+    : subject === 'human_photo' && capturedPersonPhotoUrl
+      ? 'human_photo'
+      : 'mannequin'
+  // "My photo" chosen but nothing uploaded yet: never dress the mannequin in its place.
+  const missingPhoto = !isCamera && subject === 'human_photo' && !capturedPersonPhotoUrl
+  const hasMannequinInput = Boolean(mannequinSnapshotUrl || onCaptureFrontMannequin)
 
   const candidates = useMemo(
     () => garments.map(item => ({ item, origin: originOf(item), reason: blockReason(item, originOf(item)) })),
@@ -77,57 +142,94 @@ export default function AiTryOnPanel({
   )
   const layers = useMemo(() => layerOrder(candidates.filter(c => c.reason === null).map(c => c.item)), [candidates])
   const skipped = candidates.filter(c => c.reason !== null)
-  const key = outfitKey(layers.map(l => l.id))
+  // Results belong to one person photo and one outfit: a new photo starts afresh.
+  const photoTag = useMemo(
+    () => (effectiveSource === 'human_photo' ? photoFingerprint(capturedPersonPhotoUrl) : 'mannequin'),
+    [effectiveSource, capturedPersonPhotoUrl]
+  )
+  const key = `${variant}:fashn:${photoTag}:${outfitKey(layers.map(l => l.id))}`
   const entry = useTryOnEntry(key)
   const working = entry?.status === 'working'
 
-  // Catalog photos in this outfit whose usage rights still need a tick before a live run.
-  const needsRights = isLive
-    ? layers.filter(l => originOf(l) === 'demo_catalog' && !demoMeta[l.id]?.rightsConfirmed)
-    : []
+  // Catalog photos in this outfit whose usage rights still need a tick before they go to FASHN.ai.
+  const needsRights = layers.filter(l => originOf(l) === 'demo_catalog' && !demoMeta[l.id]?.rightsConfirmed)
+
+  async function resolveMannequinImage(): Promise<string> {
+    if (mannequinSnapshotUrl) return mannequinSnapshotUrl
+    // A bare mannequin: the AI dresses it layer by layer, so no rough 3D shapes leak into the photo.
+    if (onCaptureFrontMannequin) return onCaptureFrontMannequin({ bare: true })
+    throw new Error('Capture a mannequin pose in 3D Studio first.')
+  }
 
   async function generate() {
-    if (layers.length === 0) return
-    // Everything below is tied to the outfit as it was when Generate was pressed.
+    if (layers.length === 0 || !fashnConsent) return
     const runKey = key
     const runLayers = layers
     const runName = outfitName
-    // "Generate again" that gets cancelled brings the earlier photo back.
+    const runSource = effectiveSource
     const previous = entry?.status === 'success' ? entry : null
     const controller = startTryOnRun(runKey)
     setTryOnEntry(runKey, { status: 'working', stage: 'capturing' })
 
     try {
-      const hideOuter = runLayers.length > 1 && runLayers[runLayers.length - 1].category === 'outerwear'
-      const captured = await onCaptureFrontMannequin(hideOuter ? { hideCategories: ['outerwear'] } : undefined)
+      let captured: string
+      if (runSource === 'human_photo' && capturedPersonPhotoUrl) {
+        captured = capturedPersonPhotoUrl
+      } else if (isCamera) {
+        if (!onCapturePerson) throw new Error('Start the live camera first, then capture again.')
+        captured = await onCapturePerson()
+      } else {
+        captured = await resolveMannequinImage()
+      }
       let person = captured
       const results: AiTryOnResponse[] = []
       for (const [i, layer] of runLayers.entries()) {
         const category = mapCategoryToCatVTON(layer.category)
         if (!category) continue
-        const meta = demoMeta[layer.id]
         const step = runLayers.length > 1 ? `Step ${i + 1} of ${runLayers.length} · ${layer.name}` : undefined
-        const result = await generateAiTryOn(
+
+        setTryOnEntry(runKey, { status: 'working', stage: 'running', step })
+        if (simulateError) {
+          await new Promise(resolve => setTimeout(resolve, 600))
+          throw new Error('Simulated error: FASHN did not respond. Use Try again to run it again.')
+        }
+        const useSession = i === 0 && runSource === 'human_photo' && Boolean(sessionId)
+        const srv = await runServerTryOn(
           {
-            personImageBase64: person,
-            garmentItem: layer,
-            catvtonCategory: category,
-            maskingStrategy: 'auto',
-            numInferenceSteps: 25,
-            guidanceScale: 2.5,
+            session_id: useSession ? sessionId : null,
+            person_image_base64: useSession ? null : person,
+            garment_item_id: layer.id,
+            provider: 'fashn',
+            mode: 'quality',
             seed: 42,
-            garmentSource: originOf(layer) === 'demo_catalog' ? 'demo_catalog' : 'wardrobe',
-            garmentRightsConfirmed: meta ? meta.rightsConfirmed : true,
-            sleeveLength: meta?.sleeveLength ?? 'auto',
+            user_consent_fashn: fashnConsent,
+            language: uiLang,
           },
-          {
-            simulateError,
-            signal: controller.signal,
-            onProgress: stage => setTryOnEntry(runKey, { status: 'working', stage, step }),
-          }
+          controller.signal
         )
-        results.push(result)
-        person = result.resultImageDataUrl
+        const mapped: AiTryOnResponse = {
+          status: 'success',
+          mode: 'server_api',
+          providerId: srv.provider,
+          cached: srv.cached,
+          fallbackReason: srv.fallback_reason,
+          resultImageDataUrl: srv.result_image_base64,
+          capturedMannequinDataUrl: captured,
+          garmentImageUrl: layer.image_url,
+          garmentName: layer.name,
+          catvtonCategory: category,
+          maskingStrategy: 'auto',
+          metrics: {
+            preprocessingMs: 0,
+            inferenceMs: srv.latency_ms,
+            totalMs: srv.latency_ms,
+            outputResolution: '768x1024',
+          },
+          backendIntegrationNote: srv.disclaimer,
+        }
+        results.push(mapped)
+        // Each garment goes on top of the previous result.
+        person = mapped.resultImageDataUrl
       }
       const last = results[results.length - 1]
       const combined: AiTryOnResponse = {
@@ -136,10 +238,15 @@ export default function AiTryOnPanel({
         garmentName: results.map(r => r.garmentName).join(' + '),
         metrics: { ...last.metrics, totalMs: results.reduce((sum, r) => sum + r.metrics.totalMs, 0) },
       }
-      setTryOnEntry(runKey, { status: 'success', result: combined, layers: results, outfitName: runName })
+      // Photos of real people stay in memory only; the user can still download them on purpose.
+      setTryOnEntry(
+        runKey,
+        { status: 'success', result: combined, layers: results, outfitName: runName },
+        { persist: runSource === 'mannequin' }
+      )
     } catch (err) {
-      if (err instanceof AiTryOnCancelledError) {
-        setTryOnEntry(runKey, previous)
+      if (err instanceof AiTryOnCancelledError || (err instanceof DOMException && err.name === 'AbortError')) {
+        setTryOnEntry(runKey, previous, { persist: runSource === 'mannequin' })
         return
       }
       setTryOnEntry(runKey, {
@@ -158,22 +265,78 @@ export default function AiTryOnPanel({
     if (entry?.status === 'error') setTryOnEntry(key, null)
   }
 
-  const canGenerate = layers.length > 0 && !working && needsRights.length === 0
+  const fashnNeedsConsent = !fashnConsent
+  const missingMannequinPose = !missingPhoto && effectiveSource === 'mannequin' && !hasMannequinInput
+  const canGenerate =
+    layers.length > 0 &&
+    !working &&
+    needsRights.length === 0 &&
+    !fashnNeedsConsent &&
+    !missingPhoto &&
+    !missingMannequinPose &&
+    captureReady
+  const usingCapturedPhoto = isCamera && Boolean(capturedPersonPhotoUrl)
+  const generateLabel = !isCamera
+    ? 'Generate AI photo'
+    : usingCapturedPhoto
+      ? 'Generate Realistic Fit'
+      : 'Capture & Generate Realistic Fit'
+
+  // "Generate Realistic Fit" in the Live Try-On photo preview: a click by the user, never automatic.
+  const sectionRef = useRef<HTMLElement>(null)
+  const requestGenerateRef = useRef<() => void>(() => {})
+  useEffect(() => {
+    requestGenerateRef.current = () => {
+      if (canGenerate) void generate()
+    }
+  })
+  const handledRequestRef = useRef(generateRequest)
+  useEffect(() => {
+    if (!isCamera || generateRequest === undefined || generateRequest === handledRequestRef.current) return
+    handledRequestRef.current = generateRequest
+    sectionRef.current?.scrollIntoView({ block: 'nearest' })
+    // If a photo-rights box still needs a tick, nothing runs; the box is shown right here.
+    requestGenerateRef.current()
+  }, [isCamera, generateRequest])
+
+  // A repeat of the same photo and garment comes back from the server cache at no cost.
+  const providerBadgeText = entry?.status === 'success' && entry.result.cached ? 'FASHN.ai · cached' : 'FASHN.ai'
 
   return (
-    <section className='flex flex-col gap-3' aria-labelledby='ai-photo-heading' data-testid='ai-tryon-panel'>
-      <div className='flex items-center justify-between gap-2'>
-        <h2 id='ai-photo-heading' className='font-semibold'>
-          AI Try-On Photo
+    <section
+      ref={sectionRef}
+      className='flex flex-col gap-3'
+      aria-labelledby={isCamera ? 'camera-photo-heading' : 'ai-photo-heading'}
+      data-testid={isCamera ? 'camera-tryon-panel' : 'ai-tryon-panel'}
+    >
+      <div className='flex flex-wrap items-center justify-between gap-2'>
+        <h2 id={isCamera ? 'camera-photo-heading' : 'ai-photo-heading'} className='font-semibold'>
+          Realistic Fit
         </h2>
         <span
-          className={`rounded-full px-2 py-0.5 text-[11px] font-semibold ${
-            isLive ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-900'
-          }`}
+          data-testid='tryon-provider-badge'
+          className='rounded-full bg-[#1F2A24] px-2.5 py-0.5 text-[11px] font-semibold text-white'
         >
-          {isLive ? 'Live GPU' : 'Preview mode (no GPU)'}
+          {providerBadgeText}
         </span>
       </div>
+
+      {/* Separate off-by-default PDPA consent required before sending user photos to FASHN.ai */}
+      <label className='flex cursor-pointer items-start gap-2 rounded-lg border border-stone-300 bg-stone-50 p-2.5 text-xs text-ink'>
+        <input
+          id='fashn-pdpa-consent'
+          type='checkbox'
+          checked={fashnConsent}
+          disabled={working}
+          onChange={e => setFashnConsent(e.target.checked)}
+          className='mt-0.5 h-4 w-4 shrink-0 accent-[#1F2A24]'
+        />
+        <span>
+          {uiLang === 'ms'
+            ? 'Hantar foto saya ke FASHN.ai untuk cuba pakai (tidak disimpan kekal; ada had harian).'
+            : 'Send my photo to FASHN.ai for the try-on (not stored permanently; a daily limit applies).'}
+        </span>
+      </label>
 
       <div
         className={`relative flex w-full items-center justify-center overflow-hidden rounded-xl border border-ink/10 bg-[#edeae3] p-4 ${frameClassName}`}
@@ -192,7 +355,9 @@ export default function AiTryOnPanel({
           <div className='flex max-w-xs flex-col items-center gap-3 text-center text-sm' role='status' data-testid='ai-tryon-loading'>
             <span className='h-8 w-8 animate-spin rounded-full border-2 border-brand border-t-transparent motion-reduce:animate-none' />
             {entry.step && <span className='font-medium'>{entry.step}</span>}
-            <span className='text-muted'>{STAGE_TEXT[entry.stage]}</span>
+            <span className='text-muted'>
+              {usingCapturedPhoto && entry.stage === 'capturing' ? 'Using your captured photo…' : STAGE_TEXT[variant][entry.stage]}
+            </span>
           </div>
         ) : entry?.status === 'error' ? (
           <div className='flex max-w-xs flex-col items-center gap-3 text-center text-sm' role='alert' data-testid='ai-tryon-error'>
@@ -205,15 +370,55 @@ export default function AiTryOnPanel({
           <p className='max-w-xs text-center text-sm text-muted'>
             Choose a top, bottom, dress or outerwear with a photo to make an AI photo.
           </p>
-        ) : (
+        ) : missingPhoto ? (
+          <p className='max-w-xs text-center text-sm text-muted'>
+            Upload a full-body photo on the left first, or take one in the Webcam tab.
+          </p>
+        ) : missingMannequinPose ? (
           <div className='flex max-w-xs flex-col items-center gap-3 text-center text-sm'>
             <p className='text-muted'>
-              No AI photo for this outfit yet. It turns the mannequin into a realistic picture wearing{' '}
-              <span className='font-medium text-ink'>{outfitName}</span>.
+              Capture a pose from 3D Studio first, or upload a photo of yourself.
             </p>
-            <Button onClick={() => void generate()} disabled={!canGenerate} data-testid='generate-ai-tryon-btn'>
-              Generate AI Photo
+            {onOpen3DStudio && (
+              <Button variant='secondary' onClick={onOpen3DStudio}>
+                Open 3D Studio
+              </Button>
+            )}
+          </div>
+        ) : (
+          <div className='flex max-w-xs flex-col items-center gap-3 text-center text-sm'>
+            {usingCapturedPhoto ? (
+              <p className='text-muted'>
+                Your captured photo (the clean camera frame, without the overlay) is sent with{' '}
+                <span className='font-medium text-ink'>{outfitName}</span> for a realistic photo.
+              </p>
+            ) : isCamera ? (
+              <p className='text-muted'>
+                {captureReady
+                  ? 'Stand still, facing the camera. This takes one clean camera frame (no landmarks, no overlay) and sends it with '
+                  : 'Start the live camera first. Then one clean camera frame is sent with '}
+                <span className='font-medium text-ink'>{outfitName}</span> for a realistic photo.
+              </p>
+            ) : (
+              <p className='text-muted'>
+                No AI photo for this outfit yet. Generate a visual try-on wearing{' '}
+                <span className='font-medium text-ink'>{outfitName}</span>.
+              </p>
+            )}
+            <Button
+              onClick={() => void generate()}
+              disabled={!canGenerate}
+              data-testid={isCamera ? 'capture-generate-btn' : 'generate-ai-tryon-btn'}
+            >
+              {generateLabel}
             </Button>
+            {fashnNeedsConsent && (
+              <p className='text-[11px] text-amber-800'>
+                {uiLang === 'ms'
+                  ? 'Tandakan persetujuan FASHN.ai di atas untuk meneruskan.'
+                  : 'Tick FASHN.ai photo consent above to continue.'}
+              </p>
+            )}
           </div>
         )}
       </div>
@@ -232,7 +437,7 @@ export default function AiTryOnPanel({
           />
           <span>
             The team has the right to use the photo of <span className='font-medium'>{item.name}</span> (owner consent,
-            or our own photo or edit). It is sent to the GPU worker for this photo.
+            or our own photo or edit). It is sent to FASHN.ai for this photo.
           </span>
         </label>
       ))}
@@ -241,7 +446,7 @@ export default function AiTryOnPanel({
         {entry?.status === 'success' && (
           <>
             <Button variant='secondary' onClick={() => void generate()} disabled={!canGenerate}>
-              Generate again
+              {isCamera && !usingCapturedPhoto ? 'Capture again & generate' : 'Generate again'}
             </Button>
             <a
               href={entry.result.resultImageDataUrl}
@@ -257,19 +462,20 @@ export default function AiTryOnPanel({
             Cancel
           </Button>
         )}
-        {import.meta.env.DEV && (
+        {debug && (
           <label className='flex items-center gap-1.5 text-xs text-muted'>
             <input type='checkbox' checked={simulateError} onChange={e => setSimulateError(e.target.checked)} />
-            Simulate an error (dev only)
+            Simulate an error (debug)
           </label>
         )}
       </div>
 
       <p className='text-xs text-muted'>
         {layers.length > 1
-          ? `Dressed in ${layers.length} steps (${layers.map(l => l.name).join(', then ')}), one GPU run each.`
-          : 'One GPU run.'}{' '}
+          ? `Dressed in ${layers.length} steps (${layers.map(l => l.name).join(', then ')}).`
+          : 'Single garment run.'}{' '}
         A visual preview only; it does not show how the garment fits or which size to buy.
+        {effectiveSource === 'human_photo' && ' Your photo is only sent when you press the button and is not saved by FitSync.'}
         {skipped.length > 0 && ` Not in the photo: ${skipped.map(c => `${c.item.name} (${c.reason})`).join(', ')}.`}
         {entry?.status === 'success' && ` Took ${(entry.result.metrics.totalMs / 1000).toFixed(1)} s.`}
       </p>

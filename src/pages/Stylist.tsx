@@ -46,8 +46,8 @@ export default function Stylist() {
         formality: i.formality, formality_levels: i.formality_levels?.length ? i.formality_levels : [i.formality],
         embedding: i.embedding,
       }))))
-    } catch (e) {
-      setError(e instanceof Error ? `${e.message} Is the AI service running?` : 'Something went wrong.')
+    } catch {
+      setError("Gaya's style service is not responding right now. Try again in a moment.")
     }
     setBusy(false)
   }
@@ -67,9 +67,12 @@ export default function Stylist() {
         <SelfieCapture onPhoto={p => { setPhoto(p); setResult(null) }} />
         {preview && <img src={preview} alt='your photo' className='max-h-72 rounded-lg' />}
 
-        <textarea rows={2} required aria-required='true' value={prompt} onChange={e => setPrompt(e.target.value)}
+        <label htmlFor='stylist-question' className='block text-sm font-medium'>
+          Your question
+        </label>
+        <textarea id='stylist-question' rows={2} required aria-required='true' value={prompt} onChange={e => setPrompt(e.target.value)}
           placeholder='Ask anything, e.g. what bottom fits this shirt?'
-          className='w-full rounded-lg border border-ink/20 bg-surface p-2 text-sm focus:border-brand focus:outline-none' />
+          className='w-full rounded-lg border border-ink/20 bg-surface p-2 text-sm focus:border-brand' />
         <div className='flex flex-wrap gap-2'>
           {QUICK.map(q => (
             <button key={q} type='button' onClick={() => setPrompt(q)}
@@ -83,11 +86,13 @@ export default function Stylist() {
           </p>
         )}
         {ready.length === 0 && (
-          <p className='text-sm text-muted'>No wardrobe item is ready for the AI yet. Open Outfits and press Prepare first.</p>
+          <p className='text-sm text-muted'>
+            The stylist picks matching pieces from your Wardrobe. Add a few clothes there first.
+          </p>
         )}
         <p className='text-xs text-muted'>
-          Your photo is sent to the AI service to read the clothes and is not saved. If a Gemini or Claude key is set on
-          the service, your question and a short description of your outfit (not the photo) are sent to that service too.
+          Your photo is only used to read the clothes and is not saved. To write the answer, your question and a short
+          text description of your outfit (not the photo) may be sent to an AI model.
         </p>
       </Card>
 

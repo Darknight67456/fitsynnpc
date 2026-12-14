@@ -1,5 +1,5 @@
 import { useMemo } from 'react'
-import { DoubleSide, Mesh, Vector2 } from 'three'
+import { DoubleSide, Mesh, Vector2, type BufferGeometry } from 'three'
 import { useGLTF } from '@react-three/drei'
 import type { ClothingItem } from '../../types'
 import {
@@ -11,8 +11,12 @@ import {
   type AvatarDimensions,
 } from './avatarMeasurements'
 import { resolveGarmentMaterial } from './garmentMaterials'
+import { garmentDepthOffset } from './garmentDepth'
+import OptionalScenery from './OptionalScenery'
+import { useGarmentMaterial, type GarmentJoints } from './useGarmentMaterial'
 import { computeMannequinMorphWeights, MANNEQUIN_GLB_PATHS } from './mannequinMorphs'
 import { useMannequinGender } from './mannequinGender'
+import { availableShape, dupattaColor, explicitSleeve, garmentShapeFor, twoPieceShape } from './garmentShape'
 
 const SIDES = [-1, 1] as const
 
@@ -22,16 +26,40 @@ interface GarmentMeshProps {
   useGlbProxy?: boolean
 }
 
-function GarmentMaterial({
-  item,
-  polygonOffset = false,
-  offsetFactor = -1,
-}: {
+interface GarmentMaterialProps {
   item: ClothingItem
   polygonOffset?: boolean
   offsetFactor?: number
-}) {
+  /** The GLB garment mesh, for fold scale and hems; null for the procedural garments. */
+  meshName?: string | null
+  geometry?: BufferGeometry | null
+  joints?: GarmentJoints | null
+}
+
+/** The fabric look; the plain colour material while fabric textures load, or if they fail. */
+function GarmentMaterial(props: GarmentMaterialProps) {
+  return (
+    <OptionalScenery fallback={<PlainGarmentMaterial {...props} />}>
+      <FabricGarmentMaterial {...props} />
+    </OptionalScenery>
+  )
+}
+
+function FabricGarmentMaterial({
+  item,
+  polygonOffset = false,
+  offsetFactor = -1,
+  meshName = null,
+  geometry = null,
+  joints = null,
+}: GarmentMaterialProps) {
+  const material = useGarmentMaterial(item, meshName, geometry, joints, { polygonOffset, offsetFactor })
+  return <primitive object={material} attach='material' />
+}
+
+function PlainGarmentMaterial({ item, polygonOffset = false, offsetFactor = -1 }: GarmentMaterialProps) {
   const mat = useMemo(() => resolveGarmentMaterial(item), [item])
+  const depth = garmentDepthOffset(offsetFactor)
 
   return (
     <meshStandardMaterial
@@ -41,166 +69,12 @@ function GarmentMaterial({
       metalness={mat.metalness}
       side={DoubleSide}
       polygonOffset={polygonOffset}
-      polygonOffsetFactor={polygonOffset ? offsetFactor : 0}
-      polygonOffsetUnits={polygonOffset ? offsetFactor : 0}
+      polygonOffsetFactor={polygonOffset ? depth.polygonOffsetFactor : 0}
+      polygonOffsetUnits={polygonOffset ? depth.polygonOffsetUnits : 0}
     />
   )
 }
 
-/**
- * Selects the matching MakeHuman HM08 topology proxy sub-mesh name embedded in
- * `/models/fashion-mannequin.glb` for a given wardrobe item, or null if the item
- * is an external prop accessory (watch, hat, bag).
- */
-/** Sleeve length given explicitly in tags (set for demo catalog garments), or null to guess from the name. */
-function explicitSleeve(item: ClothingItem): 'long' | 'short' | null {
-  const tags = item.tags ?? []
-  if (tags.includes('long-sleeve')) return 'long'
-  if (tags.includes('short-sleeve') || tags.includes('sleeveless')) return 'short'
-  return null
-}
-
-/** Catalog garment types worn as a long-sleeved tunic over a separate lower piece. */
-// Upper and lower mesh for each two-piece outfit. A floor-length dress mesh stands in for
-// a long skirt or sarong; the upper piece is drawn on top of it.
-const TWO_PIECE: Record<string, { upper: string; lower: string }> = {
-  'type:kurta_set': { upper: 'GarmentTopKurung', lower: 'GarmentTrousers' },
-  'type:salwar_kameez': { upper: 'GarmentTopKurung', lower: 'GarmentTrousers' },
-  'type:baju_kurung': { upper: 'GarmentTopKurung', lower: 'GarmentDressMaxi' },
-  'type:kebaya': { upper: 'GarmentTopKurung', lower: 'GarmentDressMaxi' },
-  'type:lehenga': { upper: 'GarmentTopBlouse', lower: 'GarmentDressMaxi' },
-}
-
-function twoPieceShape(
-  item: ClothingItem
-): { upper: string; lower: string; lowerColor: string | null } | null {
-  // Only full outfits; a kebaya sold on its own is a "top" and keeps the normal top shape.
-  if (item.category !== 'dress') return null
-  const tags = item.tags ?? []
-  const tag = tags.find(t => t in TWO_PIECE)
-  if (!tag) return null
-  const lowerColor = tags.find(t => t.startsWith('lower-color:'))?.slice('lower-color:'.length) ?? null
-  return { ...TWO_PIECE[tag], lowerColor }
-}
-
-function resolveHm08ProxyMeshName(item: ClothingItem): string | null {
-  const nameLower = item.name.toLowerCase()
-  const tagsLower = (item.tags ?? []).map(t => t.toLowerCase())
-  const subtypeLower = (item.subtype ?? '').toLowerCase()
-
-  if (item.category === 'top') {
-    const isKurungOrTunic =
-      nameLower.includes('kurung') ||
-      nameLower.includes('tunic') ||
-      tagsLower.includes('traditional')
-    if (isKurungOrTunic) return 'GarmentTopKurung'
-
-    const sleeve = explicitSleeve(item)
-    if (sleeve === 'long') return 'GarmentTopLong'
-    if (sleeve === 'short') return 'GarmentTopTshirt'
-
-    const isLongSleeveTop =
-      nameLower.includes('oxford') ||
-      nameLower.includes('sweater') ||
-      nameLower.includes('hoodie') ||
-      nameLower.includes('cardigan') ||
-      nameLower.includes('long sleeve') ||
-      (nameLower.includes('shirt') && !nameLower.includes('t-shirt')) ||
-      item.season === 'cool'
-    if (isLongSleeveTop) return 'GarmentTopLong'
-
-    const isThreeQuarterBlouse =
-      nameLower.includes('blouse') || item.fabric === 'silk'
-    if (isThreeQuarterBlouse) return 'GarmentTopBlouse'
-
-    return 'GarmentTopTshirt'
-  }
-
-  if (item.category === 'bottom') {
-    if (nameLower.includes('skirt')) {
-      return nameLower.includes('midi') || item.formality >= 3
-        ? 'GarmentSkirtMidi'
-        : 'GarmentSkirtMini'
-    }
-    if (nameLower.includes('short') || tagsLower.includes('sportswear')) {
-      return 'GarmentShorts'
-    }
-    return 'GarmentTrousers'
-  }
-
-  if (item.category === 'dress') {
-    const isMaxiDress =
-      nameLower.includes('evening') ||
-      nameLower.includes('maxi') ||
-      nameLower.includes('gown') ||
-      item.formality >= 5
-    return isMaxiDress ? 'GarmentDressMaxi' : 'GarmentDressMidi'
-  }
-
-  if (item.category === 'outerwear') {
-    if (nameLower.includes('trench') || nameLower.includes('coat')) {
-      return 'GarmentOuterCoat'
-    }
-    if (nameLower.includes('blazer')) {
-      return 'GarmentOuterBlazer'
-    }
-    return 'GarmentOuterJacket'
-  }
-
-  if (item.category === 'shoes') {
-    const tagsLower = (item.tags || []).join(' ').toLowerCase()
-    if (
-      nameLower.includes('heel') ||
-      nameLower.includes('pump') ||
-      nameLower.includes('stiletto') ||
-      nameLower.includes('wedge') ||
-      subtypeLower.includes('heel') ||
-      subtypeLower.includes('pump') ||
-      tagsLower.includes('heel')
-    ) {
-      return 'GarmentShoesHeels'
-    }
-    if (
-      nameLower.includes('sneaker') ||
-      nameLower.includes('trainer') ||
-      nameLower.includes('running') ||
-      nameLower.includes('sport') ||
-      nameLower.includes('canvas') ||
-      nameLower.includes('athletic') ||
-      subtypeLower.includes('sneaker') ||
-      subtypeLower.includes('trainer') ||
-      tagsLower.includes('sneaker') ||
-      tagsLower.includes('sport')
-    ) {
-      return 'GarmentShoesSneakers'
-    }
-    return 'GarmentShoesLoafers'
-  }
-
-  if (item.category === 'accessory') {
-    if (subtypeLower === 'belt' || nameLower.includes('belt')) {
-      return 'GarmentBelt'
-    }
-    const isPropAccessory =
-      subtypeLower === 'watch' ||
-      subtypeLower === 'jewellery' ||
-      nameLower.includes('watch') ||
-      nameLower.includes('bracelet') ||
-      subtypeLower === 'hat' ||
-      nameLower.includes('hat') ||
-      nameLower.includes('cap') ||
-      nameLower.includes('beret') ||
-      subtypeLower === 'bag' ||
-      nameLower.includes('bag') ||
-      nameLower.includes('tote') ||
-      nameLower.includes('clutch') ||
-      nameLower.includes('purse')
-    if (isPropAccessory) return null
-    return 'GarmentShawl'
-  }
-
-  return null
-}
 
 /**
  * Renders an authentic MakeHuman HM08 topology-matched garment proxy sub-mesh
@@ -227,13 +101,12 @@ function Hm08ProxyGarmentMesh({
   )
 
   const geometry = useMemo(() => {
-    let found: Mesh['geometry'] | null = null
+    const meshes = new Map<string, Mesh['geometry']>()
     gltf.scene.traverse(obj => {
-      if ((obj as Mesh).isMesh && obj.name === meshName) {
-        found = (obj as Mesh).geometry
-      }
+      if ((obj as Mesh).isMesh) meshes.set(obj.name, (obj as Mesh).geometry)
     })
-    return found
+    // An older GLB may lack the collar and cardigan variants; use the shape they replace.
+    return meshes.get(availableShape(meshName, new Set(meshes.keys()))) ?? null
   }, [gltf.scene, meshName])
 
   // Apply fit_pref ease as a subtle morph offset on body_mass (+0.15 for loose, -0.08 for slim)
@@ -273,7 +146,14 @@ function Hm08ProxyGarmentMesh({
         castShadow
         receiveShadow
       >
-        <GarmentMaterial item={item} polygonOffset offsetFactor={offsetFactor} />
+        <GarmentMaterial
+          item={item}
+          polygonOffset
+          offsetFactor={offsetFactor}
+          meshName={meshName}
+          geometry={geometry}
+          joints={(gltf.scene.userData.joints as GarmentJoints | undefined) ?? null}
+        />
       </mesh>
 
       {/* Gold buckle accent on HM08 waist belt */}
@@ -307,7 +187,7 @@ export default function GarmentMesh({
   const subtypeLower = (item.subtype ?? '').toLowerCase()
 
   const hm08MeshName = useMemo(
-    () => (useGlbProxy ? resolveHm08ProxyMeshName(item) : null),
+    () => (useGlbProxy ? garmentShapeFor(item) : null),
     [useGlbProxy, item]
   )
 
@@ -478,6 +358,16 @@ export default function GarmentMesh({
         />
         {/* Pushed further forward so the tunic or blouse always covers the skirt's bodice. */}
         <Hm08ProxyGarmentMesh meshName={twoPiece.upper} item={item} dims={dims} offsetFactor={-2} />
+        {/* A sari's front pleats and pallu, or a dupatta (in a lighter shade), lie over both pieces. */}
+        {twoPiece.extra.map(meshName => (
+          <Hm08ProxyGarmentMesh
+            key={meshName}
+            meshName={meshName}
+            item={meshName === 'GarmentDupatta' ? { ...item, color: dupattaColor(item.color) } : item}
+            dims={dims}
+            offsetFactor={-3}
+          />
+        ))}
       </group>
     )
   }

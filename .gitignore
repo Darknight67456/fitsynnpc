@@ -46,3 +46,5 @@ fitsynnpc-main/
 
 # Local backups of the RunPod worker
 runpod-worker/_backup*/
+
+

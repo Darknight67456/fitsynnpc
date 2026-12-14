@@ -103,6 +103,8 @@ export interface CatalogItem extends CatalogItemRaw {
   category: Category | null
   categoryConfirmed: boolean
   displayName: string
+  /** False when displayName is a fallback built from the category, not a name someone gave it. */
+  named: boolean
   sleeveLength: SleeveLength | null
   status: ReviewStatus
   rightsConfirmed: boolean

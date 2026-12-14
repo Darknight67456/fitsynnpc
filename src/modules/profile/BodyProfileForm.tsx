@@ -1,5 +1,5 @@
 import { Input, Select } from '../../components/Field'
-import type { BodyProfile } from '../../types'
+import type { BodyProfile, SkinTone } from '../../types'
 
 type NumberKey = 'height_cm' | 'weight_kg' | 'chest' | 'waist' | 'hips' | 'shoulder'
 
@@ -27,6 +27,13 @@ export default function BodyProfileForm({ profile, onChange }: {
         <option value='warm'>warm</option>
         <option value='cool'>cool</option>
         <option value='neutral'>neutral</option>
+      </Select>
+      <Select label='Skin tone' value={profile.skin_tone ?? 'medium'}
+        onChange={e => onChange({ ...profile, skin_tone: e.target.value as SkinTone })}>
+        <option value='light'>light</option>
+        <option value='medium'>medium</option>
+        <option value='tan'>tan</option>
+        <option value='deep'>deep</option>
       </Select>
       <Select label='Fit preference' value={profile.fit_pref}
         onChange={e => onChange({ ...profile, fit_pref: e.target.value })}>
