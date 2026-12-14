@@ -26,6 +26,7 @@ from pydantic import BaseModel, Field
 import colortheory
 
 from .catalog_store import CatalogItemRecord, catalog_store, map_to_fashn_category
+from .repo_paths import find_repo_root
 from .trend_keywords import TREND_KEYWORDS
 
 CoverType = Literal["catalog", "wardrobe", "illustration", "none"]
@@ -33,7 +34,7 @@ VisualItemSource = Literal["wardrobe", "catalog"]
 
 TREND_VISUAL_CACHE_TTL_SECONDS = 600  # 10 minutes per user
 MAX_TREND_ITEMS = 4
-_REPO_ROOT = Path(__file__).resolve().parents[3]
+_REPO_ROOT = find_repo_root()
 
 
 class TrendVisualItem(BaseModel):

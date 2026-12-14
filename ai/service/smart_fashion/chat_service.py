@@ -29,7 +29,6 @@ import re
 import threading
 import time
 from dataclasses import dataclass, field
-from pathlib import Path
 from typing import Any
 
 import requests
@@ -61,6 +60,7 @@ from .chat_schemas import (
 from .gemini_advisor import GEMINI_MODEL_DEFAULT, _strip_code_fences
 from .schemas import BodyProfileInput
 from .trend_images import clear_trend_visuals_cache, invalidate_user_trend_visuals, resolve_trend_visuals
+from .repo_paths import find_repo_root
 from .trend_radar import match_trends_for_items, trend_store
 
 logger = logging.getLogger("fitsync.gaya")
@@ -68,8 +68,8 @@ logger = logging.getLogger("fitsync.gaya")
 GEMINI_CHAT_TIMEOUT_S = float(os.getenv("GEMINI_CHAT_TIMEOUT_S", "15.0"))
 DEMO_ITEM_PREFIX = "demo-catalog:"
 
-# Repo root relative to ai/service/smart_fashion/chat_service.py
-_REPO_ROOT = Path(__file__).resolve().parents[3]
+# Repo root relative to ai/service/smart_fashion/chat_service.py (or /app in the container)
+_REPO_ROOT = find_repo_root()
 
 
 @dataclass

@@ -20,10 +20,12 @@ import requests
 
 import colortheory
 
+from .repo_paths import find_repo_root
+
 FashnCategory = Literal["tops", "bottoms", "one-pieces", "auto", "none"]
 
 DEMO_ITEM_PREFIX = "demo-catalog:"
-_REPO_ROOT = Path(__file__).resolve().parents[3]
+_REPO_ROOT = find_repo_root()
 
 
 def map_to_fashn_category(
