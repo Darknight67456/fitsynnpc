@@ -187,7 +187,7 @@ export default function Colors() {
       <Card className='space-y-3'>
         <p className='font-semibold'>Your skin undertone</p>
         <p className='text-sm text-muted'>
-          Colors near your face look better or worse depending on your undertone. Take a selfie in daylight and the AI will
+          Colors near your face can look different depending on your undertone. Take a selfie in daylight and the AI will
           guess it, or just choose it yourself.
         </p>
         <SelfieCapture onPhoto={p => void readSelfie(p)} />

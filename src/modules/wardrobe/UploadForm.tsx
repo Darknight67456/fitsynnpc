@@ -3,6 +3,7 @@ import { supabase } from '../../lib/supabase'
 import { useAuth } from '../../lib/auth'
 import Button from '../../components/Button'
 import Card from '../../components/Card'
+import Modal from '../../components/Modal'
 import { detectMainColor, removePhotoBackground } from './photoTools'
 import { embedImage, suggestTags } from '../../lib/ai'
 import TagFields from './TagFields'
@@ -23,6 +24,7 @@ export default function UploadForm({ onSaved, items = [] }: { onSaved: () => voi
   const [similar, setSimilar] = useState<{ item: ClothingItem; similarity: number }[]>([])
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
+  const [duplicate, setDuplicate] = useState<ClothingItem | null>(null)  // item that may already be in the wardrobe
 
   // The picture we show and upload: the cutout if there is one, otherwise the original.
   const shown: Blob | null = cutout ?? file
@@ -58,6 +60,7 @@ export default function UploadForm({ onSaved, items = [] }: { onSaved: () => voi
     setFile(f)
     setCutout(null)
     setError('')
+    setDuplicate(null)
     setSuggested([])
     setSimilar([])
     if (!f) return
@@ -87,11 +90,29 @@ export default function UploadForm({ onSaved, items = [] }: { onSaved: () => voi
     setRemoving(false)
   }
 
-  async function save(e: FormEvent) {
+  // Same name or (when the AI read the photo) a near-identical picture means the user
+  // may be adding a piece twice. Ask before saving instead of silently duplicating it.
+  function duplicateOf(): ClothingItem | null {
+    const name = tags.name.trim().toLowerCase()
+    const byName = name ? items.find(i => i.name.trim().toLowerCase() === name) : null
+    if (byName) return byName
+    return similar.find(s => s.similarity >= 0.97)?.item ?? null
+  }
+
+  function save(e: FormEvent) {
     e.preventDefault()
     if (!user) return
     if (!file || !shown) { setError('Please choose a photo first.'); return }
     if (tags.category === 'accessory' && !tags.subtype) { setError('Choose the type of accessory (bag, watch...).'); return }
+    setError('')
+    const found = duplicateOf()
+    if (found) { setDuplicate(found); return }
+    void persist()
+  }
+
+  async function persist() {
+    if (!user || !file || !shown) return
+    setDuplicate(null)
     setBusy(true)
     setError('')
 
@@ -124,7 +145,10 @@ export default function UploadForm({ onSaved, items = [] }: { onSaved: () => voi
       <form onSubmit={save} className='space-y-4'>
         <div>
           <span className='mb-1 block text-sm font-medium'>1. Photo of the item</span>
-          <input type='file' accept='image/*' onChange={e => void pickPhoto(e.target.files?.[0] ?? null)} />
+          <input type='file' accept='image/*' aria-label='Photo of the item'
+            onChange={e => void pickPhoto(e.target.files?.[0] ?? null)}
+            className='block w-full cursor-pointer rounded-lg text-sm text-muted file:mr-3 file:rounded-lg file:border file:border-ink/30 file:bg-surface file:px-4 file:py-2 file:font-medium file:text-ink hover:file:border-ink hover:file:bg-ink hover:file:text-white' />
+          <p className='mt-1 text-xs text-muted'>Upload one item at a time — one photo per item. Add the next one after this is saved.</p>
         </div>
 
         {shown && (
@@ -143,6 +167,11 @@ export default function UploadForm({ onSaved, items = [] }: { onSaved: () => voi
               )}
               {removing && <span className='text-xs text-muted'>The first time downloads an AI model, so it can take a minute.</span>}
             </div>
+            <p className='text-xs text-muted'>
+              {cutout
+                ? 'This is the cutout: only the clothing, with a transparent background. Press "Use original photo" to save the photo as it was taken instead.'
+                : 'Remove background keeps only the clothing on a transparent background, which makes outfit previews cleaner. Leave it off to save the original photo with its surroundings.'}
+            </p>
           </div>
         )}
 
@@ -173,6 +202,17 @@ export default function UploadForm({ onSaved, items = [] }: { onSaved: () => voi
         {error && <p className='text-sm text-red-600'>{error}</p>}
         <Button disabled={busy || removing}>{busy ? 'Saving...' : 'Add to wardrobe'}</Button>
       </form>
+
+      <Modal open={!!duplicate} title='Possible duplicate' onClose={() => setDuplicate(null)}>
+        <p className='text-sm'>
+          You already have <b>{duplicate?.name}</b> in your wardrobe. Add this one anyway?
+        </p>
+        {duplicate?.image_url && <img src={duplicate.image_url} alt={duplicate.name} className='mt-3 h-28 rounded' />}
+        <div className='mt-4 flex justify-end gap-2'>
+          <Button variant='secondary' onClick={() => setDuplicate(null)}>Cancel</Button>
+          <Button onClick={() => void persist()}>Add anyway</Button>
+        </div>
+      </Modal>
     </Card>
   )
 }

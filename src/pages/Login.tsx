@@ -2,7 +2,7 @@ import { useState, type FormEvent } from 'react'
 import { Navigate } from 'react-router-dom'
 import { useAuth } from '../lib/auth'
 import {
-  friendly, passwordProblem, resendConfirmation, sendReset, signInEmail, signInGoogle, signUpEmail,
+  accountExists, friendly, passwordProblem, resendConfirmation, sendReset, signInEmail, signInGoogle, signUpEmail,
 } from '../lib/authActions'
 import { Input } from '../components/Field'
 import PasswordInput from '../components/PasswordInput'
@@ -22,6 +22,7 @@ export default function Login() {
   const [error, setError] = useState('')
   const [notice, setNotice] = useState('')
   const [needsConfirm, setNeedsConfirm] = useState(false)     // show "resend confirmation email"
+  const [missingAccount, setMissingAccount] = useState(false) // no account for this email yet
   const [busy, setBusy] = useState(false)
 
   if (!loading && user) return <Navigate to='/' replace />    // already logged in (also after coming back from Google)
@@ -31,6 +32,7 @@ export default function Login() {
     setError('')
     setNotice('')
     setNeedsConfirm(false)
+    setMissingAccount(false)
     setPassword('')
     setConfirm('')
   }
@@ -40,6 +42,7 @@ export default function Login() {
     setError('')
     setNotice('')
     setNeedsConfirm(false)
+    setMissingAccount(false)
     const cleanEmail = email.trim()
 
     if (mode === 'signup') {
@@ -53,8 +56,19 @@ export default function Login() {
       if (mode === 'login') {
         const { error } = await signInEmail(cleanEmail, password)
         if (error) {
-          setError(friendly(error.message))
-          setNeedsConfirm(error.message.toLowerCase().includes('not confirmed'))
+          // Supabase returns the same "invalid credentials" message for a missing account
+          // and a wrong password. Ask the database which one it is, so we can point new
+          // users to sign-up instead of leaving them guessing.
+          const noAccount = error.message.toLowerCase().includes('invalid login credentials')
+            ? await accountExists(cleanEmail) === false
+            : false
+          if (noAccount) {
+            setError('No account found for this email. Create one to get started.')
+            setMissingAccount(true)
+          } else {
+            setError(friendly(error.message))
+            setNeedsConfirm(error.message.toLowerCase().includes('not confirmed'))
+          }
         }
         // on success the auth listener sets the user and this page redirects
       } else if (mode === 'signup') {
@@ -131,6 +145,14 @@ export default function Login() {
           )}
 
           {error && <p role='alert' className='text-sm text-red-600'>{error}</p>}
+          {missingAccount && (
+            <div role='status' className='rounded-lg bg-brand/10 p-3 text-sm'>
+              <p>There is no account for <b>{email.trim()}</b> yet.</p>
+              <button type='button' className='mt-1 font-semibold underline' onClick={() => go('signup')}>
+                Create an account with this email
+              </button>
+            </div>
+          )}
           {notice && <p role='status' className='rounded-lg bg-brand/10 p-2 text-sm'>{notice}</p>}
           {needsConfirm && email.trim() && (
             <button type='button' className='text-sm underline' onClick={() => void resend()}>Resend the confirmation email</button>

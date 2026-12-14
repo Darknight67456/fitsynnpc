@@ -134,8 +134,8 @@ export default function Outfits() {
                 return (
                   <button key={t.value} type='button' aria-pressed={on} title={t.hint}
                     onClick={() => setAccessories(on ? accessories.filter(x => x !== t.value) : [...accessories, t.value])}
-                    className={`rounded-full border px-3 py-1 text-sm ${
-                      on ? 'border-brand bg-brand text-white' : 'border-ink/20 bg-surface hover:bg-ink/5'} ${have === 0 && !on ? 'opacity-50' : ''}`}>
+                    className={`rounded-full border px-3 py-1 text-sm transition ${
+                      on ? 'border-ink bg-ink text-white' : 'border-ink bg-surface text-ink hover:bg-ink hover:text-white'}`}>
                     {t.label} ({have})
                   </button>
                 )

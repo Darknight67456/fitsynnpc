@@ -4,7 +4,7 @@ import { supabase } from '../lib/supabase'
 import { useWardrobe } from '../modules/wardrobe/useWardrobe'
 import { COLOR_NAMES, colorName } from '../modules/wardrobe/colorFamily'
 import { applyFilters, filtersActive, NO_FILTERS, type Filters } from '../modules/wardrobe/wardrobeFilters'
-import { ACCESSORY_TYPES, ALL_PATTERNS, CATEGORIES, SEASONS, labelOf, occasionText } from '../modules/wardrobe/options'
+import { ACCESSORY_TYPES, ALL_PATTERNS, CATEGORIES, SEASONS, labelOf, occasionText, patternsInUse } from '../modules/wardrobe/options'
 import UploadForm from '../modules/wardrobe/UploadForm'
 import EditModal from '../modules/wardrobe/EditModal'
 import WearModal from '../modules/wardrobe/WearModal'
@@ -32,6 +32,7 @@ export default function Wardrobe() {
   const set = <K extends keyof Filters>(k: K, v: Filters[K]) => setFilters(f => ({ ...f, [k]: v }))
 
   const shown = useMemo(() => applyFilters(items, filters), [items, filters])
+  const patternOptions = useMemo(() => patternsInUse(items), [items])   // same list the add/edit form uses
   const count = (cat: string) => items.filter(i => i.category === cat).length
 
   async function remove(item: ClothingItem) {
@@ -76,7 +77,7 @@ export default function Wardrobe() {
           </Select>
           <Select value={filters.pattern} onChange={e => set('pattern', e.target.value)} aria-label='Pattern'>
             <option value='all'>Any pattern</option>
-            {ALL_PATTERNS.map(o => <option key={o.value} value={o.value}>{o.label}</option>)}
+            {patternOptions.map(o => <option key={o.value} value={o.value}>{o.label}</option>)}
           </Select>
           <Select value={filters.sort} onChange={e => set('sort', e.target.value as Filters['sort'])} aria-label='Sort'>
             <option value='newest'>Newest first</option>
@@ -131,7 +132,7 @@ export default function Wardrobe() {
                 <span className='rounded-full bg-ink/5 px-2 py-0.5'>{occasionText(item.formality_levels, item.formality)}</span>
               </div>
               <p className='text-xs text-muted'>
-                {item.pattern}{item.fabric ? ` · ${item.fabric}` : ''} · worn {item.wear_count}x · {lastWornText(item.last_worn_at)}
+                {labelOf(ALL_PATTERNS, item.pattern) || item.pattern}{item.fabric ? ` · ${item.fabric}` : ''} · worn {item.wear_count}x · {lastWornText(item.last_worn_at)}
               </p>
               <Button variant='secondary' className='w-full !py-1' onClick={() => setLogging(item)}>Log when worn</Button>
               <div className='flex gap-3'>

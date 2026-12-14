@@ -52,9 +52,17 @@ export const patternsFor = (category: string): Option[] => PATTERNS_BY_CATEGORY[
 export const materialsFor = (category: string): Option[] => FABRICS_BY_CATEGORY[category] ?? FABRICS_BY_CATEGORY.top
 export const materialLabel = (category: string) => (category === 'shoes' || category === 'accessory' ? 'Material' : 'Fabric')
 
-// For the filter: every pattern that exists, once.
+// One canonical pattern list, used BOTH by the search filter and by the add/edit tags form,
+// so a pattern picked when saving an item is offered with the exact same label when filtering.
 export const ALL_PATTERNS: Option[] = Object.values(PATTERNS_BY_CATEGORY).flat()
   .filter((p, i, all) => all.findIndex(x => x.value === p.value) === i)
+
+/** ALL_PATTERNS plus any custom pattern already saved in the wardrobe, so every item
+ *  can be found by the pattern shown on its card. */
+export function patternsInUse(items: { pattern: string }[]): Option[] {
+  const custom = [...new Set(items.map(i => i.pattern).filter(p => p && !ALL_PATTERNS.some(o => o.value === p)))]
+  return [...ALL_PATTERNS, ...custom.map(p => o(p, p))]
+}
 
 /** What to pre-select when the category changes. */
 export const defaultsFor = (category: string) => ({
