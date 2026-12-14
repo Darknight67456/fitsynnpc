@@ -26,6 +26,8 @@ FashnCategory = Literal["tops", "bottoms", "one-pieces", "auto", "none"]
 
 DEMO_ITEM_PREFIX = "demo-catalog:"
 _REPO_ROOT = find_repo_root()
+# The Cloud Run image carries the catalog JSON but not its images; the web app publishes them.
+PUBLIC_ASSET_BASE = os.getenv("FITSYNC_PUBLIC_ASSET_BASE", "https://fitsync-group8.netlify.app").rstrip("/")
 
 
 def map_to_fashn_category(
@@ -417,6 +419,13 @@ class CatalogStore:
             disk = _REPO_ROOT / "public" / rel
             if disk.exists():
                 return disk.read_bytes()
+            # Cloud Run keeps only the catalog JSON; fetch the published image from the site.
+            try:
+                r = requests.get(f"{PUBLIC_ASSET_BASE}{item.image_path}", timeout=8)
+                if r.status_code == 200:
+                    return r.content
+            except Exception:
+                pass
         disk = Path(item.image_path)
         if disk.exists() and disk.is_file():
             return disk.read_bytes()

@@ -9,13 +9,20 @@ from __future__ import annotations
 
 from pathlib import Path
 
-_MARKERS = ("catalog-review", "public/demo-catalog", "public/trends")
+_ROOT_MARKERS = ("catalog-review", "public/demo-catalog", "public/trends")
+_DATA_MARKERS = ("data/catalog-review", "data/public/demo-catalog")
 
 
 def find_repo_root() -> Path:
     here = Path(__file__).resolve()
-    for parent in here.parents:
-        if any((parent / marker).exists() for marker in _MARKERS):
+    parents = list(here.parents)
+    # A local checkout keeps the data at the repository root.
+    for parent in parents:
+        if any((parent / marker).exists() for marker in _ROOT_MARKERS):
             return parent
-    # Container layout: /app/smart_fashion/... -> /app
+    # The Cloud Run image copies service/ to /app and the catalog JSONs to /app/data.
+    for parent in parents:
+        if any((parent / marker).exists() for marker in _DATA_MARKERS):
+            return parent / "data"
+    # Fallback for an image without the data: optional local files simply do not exist.
     return here.parents[1]
