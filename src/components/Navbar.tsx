@@ -9,6 +9,7 @@ const LINKS = [
   { to: '/outfits', label: 'Outfits' },
   { to: '/stylist', label: 'Stylist' },
   { to: '/colors', label: 'Colors' },
+  { to: '/insights', label: 'Insights' },
   { to: '/visualizer', label: 'Try-on' },
   { to: '/size', label: 'Size' },
 ]
