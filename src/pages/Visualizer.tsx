@@ -16,7 +16,6 @@ import type { FashionAnalysisResponse } from '../modules/fashionAnalysis/fashion
 import OutfitAnalysisPanel from '../modules/fashionAnalysis/OutfitAnalysisPanel'
 import GayaLauncher from '../modules/fashionChat/GayaLauncher'
 import OutfitChatBox from '../modules/fashionChat/OutfitChatBox'
-import TrendRadarCard from '../modules/fashionChat/TrendRadarCard'
 import type { TrendVisualItem } from '../modules/fashionChat/chatService'
 import {
   GAYA_STRINGS,
@@ -52,7 +51,6 @@ const STUDIO_TABS: { id: StudioMode; label: string }[] = [
   { id: 'camera', label: 'Webcam' },
   { id: 'analysis', label: 'Analysis' },
 ]
-
 
 const TRYON_SOURCES: { id: TryOnSource; label: string }[] = [
   { id: 'camera', label: 'Live camera' },
@@ -295,10 +293,6 @@ export default function Visualizer() {
   )
 
   const gayaUiLang = resolveUiLang(gayaLangPref, lastReplyLang)
-  // Trend Radar on Try-On so users can spot a Malaysia trend and try it on right away.
-  // Occasion defaults to general (no guessing from missing data).
-  const trendOccasion = null
-  const showTrendRadar = studioMode === 'tryon'
 
   const handleLangPrefChange = useCallback((pref: GayaLangPref) => {
     setGayaLangPref(pref)
@@ -713,19 +707,6 @@ export default function Visualizer() {
             />
           </Card>
         </div>
-      )}
-
-      {/* Malaysian Trend Radar — only on Try-On (mannequin / live camera) so the trend can be tried on right away. */}
-      {showTrendRadar && (
-        <TrendRadarCard
-          key={gayaUiLang}
-          lang={gayaUiLang}
-          occasion={trendOccasion}
-          onSelectKeyword={handleSelectTrendKeyword}
-          onTryOnItem={handleTryOnTrendItem}
-          onSaveItem={handleSaveTrendItem}
-          onAskGayaPrompt={handleAskGayaPrompt}
-        />
       )}
 
       {/* MODE 3: WEBCAM (live position tips, auto capture, outfit analysis) */}
