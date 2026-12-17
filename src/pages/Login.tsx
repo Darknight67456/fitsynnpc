@@ -8,6 +8,7 @@ import { Input } from '../components/Field'
 import PasswordInput from '../components/PasswordInput'
 import Button from '../components/Button'
 import Card from '../components/Card'
+import BrandLogo from '../components/BrandLogo'
 
 type Mode = 'login' | 'signup' | 'forgot'
 
@@ -108,7 +109,8 @@ export default function Login() {
 
   return (
     <div className='mx-auto mt-12 max-w-sm space-y-4 p-4'>
-      <h1 className='text-center text-3xl font-bold text-brand'>FitSync</h1>
+      <h1 className='sr-only'>FitSync</h1>
+      <BrandLogo className='mx-auto h-24 w-24 rounded-2xl' />
       <p className='text-center text-sm text-muted'>Plan outfits from the clothes you already own.</p>
       <Card className='space-y-4'>
         <h2 className='text-xl font-bold'>{TITLE[mode]}</h2>
