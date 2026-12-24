@@ -9,6 +9,7 @@ import PersonPhotoInput from '../modules/fittingRoom/PersonPhotoInput'
 import GarmentPicker, { type GarmentSource, type GarmentSourceId } from '../modules/fittingRoom/GarmentPicker'
 import { useFittingRoomItems } from '../modules/fittingRoom/useFittingRoomItems'
 import { useSavedLooks } from '../modules/fittingRoom/useSavedLooks'
+import { tryOnWardrobeItems } from '../modules/fittingRoom/tryOnWardrobe'
 import { setRightsConfirmed } from '../modules/catalog/catalogReview'
 import { DEMO_ITEM_PREFIX } from '../modules/catalog/demoGarment'
 import { CATEGORY_OPTIONS } from '../modules/catalog/catalogLabels'
@@ -163,11 +164,13 @@ export default function Visualizer() {
     setMessage(
       missing === 0
         ? ''
-        : found === 0
-          ? 'Those clothes are no longer available.'
-          : `${missing} item${missing > 1 ? 's are' : ' is'} no longer available and was left out.`
+        : wardrobe.error
+          ? 'Some clothes could not be loaded. Check your connection, then reload the page.'
+          : found === 0
+            ? 'Those clothes are no longer available.'
+            : `${missing} item${missing > 1 ? 's are' : ' is'} no longer available and was left out.`
     )
-  }, [ready, demoGarmentParam, itemsParam, requestedIds, byId])
+  }, [ready, demoGarmentParam, itemsParam, requestedIds, byId, wardrobe.error])
 
   // Look each garment up again so it picks up details that arrive later, such as the color
   // read from a catalog photo after the garment was put on (otherwise it stays placeholder grey).
@@ -202,10 +205,13 @@ export default function Visualizer() {
 
   // The catalog tab only shows while it is loading or has clothes; otherwise My Wardrobe is the list.
   const hasCatalog = demoCatalog.state === 'loading' || demoCatalog.items.length > 0
+  const wardrobeForTryOn = useMemo(() => tryOnWardrobeItems(wardrobe.items), [wardrobe.items])
 
   function openPicker() {
-    // Catalog first when the wardrobe is empty, otherwise the user's own clothes.
-    setPickerSource(prev => prev ?? (wardrobe.items.length === 0 && hasCatalog ? 'catalog' : 'wardrobe'))
+    // Catalog first when the wardrobe has nothing to try on, otherwise the user's own clothes.
+    // A wardrobe that failed to load opens too, so its message is seen.
+    const nothingToTryOn = wardrobeForTryOn.length === 0 && !wardrobe.error
+    setPickerSource(prev => prev ?? (nothingToTryOn && hasCatalog ? 'catalog' : 'wardrobe'))
     setPickerOpen(true)
   }
 
@@ -794,11 +800,19 @@ export default function Visualizer() {
             {
               id: 'wardrobe',
               label: 'My Wardrobe',
-              items: wardrobe.items,
+              items: wardrobeForTryOn,
               loading: wardrobe.loading,
+              error: wardrobe.error && (
+                <>
+                  <p>Your wardrobe could not be loaded. Check your connection and try again.</p>
+                  <Button variant='secondary' className='mt-3 text-ink' onClick={wardrobe.reload}>
+                    Try again
+                  </Button>
+                </>
+              ),
               empty: (
                 <>
-                  Your wardrobe is empty.{' '}
+                  Your wardrobe has no tops, bottoms or one-pieces yet.{' '}
                   <Link to='/' className='font-medium text-brand underline'>
                     Add your clothes
                   </Link>{' '}

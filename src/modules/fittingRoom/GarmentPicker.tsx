@@ -8,6 +8,8 @@ export interface GarmentSource {
   label: string
   items: ClothingItem[]
   loading?: boolean
+  /** Shown instead of `empty` when the items could not be loaded. */
+  error?: ReactNode
   /** Shown when the source has no items at all. */
   empty: ReactNode
   /** Small print under the tabs, e.g. where these items come from. */
@@ -17,7 +19,7 @@ export interface GarmentSource {
 const CATEGORIES: { value: Category; label: string }[] = [
   { value: 'top', label: 'Tops' },
   { value: 'bottom', label: 'Bottoms' },
-  { value: 'dress', label: 'Dresses' },
+  { value: 'dress', label: 'One-piece' },
   { value: 'outerwear', label: 'Outerwear' },
   { value: 'shoes', label: 'Shoes' },
   { value: 'accessory', label: 'Accessories' },
@@ -81,7 +83,7 @@ export default function GarmentPicker({
             }`}
           >
             {s.label}
-            {!s.loading && <span className='ml-1 text-xs opacity-75'>{s.items.length}</span>}
+            {!s.loading && !s.error && <span className='ml-1 text-xs opacity-75'>{s.items.length}</span>}
           </button>
         ))}
       </div>
@@ -110,6 +112,10 @@ export default function GarmentPicker({
           {Array.from({ length: 8 }, (_, i) => (
             <div key={i} className='aspect-[3/4] animate-pulse rounded-lg bg-ink/5' />
           ))}
+        </div>
+      ) : source.error ? (
+        <div role='alert' className='rounded-lg border border-ink/20 p-4 text-sm text-red-600'>
+          {source.error}
         </div>
       ) : source.items.length === 0 ? (
         <div className='rounded-lg border border-dashed border-ink/20 p-4 text-sm text-muted'>{source.empty}</div>

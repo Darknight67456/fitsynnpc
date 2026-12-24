@@ -38,7 +38,7 @@
       "review": {
         "status": "pending",
         "category": "top",
-        "name": null,
+        "name": "Charcoal Varsity Graphic T-Shirt",
         "rights_confirmed": false,
         "sleeve_length": "short_sleeve"
       },
@@ -72,7 +72,7 @@
       "review": {
         "status": "pending",
         "category": "top",
-        "name": null,
+        "name": "Cream Hexagon Print T-Shirt",
         "rights_confirmed": false,
         "sleeve_length": "short_sleeve"
       },
@@ -106,7 +106,7 @@
       "review": {
         "status": "pending",
         "category": "top",
-        "name": null,
+        "name": "Navy and Grey Striped Jersey",
         "rights_confirmed": false,
         "sleeve_length": "short_sleeve"
       },
@@ -140,7 +140,7 @@
       "review": {
         "status": "pending",
         "category": "top",
-        "name": null,
+        "name": "Navy Football Jersey",
         "rights_confirmed": false,
         "sleeve_length": "short_sleeve"
       },
@@ -174,7 +174,7 @@
       "review": {
         "status": "pending",
         "category": "outerwear",
-        "name": null,
+        "name": "Dark Brown Leather Jacket",
         "rights_confirmed": false,
         "sleeve_length": "long_sleeve"
       },
@@ -208,7 +208,7 @@
       "review": {
         "status": "pending",
         "category": "bottom",
-        "name": null,
+        "name": "Brown Pinstripe Belted Wide Trousers",
         "rights_confirmed": false,
         "sleeve_length": null
       },
@@ -242,7 +242,7 @@
       "review": {
         "status": "pending",
         "category": "bottom",
-        "name": null,
+        "name": "Dark Brown Pleated Wide Trousers",
         "rights_confirmed": false,
         "sleeve_length": null
       },
@@ -274,7 +274,7 @@
         "by": "visual pass (unconfirmed)"
       },
       "review": {
-        "status": "pending",
+        "status": "rejected",
         "category": "bottom",
         "name": null,
         "rights_confirmed": false,
@@ -282,7 +282,8 @@
       },
       "flags": [
         "third_party_source_likely"
-      ]
+      ],
+      "duplicate_of": "eb3cb5b542a5a239"
     },
     {
       "id": "ec08d99a83744795",
@@ -310,7 +311,7 @@
       "review": {
         "status": "pending",
         "category": "top",
-        "name": null,
+        "name": "Cream Striped Half-Zip Knit Sweater",
         "rights_confirmed": false,
         "sleeve_length": "long_sleeve"
       },
@@ -344,7 +345,7 @@
       "review": {
         "status": "pending",
         "category": "bottom",
-        "name": null,
+        "name": "Black Pinstripe Wide Trousers",
         "rights_confirmed": false,
         "sleeve_length": null
       },
@@ -378,7 +379,7 @@
       "review": {
         "status": "pending",
         "category": "outerwear",
-        "name": null,
+        "name": "Dark Denim Cropped Jacket",
         "rights_confirmed": false,
         "sleeve_length": "long_sleeve"
       },
@@ -412,7 +413,7 @@
       "review": {
         "status": "pending",
         "category": "bottom",
-        "name": null,
+        "name": "Sage Wide-Leg Jeans",
         "rights_confirmed": false,
         "sleeve_length": null
       },
@@ -446,7 +447,7 @@
       "review": {
         "status": "pending",
         "category": "top",
-        "name": null,
+        "name": "Cream Floral Collared Blouse",
         "rights_confirmed": false,
         "sleeve_length": "long_sleeve"
       },
@@ -480,7 +481,7 @@
       "review": {
         "status": "pending",
         "category": "top",
-        "name": null,
+        "name": "White Cable-Knit Vest",
         "rights_confirmed": false,
         "sleeve_length": "sleeveless"
       },
@@ -514,7 +515,7 @@
       "review": {
         "status": "pending",
         "category": "bottom",
-        "name": null,
+        "name": "Grey Pleated Wide Trousers",
         "rights_confirmed": false,
         "sleeve_length": null
       },
@@ -546,7 +547,7 @@
         "by": "visual pass (unconfirmed)"
       },
       "review": {
-        "status": "pending",
+        "status": "rejected",
         "category": "bottom",
         "name": null,
         "rights_confirmed": false,
@@ -554,7 +555,8 @@
       },
       "flags": [
         "third_party_source_likely"
-      ]
+      ],
+      "duplicate_of": "785af524d564d8c9"
     },
     {
       "id": "0395f0420adfac8d",
@@ -582,7 +584,7 @@
       "review": {
         "status": "pending",
         "category": "top",
-        "name": null,
+        "name": "Burgundy Balloon-Sleeve Blouse",
         "rights_confirmed": false,
         "sleeve_length": "long_sleeve"
       },
@@ -616,7 +618,7 @@
       "review": {
         "status": "pending",
         "category": "bottom",
-        "name": null,
+        "name": "Camel Pleated Wide Trousers",
         "rights_confirmed": false,
         "sleeve_length": null
       },
@@ -648,7 +650,7 @@
         "by": "visual pass (unconfirmed)"
       },
       "review": {
-        "status": "pending",
+        "status": "rejected",
         "category": "top",
         "name": null,
         "rights_confirmed": false,
@@ -656,7 +658,8 @@
       },
       "flags": [
         "third_party_source_likely"
-      ]
+      ],
+      "duplicate_of": "bb53142b1ae32f44"
     },
     {
       "id": "149a1a52163fb593",
@@ -684,7 +687,7 @@
       "review": {
         "status": "pending",
         "category": "outerwear",
-        "name": null,
+        "name": "Charcoal Cropped Knit Cardigan",
         "rights_confirmed": false,
         "sleeve_length": "long_sleeve"
       },
@@ -716,7 +719,7 @@
         "by": "visual pass (unconfirmed)"
       },
       "review": {
-        "status": "pending",
+        "status": "rejected",
         "category": "top",
         "name": null,
         "rights_confirmed": false,
@@ -724,7 +727,8 @@
       },
       "flags": [
         "third_party_source_likely"
-      ]
+      ],
+      "duplicate_of": "3dccba6f17fc6748"
     },
     {
       "id": "1b942050a0099adc",
@@ -752,7 +756,7 @@
       "review": {
         "status": "pending",
         "category": "top",
-        "name": null,
+        "name": "Pink Striped Oversized Shirt",
         "rights_confirmed": false,
         "sleeve_length": "long_sleeve"
       },
@@ -786,7 +790,7 @@
       "review": {
         "status": "pending",
         "category": "bottom",
-        "name": null,
+        "name": "Brown Pleated Wide Trousers",
         "rights_confirmed": false,
         "sleeve_length": null
       },
@@ -820,7 +824,7 @@
       "review": {
         "status": "pending",
         "category": "top",
-        "name": null,
+        "name": "Cream Embroidered Peasant Blouse",
         "rights_confirmed": false,
         "sleeve_length": "long_sleeve"
       },
@@ -854,7 +858,7 @@
       "review": {
         "status": "pending",
         "category": "bottom",
-        "name": null,
+        "name": "Cream Pleated Wide Trousers",
         "rights_confirmed": false,
         "sleeve_length": null
       },
@@ -886,7 +890,7 @@
         "by": "visual pass (unconfirmed)"
       },
       "review": {
-        "status": "pending",
+        "status": "rejected",
         "category": "outerwear",
         "name": null,
         "rights_confirmed": false,
@@ -894,7 +898,8 @@
       },
       "flags": [
         "third_party_source_likely"
-      ]
+      ],
+      "duplicate_of": "804a488445930387"
     },
     {
       "id": "9b8eb456f1546f23",
@@ -920,7 +925,7 @@
         "by": "visual pass (unconfirmed)"
       },
       "review": {
-        "status": "pending",
+        "status": "rejected",
         "category": "bottom",
         "name": null,
         "rights_confirmed": false,
@@ -928,7 +933,8 @@
       },
       "flags": [
         "third_party_source_likely"
-      ]
+      ],
+      "duplicate_of": "7cb87c77a59fc3aa"
     },
     {
       "id": "2251435a675be87b",
@@ -956,7 +962,7 @@
       "review": {
         "status": "pending",
         "category": "bottom",
-        "name": null,
+        "name": "Light Blue Wide-Leg Jeans",
         "rights_confirmed": false,
         "sleeve_length": null
       },
@@ -990,7 +996,7 @@
       "review": {
         "status": "pending",
         "category": "bottom",
-        "name": null,
+        "name": "Dark Brown Wide-Leg Jeans",
         "rights_confirmed": false,
         "sleeve_length": null
       },
@@ -1024,7 +1030,7 @@
       "review": {
         "status": "pending",
         "category": "bottom",
-        "name": null,
+        "name": "White Wide-Leg Jeans",
         "rights_confirmed": false,
         "sleeve_length": null
       },
@@ -1058,7 +1064,7 @@
       "review": {
         "status": "pending",
         "category": "top",
-        "name": null,
+        "name": "Brown Bow-Neck Peplum Top",
         "rights_confirmed": false,
         "sleeve_length": "long_sleeve"
       },
@@ -1092,7 +1098,7 @@
       "review": {
         "status": "pending",
         "category": "bottom",
-        "name": null,
+        "name": "Dark Green Cargo Trousers",
         "rights_confirmed": false,
         "sleeve_length": null
       },
@@ -1126,7 +1132,7 @@
       "review": {
         "status": "pending",
         "category": "bottom",
-        "name": null,
+        "name": "Dark Brown Tiered Maxi Skirt",
         "rights_confirmed": false,
         "sleeve_length": null
       },
@@ -2533,7 +2539,7 @@
       },
       "source_path": "outfits/download (22).jpg",
       "original_sha256": "9f50133743ce17050cd462fbfac29453080bde7215ed4b2cf82f5a51cf4f2fc6",
-      "display_name": "Light Grey Wide-Leg Jeans",
+      "display_name": "Dark Grey Wide-Leg Jeans",
       "details": {
         "garment_type": "wide_leg_jeans",
         "item_kind": "single_item",
@@ -3624,7 +3630,7 @@
       },
       "source_path": "outfits/EARO Falda a cuadros marrón talla grande, de moda, minimalista, elegante, versátil, suelta y estilizadora.jpg",
       "original_sha256": "b2c52b544d8076fb4ae03420b14a99010caecb3a23e2793f5adea3a7a4e4f6b1",
-      "display_name": "Brown Plaid A-Line Maxi Skirt",
+      "display_name": "Black Plaid Belted Maxi Skirt",
       "details": {
         "garment_type": "maxi_skirt",
         "item_kind": "single_item",
@@ -5041,7 +5047,7 @@
       },
       "source_path": "outfits/Wide-Leg Grey Denim Jeans – Effortless Streetwear Style 👖✨.jpg",
       "original_sha256": "c75867d7583a4e560d4b79c1eca00e7126f46830a4b34e873207be2eabdb8c90",
-      "display_name": "Grey Wide-Leg Jeans",
+      "display_name": "Grey Washed Baggy Jeans",
       "details": {
         "garment_type": "wide_leg_jeans",
         "item_kind": "single_item",
@@ -6245,7 +6251,7 @@
       },
       "source_path": "Outfits 2/28fb14f1ebbb56321bdc063ce8f92e37.jpg",
       "original_sha256": "031639f0d1cadb8afa9461abf4c5cc9d0e7655fc913ca5e763d88531d13dbce6",
-      "display_name": "Cream Kebaya with Brown Songket-Look Skirt",
+      "display_name": "Pale Sage Kebaya with Brown Songket-Look Skirt",
       "details": {
         "garment_type": "kebaya",
         "item_kind": "set",

@@ -24,7 +24,14 @@ export function useWardrobe() {
     return () => { cancelled = true }
   }, [tick])
 
-  const reload = useCallback(() => setTick(t => t + 1), [])
+  const reload = useCallback(() => {
+    // After a failed load, show loading again instead of the old error.
+    if (error) {
+      setError('')
+      setLoading(true)
+    }
+    setTick(t => t + 1)
+  }, [error])
 
   return { items, loading, error, reload }
 }

@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import json
 import os
+import re
 import threading
 import time
 from dataclasses import dataclass, field
@@ -357,7 +358,7 @@ class CatalogStore:
                     name = str(meta.get("display_name") or review.get("name") or f"{cat.title()} {raw_id[:6]}")
                     subtype = meta.get("garment_type")
                     visual_ev = " ".join(meta.get("visual_evidence") or [])
-                    hex_c = _guess_hex(f"{name} {visual_ev}")
+                    color_word, hex_c = _guess_color(name, visual_ev) or ("grey", "#7d8085")
                     img_rel = row.get("image") or ""
                     thumb_rel = row.get("thumb") or img_rel
                     formality = meta.get("formality")
@@ -371,7 +372,7 @@ class CatalogStore:
                             category=cat,
                             subtype=str(subtype) if subtype else None,
                             color_hex=hex_c,
-                            color_name=infer_color_name(hex_c),
+                            color_name=color_word,
                             formality=formality,
                             image_path=f"/demo-catalog/{img_rel}" if img_rel else "",
                             thumb_path=f"/demo-catalog/{thumb_rel}" if thumb_rel else "",
@@ -460,15 +461,39 @@ _HEX_MAP: tuple[tuple[str, str], ...] = (
     ("gray", "#7d8085"),
     ("black", "#1c1c1e"),
     ("blue", "#355c8c"),
+    ("indigo", "#2b3a5e"),
+    ("burgundy", "#6b1f2c"),
+    ("plum", "#5a2d4f"),
+    ("lavender", "#b3a2cf"),
+    ("teal", "#1f6f72"),
+    ("turquoise", "#2fa3a3"),
+    ("emerald", "#1f6b4f"),
+    ("mint", "#a9d3bd"),
+    ("pistachio", "#b5c48f"),
+    ("yellow", "#e8cf6f"),
+    ("peach", "#f0b99a"),
+    ("champagne", "#dccaa6"),
+    ("ecru", "#e9e0cc"),
+    ("khaki", "#a89a74"),
+    ("taupe", "#8f8274"),
 )
 
 
-def _guess_hex(text: str) -> str:
-    low = text.lower()
-    for token, hx in _HEX_MAP:
-        if token in low:
-            return hx
-    return "#7d8085"
+_COLOR_HEX = dict(_HEX_MAP)
+# Whole words only ("tiered" is not red); longest first so "forest green" beats "green".
+_COLOR_WORDS = re.compile(r"\b(" + "|".join(sorted(_COLOR_HEX, key=len, reverse=True)) + r")\b")
+
+
+def _guess_color(*texts: str) -> tuple[str, str] | None:
+    """First colour word and its hex, trying each text in turn (name before notes)."""
+    for text in texts:
+        found = _COLOR_WORDS.search(text.lower())
+        if found:
+            return found[1], _COLOR_HEX[found[1]]
+    # Denim is a fabric: blue only when no colour is written.
+    if any("denim" in text.lower() for text in texts):
+        return "blue", _COLOR_HEX["blue"]
+    return None
 
 
 catalog_store = CatalogStore()

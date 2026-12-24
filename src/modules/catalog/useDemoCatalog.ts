@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState, useSyncExternalStore } from 'react'
 import { fallbackGarmentName } from './catalogLabels'
 import { getReviews, subscribeReviews } from './catalogReview'
 import type { CatalogFile, CatalogItem } from './catalogTypes'
+import { splitDuplicates } from './duplicates'
 
 export const DEMO_CATALOG_BASE = `${import.meta.env.BASE_URL}demo-catalog/`
 const EXPECTED_SCHEMA = 'fitsync-demo-catalog/1'
@@ -51,9 +52,10 @@ export function useDemoCatalog() {
     }
   }, [])
 
+  const { shown, repeats } = useMemo(() => splitDuplicates(file?.items ?? []), [file])
+
   const items: CatalogItem[] = useMemo(() => {
-    if (!file) return []
-    return file.items.map(raw => {
+    return shown.map(raw => {
       const local = reviews[raw.id] ?? null
       const confirmedCategory = local?.category ?? raw.review.category
       const category = confirmedCategory ?? raw.suggested.category
@@ -79,7 +81,7 @@ export function useDemoCatalog() {
         genderConfirmed: Boolean(local?.gender ?? raw.review.gender),
       }
     })
-  }, [file, reviews])
+  }, [shown, reviews])
 
-  return { file, items, state, error }
+  return { file, items, repeats, state, error }
 }
