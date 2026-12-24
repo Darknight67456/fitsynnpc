@@ -3,6 +3,7 @@ import PageHeader from '../components/PageHeader'
 import Card from '../components/Card'
 import BodyMeasurementsEditor from '../modules/profile/BodyMeasurementsEditor'
 import { useBodyProfile } from '../modules/profile/useBodyProfile'
+import SizeRecommendationCard from '../modules/size/SizeRecommendationCard'
 
 export default function Size() {
   const { profile, setProfile, loading, save } = useBodyProfile()
@@ -10,7 +11,7 @@ export default function Size() {
 
   return (
     <>
-      <PageHeader title='Size' subtitle='Your measurements shape the fitting room mannequin.' />
+      <PageHeader title='Size' subtitle='Your measurements shape the fitting room mannequin and your size suggestion.' />
       <Card className='max-w-xl space-y-2' aria-labelledby='body-measurements-heading'>
         <h2 id='body-measurements-heading' className='font-semibold'>
           Body measurements
@@ -35,6 +36,7 @@ export default function Size() {
           </p>
         )}
       </Card>
+      {!loading && <SizeRecommendationCard profile={profile} />}
     </>
   )
 }

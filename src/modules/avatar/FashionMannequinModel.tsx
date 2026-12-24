@@ -62,10 +62,12 @@ export default function FashionMannequinModel({ profile }: FashionMannequinModel
     [profile.skin_undertone, profile.skin_tone]
   )
 
-  // Eyeballs (absent in older GLBs); they follow the same five morphs as the body
+  // Eyeballs (absent in older GLBs); they follow the same five morphs as the body.
+  // In the checked-in GLB the front pole sits ~0.5 mm behind the facial skin, which hides
+  // the eyes completely. Lift them a few mm so the eyes read without changing the silhouette.
   const eyesGeometry = useMemo(() => {
     const eyes = gltf.scene.getObjectByName('MannequinEyes') as Mesh | undefined
-    return eyes?.isMesh ? eyes.geometry : null
+    return eyes?.isMesh ? eyes.geometry.clone().translate(0, 0, 0.003) : null
   }, [gltf.scene])
 
   // Extract the MannequinBody mesh geometry from the multi-mesh GLB scene
@@ -126,6 +128,7 @@ export default function FashionMannequinModel({ profile }: FashionMannequinModel
   }, [material])
 
   useEffect(() => () => eyeMaterial.dispose(), [eyeMaterial])
+  useEffect(() => () => eyesGeometry?.dispose(), [eyesGeometry])
 
   const morphInfluences = [
     weights.chest_size,

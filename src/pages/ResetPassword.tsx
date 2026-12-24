@@ -5,6 +5,7 @@ import { friendly, passwordProblem, setNewPassword } from '../lib/authActions'
 import PasswordInput from '../components/PasswordInput'
 import Button from '../components/Button'
 import Card from '../components/Card'
+import BrandLogo from '../components/BrandLogo'
 
 // The page the "reset your password" email links to. Supabase signs the user in from the link, then they pick a new password.
 export default function ResetPassword() {
@@ -32,7 +33,8 @@ export default function ResetPassword() {
 
   return (
     <div className='mx-auto mt-12 max-w-sm space-y-4 p-4'>
-      <h1 className='text-center text-3xl font-bold text-brand'>FitSync</h1>
+      <h1 className='sr-only'>FitSync</h1>
+      <BrandLogo className='mx-auto h-24 w-24 rounded-2xl' />
       <Card className='space-y-4'>
         <h2 className='text-xl font-bold'>Choose a new password</h2>
         {loading && <p className='text-sm text-muted'>Checking your link...</p>}

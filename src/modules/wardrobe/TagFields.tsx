@@ -1,7 +1,7 @@
 import { Input, Select } from '../../components/Field'
 import {
-  ACCESSORY_TYPES, CATEGORIES, FORMALITY, SEASONS, defaultsFor, materialLabel, materialsFor, patternsFor, typicalLevel,
-  type Option, type Tags,
+  ACCESSORY_TYPES, ALL_PATTERNS, CATEGORIES, FORMALITY, SEASONS, defaultsFor, materialLabel, materialsFor, patternsFor,
+  typicalLevel, type Option, type Tags,
 } from './options'
 import { colorName } from './colorFamily'
 
@@ -105,7 +105,7 @@ export default function TagFields({ value, onChange, suggested = [] }: {
 
       <div className='grid grid-cols-2 gap-3'>
         <Select label={<>Pattern<Ai on={ai('pattern')} /></>} value={value.pattern} onChange={e => set('pattern', e.target.value)}>
-          {withCurrent(patternsFor(value.category), value.pattern).map(o => <option key={o.value} value={o.value}>{o.label}</option>)}
+          {withCurrent(ALL_PATTERNS, value.pattern).map(o => <option key={o.value} value={o.value}>{o.label}</option>)}
         </Select>
         <Select label={<>{materialLabel(value.category)}<Ai on={ai('fabric')} /></>} value={value.fabric} onChange={e => set('fabric', e.target.value)}>
           {withCurrent(materialsFor(value.category), value.fabric).map(o => <option key={o.value} value={o.value}>{o.label}</option>)}

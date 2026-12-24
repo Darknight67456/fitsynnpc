@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { NavLink } from 'react-router-dom'
 import { supabase } from '../lib/supabase'
 import Button from './Button'
+import BrandLogo from './BrandLogo'
 
 const LINKS = [
   { to: '/', label: 'Wardrobe' },
@@ -22,7 +23,7 @@ export default function Navbar() {
   return (
     <header className='sticky top-0 z-20 border-b border-ink/10 bg-surface'>
       <div className='relative mx-auto flex max-w-6xl items-center justify-between p-3'>
-        <span className='text-lg font-bold text-brand'>FitSync</span>
+        <BrandLogo className='h-9 w-9 rounded-lg' />
         <button className='rounded-lg border border-ink/20 px-3 py-1 text-sm md:hidden'
           onClick={() => setOpen(!open)} aria-expanded={open} aria-controls='main-nav'>
           {open ? 'Close' : 'Menu'}

@@ -6,6 +6,15 @@ const origin = () => window.location.origin
 export const signInEmail = (email: string, password: string) =>
   supabase.auth.signInWithPassword({ email, password })
 
+/** Checks the database for an account without revealing any account data.
+ *  Returns null when the helper SQL has not been installed yet, so callers can
+ *  fall back to the generic error instead of blocking the login. */
+export async function accountExists(email: string): Promise<boolean | null> {
+  const { data, error } = await supabase.rpc('account_exists', { lookup_email: email.trim() })
+  if (error) return null
+  return Boolean(data)
+}
+
 export const signUpEmail = (email: string, password: string) =>
   supabase.auth.signUp({ email, password, options: { emailRedirectTo: origin() } })
 
