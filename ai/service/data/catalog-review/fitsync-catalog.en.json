@@ -897,7 +897,7 @@
       "garment_type": "wide_leg_jeans",
       "item_kind": "single_item",
       "gender": "unisex",
-      "display_name": "Light Grey Wide-Leg Jeans",
+      "display_name": "Dark Grey Wide-Leg Jeans",
       "occasions": [
         {
           "code": "everyday",
@@ -1579,7 +1579,7 @@
       "garment_type": "maxi_skirt",
       "item_kind": "single_item",
       "gender": "female",
-      "display_name": "Brown Plaid A-Line Maxi Skirt",
+      "display_name": "Black Plaid Belted Maxi Skirt",
       "occasions": [
         {
           "code": "smart_casual",
@@ -2468,7 +2468,7 @@
       "garment_type": "wide_leg_jeans",
       "item_kind": "single_item",
       "gender": "female",
-      "display_name": "Grey Wide-Leg Jeans",
+      "display_name": "Grey Washed Baggy Jeans",
       "occasions": [
         {
           "code": "everyday",
@@ -3234,7 +3234,7 @@
       "garment_type": "kebaya",
       "item_kind": "set",
       "gender": "female",
-      "display_name": "Cream Kebaya with Brown Songket-Look Skirt",
+      "display_name": "Pale Sage Kebaya with Brown Songket-Look Skirt",
       "occasions": [
         {
           "code": "hari_raya",
