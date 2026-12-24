@@ -269,15 +269,16 @@ def main():
                 "by": "visual pass (unconfirmed)",
             },
             "review": {
-                "status": "pending",
+                "status": "rejected" if chosen and chosen.get("duplicate_of") else "pending",
                 "category": chosen["category"] if chosen else None,
                 "sleeve_length": chosen["sleeve_length"] if chosen else None,
                 # "unisex" | "female" | "male"; None until the team sets it.
                 "gender": chosen.get("gender") if chosen else None,
-                "name": None,
+                "name": chosen.get("name") if chosen else None,
                 "rights_confirmed": False,
             },
             "flags": flags,
+            **({"duplicate_of": chosen["duplicate_of"]} if chosen and chosen.get("duplicate_of") else {}),
         })
 
     for g, n in group_pos.items():

@@ -6,8 +6,9 @@ Trim an existing public/demo-catalog to the garments in demo_catalog_selection.j
         --selection scripts/demo_catalog_selection.json \
         --backup ../_backup_catalog_trim
 
-- Items in the selection stay, with review.category and review.sleeve_length set
-  to the team-confirmed values. Review status and usage rights are left as they are.
+- Items in the selection stay, with review.category, review.sleeve_length and
+  review.name set to the team-confirmed values. A repeated photo ("duplicate_of")
+  is marked rejected. Other review statuses and usage rights are left as they are.
 - Every other item is listed under "excluded" and its image + thumbnail are MOVED
   into --backup (not deleted), together with the previous catalog.json.
 """
@@ -43,6 +44,10 @@ def main():
         if chosen:
             it["review"]["category"] = chosen["category"]
             it["review"]["sleeve_length"] = chosen["sleeve_length"]
+            it["review"]["name"] = chosen.get("name")
+            if chosen.get("duplicate_of"):
+                it["duplicate_of"] = chosen["duplicate_of"]
+                it["review"]["status"] = "rejected"
             it["flags"] = [f for f in it.get("flags", []) if f != "category_unclear"]
             kept.append(it)
             continue

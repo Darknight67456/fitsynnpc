@@ -48,6 +48,8 @@ export interface CatalogItemRaw {
   original_sha256: string
   /** Suggested English display name (imported items). */
   display_name?: string
+  /** Set on a repeated photo: the id of the garment it repeats, which is shown instead. */
+  duplicate_of?: string
   details?: CatalogItemDetails
   suggested: {
     category: Category | null

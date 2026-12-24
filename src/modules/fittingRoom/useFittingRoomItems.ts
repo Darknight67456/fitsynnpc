@@ -51,9 +51,13 @@ export function useFittingRoomItems(priorityGarmentIds: string[] = []) {
     const map = new Map<string, ClothingItem>()
     for (const s of seedItems) map.set(s.id, s)
     for (const g of catalog.garments) map.set(g.id, g)
+    for (const [id, original] of demoCatalog.repeats) {
+      const garment = map.get(`${DEMO_ITEM_PREFIX}${original}`)
+      if (garment) map.set(`${DEMO_ITEM_PREFIX}${id}`, garment)
+    }
     for (const i of wardrobe.items) map.set(i.id, i)
     return map
-  }, [wardrobe.items, catalog.garments])
+  }, [wardrobe.items, catalog.garments, demoCatalog.repeats])
 
   const thumbOf = useCallback(
     (item: ClothingItem) => catalog.thumbs.get(item.id) ?? item.image_url,
