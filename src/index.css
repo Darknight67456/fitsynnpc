@@ -3,26 +3,29 @@
 @theme {
   --color-brand: #1f2e27;
   --color-brand-dark: #16221c;
+  --color-mist: #a8d5ba;
+  --color-sand: #f0d7b4;
+  --color-peach: #f7bfa0;
   --color-accent: #ff7a59;
   --color-ink: #191816;
-  --color-muted: #6c6a63;
+  --color-muted: #5d5b54;
   --color-surface: #ffffff;
-  --color-page: #f7f5f0;
+  --color-page: #f5efe6;
   --font-sans: 'Plus Jakarta Sans', 'Inter', ui-sans-serif, system-ui, sans-serif;
 }
 
 :root {
-  /* FitSync Module 4 — Editorial Atelier Studio Design System */
-  --studio-canvas: #f7f5f0;
-  --studio-paper: #ffffff;
-  --studio-stone: #eeebe3;
-  --studio-stone-hover: #e4e0d6;
+  /* FitSync Soft Modern Design System */
+  --studio-canvas: #f5efe6;
+  --studio-paper: rgba(255, 255, 255, 0.72);
+  --studio-stone: rgba(238, 235, 227, 0.85);
+  --studio-stone-hover: rgba(228, 224, 214, 0.95);
   --studio-pine: #1f2e27;
   --studio-pine-hover: #16221c;
   --studio-ink: #191816;
-  --studio-muted: #6c6a63;
-  --studio-hairline: rgba(25, 24, 22, 0.09);
-  --studio-shadow: 0 1px 2px rgba(25, 24, 22, 0.04), 0 8px 24px -12px rgba(25, 24, 22, 0.08);
+  --studio-muted: #5d5b54;
+  --studio-hairline: rgba(25, 24, 22, 0.08);
+  --studio-shadow: 0 8px 28px -8px rgba(31, 46, 39, 0.12), 0 18px 40px -18px rgba(25, 24, 22, 0.1);
 }
 
 /* Live Try-On capture: camera flash and countdown number */
@@ -36,11 +39,191 @@
   to { transform: scale(1); opacity: 0.95; }
 }
 
+/* 1. Ambient background drift */
+@keyframes ambient-drift {
+  0% { background-position: 0% 0%, 100% 0%, 50% 100%; }
+  50% { background-position: 20% 15%, 80% 20%, 35% 85%; }
+  100% { background-position: 0% 0%, 100% 0%, 50% 100%; }
+}
+
+/* 2. Breathing Glow Orbs */
+@keyframes orb-float-1 {
+  0%, 100% { transform: translate(0, 0) scale(1); }
+  33% { transform: translate(45px, 30px) scale(1.12); }
+  66% { transform: translate(-25px, 50px) scale(0.95); }
+}
+@keyframes orb-float-2 {
+  0%, 100% { transform: translate(0, 0) scale(1); }
+  33% { transform: translate(-50px, -25px) scale(1.15); }
+  66% { transform: translate(30px, -40px) scale(0.92); }
+}
+
+/* 3. Smooth page & staggered card waterfall entrance */
+@keyframes fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* 4. Gentle floating hero / empty-state animation */
+@keyframes soft-float {
+  0%, 100% { transform: translateY(0px); }
+  50% { transform: translateY(-7px); }
+}
+
+/* 5. Springy pop for active nav tab */
+@keyframes tab-pop {
+  0% { transform: scale(0.92); }
+  60% { transform: scale(1.04); }
+  100% { transform: scale(1); }
+}
+
+/* 6. Skeleton shimmer loading */
+@keyframes shimmer-slide {
+  0% { background-position: -200% 0; }
+  100% { background-position: 200% 0; }
+}
+
 body {
-  background: var(--color-page);
+  background:
+    radial-gradient(55% 50% at 10% 8%, rgba(247, 198, 172, 0.36), transparent 65%),
+    radial-gradient(55% 50% at 90% 10%, rgba(186, 219, 198, 0.38), transparent 65%),
+    radial-gradient(60% 50% at 50% 95%, rgba(240, 224, 198, 0.35), transparent 65%),
+    var(--color-page);
+  background-size: 140% 140%;
+  background-attachment: fixed;
+  animation: ambient-drift 18s ease-in-out infinite;
   color: var(--color-ink);
   font-family: var(--font-sans);
   -webkit-font-smoothing: antialiased;
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+.ambient-orb-peach {
+  position: absolute;
+  top: -80px;
+  left: -80px;
+  width: 380px;
+  height: 380px;
+  border-radius: 9999px;
+  background: radial-gradient(circle, rgba(247, 192, 164, 0.28) 0%, transparent 70%);
+  filter: blur(65px);
+  animation: orb-float-1 14s ease-in-out infinite;
+}
+
+.ambient-orb-mist {
+  position: absolute;
+  top: 60px;
+  right: -90px;
+  width: 420px;
+  height: 420px;
+  border-radius: 9999px;
+  background: radial-gradient(circle, rgba(164, 209, 182, 0.3) 0%, transparent 70%);
+  filter: blur(70px);
+  animation: orb-float-2 16s ease-in-out infinite;
+}
+
+.ambient-orb-sand {
+  position: absolute;
+  bottom: -100px;
+  left: 35%;
+  width: 440px;
+  height: 440px;
+  border-radius: 9999px;
+  background: radial-gradient(circle, rgba(240, 218, 184, 0.26) 0%, transparent 70%);
+  filter: blur(75px);
+  animation: orb-float-1 20s ease-in-out infinite reverse;
+}
+
+main {
+  position: relative;
+  z-index: 1;
+  animation: fade-up 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* Staggered waterfall utility: add className="stagger" to grids */
+.stagger > * {
+  opacity: 0;
+  animation: fade-up 0.45s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+.stagger > *:nth-child(1) { animation-delay: 40ms; }
+.stagger > *:nth-child(2) { animation-delay: 80ms; }
+.stagger > *:nth-child(3) { animation-delay: 120ms; }
+.stagger > *:nth-child(4) { animation-delay: 160ms; }
+.stagger > *:nth-child(5) { animation-delay: 200ms; }
+.stagger > *:nth-child(6) { animation-delay: 240ms; }
+.stagger > *:nth-child(7) { animation-delay: 280ms; }
+.stagger > *:nth-child(8) { animation-delay: 320ms; }
+
+/* Breathing ambient orbs layer */
+.ambient-orbs {
+  pointer-events: none;
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+}
+.ambient-orb-peach {
+  position: absolute;
+  top: -80px;
+  left: -80px;
+  width: 380px;
+  height: 380px;
+  border-radius: 9999px;
+  background: radial-gradient(circle, rgba(247, 168, 128, 0.55) 0%, transparent 70%);
+  filter: blur(55px);
+  animation: orb-float-1 14s ease-in-out infinite;
+}
+.ambient-orb-mist {
+  position: absolute;
+  top: 60px;
+  right: -90px;
+  width: 420px;
+  height: 420px;
+  border-radius: 9999px;
+  background: radial-gradient(circle, rgba(134, 198, 160, 0.58) 0%, transparent 70%);
+  filter: blur(60px);
+  animation: orb-float-2 16s ease-in-out infinite;
+}
+.ambient-orb-sand {
+  position: absolute;
+  bottom: -100px;
+  left: 35%;
+  width: 440px;
+  height: 440px;
+  border-radius: 9999px;
+  background: radial-gradient(circle, rgba(240, 204, 152, 0.5) 0%, transparent 70%);
+  filter: blur(65px);
+  animation: orb-float-1 20s ease-in-out infinite reverse;
+}
+
+/* Floating icon / hero utility */
+.float-soft {
+  animation: soft-float 4s ease-in-out infinite;
+}
+
+/* Tactile active nav pill pop */
+.nav-pill-active {
+  animation: tab-pop 280ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Skeleton shimmer placeholder utility */
+.skeleton-shimmer {
+  background: linear-gradient(
+    90deg,
+    rgba(255, 255, 255, 0.45) 25%,
+    rgba(255, 255, 255, 0.85) 50%,
+    rgba(255, 255, 255, 0.45) 75%
+  );
+  background-size: 200% 100%;
+  animation: shimmer-slide 1.5s ease-in-out infinite;
+  border-radius: 1rem;
 }
 
 /* Visible keyboard focus everywhere, in the brand colour. Mouse clicks do not show it. */
@@ -54,47 +237,102 @@ body {
   cursor: pointer;
 }
 
-/* FitSync Studio predefined surface & control classes (single-level hierarchy, tactile finish) */
+/* Reusable Soft Modern frosted glass card with hover lift + glass sheen */
+.glass-card {
+  position: relative;
+  overflow: hidden;
+  background: rgba(255, 255, 255, 0.58);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border: 1px solid rgba(255, 255, 255, 0.82);
+  border-radius: 1.5rem;
+  box-shadow: var(--studio-shadow);
+  transition: transform 240ms cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 240ms cubic-bezier(0.22, 1, 0.36, 1),
+    background-color 240ms ease;
+}
+
+.glass-card::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    115deg,
+    transparent 20%,
+    rgba(255, 255, 255, 0.45) 50%,
+    transparent 80%
+  );
+  transform: translateX(-120%);
+  transition: transform 650ms cubic-bezier(0.22, 1, 0.36, 1);
+  pointer-events: none;
+}
+
+.glass-card:hover {
+  transform: translateY(-3px);
+  background: rgba(255, 255, 255, 0.68);
+  box-shadow: 0 14px 34px -10px rgba(31, 46, 39, 0.16), 0 24px 50px -18px rgba(25, 24, 22, 0.12);
+}
+
+.glass-card:hover::before {
+  transform: translateX(120%);
+}
+
+/* FitSync Studio predefined surface & control classes */
 .studio-shell {
   background:
-    radial-gradient(120% 80% at 0% 0%, rgba(255, 255, 255, 0.72), transparent 55%),
-    var(--studio-canvas);
-  border: 1px solid var(--studio-hairline);
-  border-radius: 1.25rem;
+    radial-gradient(120% 80% at 0% 0%, rgba(247, 178, 140, 0.42), transparent 55%),
+    radial-gradient(100% 80% at 100% 100%, rgba(168, 213, 186, 0.48), transparent 55%),
+    rgba(255, 255, 255, 0.52);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border: 1px solid rgba(255, 255, 255, 0.78);
+  border-radius: 1.5rem;
+  box-shadow: var(--studio-shadow);
   color: var(--studio-ink);
 }
 
 .studio-panel {
-  background: var(--studio-paper);
-  border: 1px solid var(--studio-hairline);
-  border-radius: 1rem;
+  background: rgba(255, 255, 255, 0.62);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  border: 1px solid rgba(255, 255, 255, 0.78);
+  border-radius: 1.5rem;
   box-shadow: var(--studio-shadow);
+  transition: transform 240ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 240ms ease;
+}
+
+.studio-panel:hover {
+  transform: translateY(-2px);
 }
 
 .studio-frame {
-  background: linear-gradient(180deg, #f3f0e8 0%, #eae6dc 100%);
-  border: 1px solid var(--studio-hairline);
-  border-radius: 0.875rem;
+  background: linear-gradient(135deg, rgba(247, 178, 140, 0.55) 0%, rgba(240, 215, 180, 0.5) 50%, rgba(168, 213, 186, 0.6) 100%);
+  border: 1px solid rgba(255, 255, 255, 0.8);
+  border-radius: 1.25rem;
 }
 
 .studio-tab {
-  border-radius: 0.625rem;
-  padding: 0.5rem 1rem;
+  border-radius: 9999px;
+  padding: 0.5rem 1.1rem;
   font-size: 0.875rem;
   font-weight: 500;
   letter-spacing: -0.01em;
   color: var(--studio-ink);
-  background: var(--studio-stone);
-  transition: background-color 160ms ease, color 160ms ease, transform 140ms ease;
+  background: rgba(255, 255, 255, 0.65);
+  border: 1px solid rgba(25, 24, 22, 0.06);
+  transition: background-color 180ms ease, color 180ms ease, transform 180ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 180ms ease;
 }
 
 .studio-tab:hover {
-  background: var(--studio-stone-hover);
+  background: rgba(255, 255, 255, 0.95);
+  transform: translateY(-1px);
 }
 
 .studio-tab-active {
   background: var(--studio-pine);
   color: #ffffff;
+  border-color: var(--studio-pine);
+  box-shadow: 0 8px 20px -6px rgba(31, 46, 39, 0.5);
 }
 
 .studio-tab-active:hover {
@@ -104,18 +342,21 @@ body {
 .studio-btn-primary {
   background: var(--studio-pine);
   color: #ffffff;
-  border-radius: 0.75rem;
+  border-radius: 9999px;
   font-weight: 600;
   letter-spacing: -0.01em;
-  transition: background-color 160ms ease, transform 120ms ease, opacity 160ms ease;
+  box-shadow: 0 8px 20px -6px rgba(31, 46, 39, 0.45);
+  transition: background-color 180ms ease, transform 160ms cubic-bezier(0.22, 1, 0.36, 1), opacity 160ms ease, box-shadow 180ms ease;
 }
 
 .studio-btn-primary:hover:not(:disabled) {
   background: var(--studio-pine-hover);
+  transform: translateY(-1.5px);
+  box-shadow: 0 12px 24px -6px rgba(31, 46, 39, 0.55);
 }
 
 .studio-btn-primary:active:not(:disabled) {
-  transform: translateY(0.5px);
+  transform: translateY(0) scale(0.98);
 }
 
 .studio-btn-primary:disabled {
@@ -124,19 +365,104 @@ body {
 }
 
 .studio-btn-secondary {
-  background: var(--studio-paper);
+  background: rgba(255, 255, 255, 0.72);
   color: var(--studio-ink);
-  border: 1px solid var(--studio-hairline);
-  border-radius: 0.75rem;
+  border: 1px solid rgba(25, 24, 22, 0.1);
+  border-radius: 9999px;
   font-weight: 500;
-  transition: background-color 160ms ease, border-color 160ms ease;
+  transition: background-color 180ms ease, border-color 180ms ease, transform 160ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .studio-btn-secondary:hover:not(:disabled) {
-  background: var(--studio-canvas);
+  background: rgba(255, 255, 255, 0.96);
   border-color: rgba(25, 24, 22, 0.22);
+  transform: translateY(-1px);
 }
 
 .studio-divider {
   border-color: var(--studio-hairline);
+}
+
+/* --------------------------------------------------------------------------
+   High-Craft Editorial Micro-Interactions
+   -------------------------------------------------------------------------- */
+
+/* 1. Subtle paper / film grain overlay (non-interactive, barely there) */
+body::after {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  pointer-events: none;
+  opacity: 0.032;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  background-repeat: repeat;
+  background-size: 160px 160px;
+}
+
+/* 2. Gentle editorial image zoom inside cards on hover */
+.card-media {
+  overflow: hidden;
+  border-radius: 1.15rem;
+}
+
+.card-media img {
+  transition: transform 600ms cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: transform;
+}
+
+.glass-card:hover .card-media img,
+.card-media:hover img {
+  transform: scale(1.045);
+}
+
+/* 3. Whisper-soft animated gradient border for a single featured card */
+@keyframes border-breathe {
+  0%, 100% {
+    background-position: 0% 50%;
+  }
+  50% {
+    background-position: 100% 50%;
+  }
+}
+
+.featured-glow {
+  position: relative;
+  border: 1px solid transparent;
+  background:
+    linear-gradient(rgba(255, 255, 255, 0.72), rgba(255, 255, 255, 0.72)) padding-box,
+    linear-gradient(
+      120deg,
+      rgba(247, 192, 164, 0.7),
+      rgba(164, 209, 182, 0.7),
+      rgba(240, 218, 184, 0.7),
+      rgba(247, 192, 164, 0.7)
+    ) border-box;
+  background-size: 100% 100%, 240% 240%;
+  animation: border-breathe 8s ease-in-out infinite;
+}
+
+/* 4. Tactile inner highlight sweep on primary pill buttons */
+.btn-sheen {
+  position: relative;
+  overflow: hidden;
+}
+
+.btn-sheen::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    110deg,
+    transparent 25%,
+    rgba(255, 255, 255, 0.2) 50%,
+    transparent 75%
+  );
+  transform: translateX(-120%);
+  transition: transform 550ms cubic-bezier(0.22, 1, 0.36, 1);
+  pointer-events: none;
+}
+
+.btn-sheen:hover:not(:disabled)::after {
+  transform: translateX(120%);
 }

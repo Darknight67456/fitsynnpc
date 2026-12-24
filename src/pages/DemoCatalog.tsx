@@ -16,9 +16,9 @@ type SourceFilter = (typeof SOURCE_OPTIONS)[number]['value']
 type StatusFilter = 'all' | ReviewStatus
 
 const STATUS_STYLE: Record<ReviewStatus, string> = {
-  pending: 'bg-amber-100 text-amber-900',
-  approved: 'bg-emerald-100 text-emerald-900',
-  rejected: 'bg-red-100 text-red-900',
+  pending: 'bg-amber-100/90 text-amber-900',
+  approved: 'bg-emerald-100/90 text-emerald-900',
+  rejected: 'bg-red-100/90 text-red-900',
 }
 
 const REVIEW_MODE_KEY = 'fitsync.catalog.reviewMode'
@@ -69,14 +69,14 @@ export default function DemoCatalog() {
 
   const visible = useMemo(() => {
     const shown = items.filter(i => {
-        if (category === 'none' ? i.category !== null : category !== 'all' && i.category !== category) return false
-        if (source === 'team' && !i.source_group.startsWith('team_photos')) return false
-        if (source !== 'all' && source !== 'team' && i.source_group !== source) return false
-        if (status !== 'all' && i.status !== status) return false
-        if (gender !== 'all' && i.gender !== gender) return false
-        if (readyOnly && tryOnBlockReason(i) !== null) return false
-        return true
-      })
+      if (category === 'none' ? i.category !== null : category !== 'all' && i.category !== category) return false
+      if (source === 'team' && !i.source_group.startsWith('team_photos')) return false
+      if (source !== 'all' && source !== 'team' && i.source_group !== source) return false
+      if (status !== 'all' && i.status !== status) return false
+      if (gender !== 'all' && i.gender !== gender) return false
+      if (readyOnly && tryOnBlockReason(i) !== null) return false
+      return true
+    })
     if (reviewMode) return shown
     // Pieces with a real name first; generic "demo image #" rows go last.
     const generic = (i: (typeof shown)[number]) => Number(!i.named || GENERIC_NAME.test(i.displayName))
@@ -118,9 +118,14 @@ export default function DemoCatalog() {
   }
 
   const chip = (active: boolean) =>
-    `rounded-full border px-3 py-1 text-xs font-medium transition ${
-      active ? 'border-brand bg-brand text-white' : 'border-ink/15 bg-surface text-ink hover:bg-ink/5'
+    `rounded-full border px-3.5 py-1.5 text-xs font-medium transition-all duration-200 hover:-translate-y-0.5 ${
+      active
+        ? 'nav-pill-active border-brand bg-brand text-white shadow-[0_6px_14px_-4px_rgba(31,46,39,0.45)]'
+        : 'border-ink/10 bg-white/70 text-ink/85 backdrop-blur-sm hover:bg-white hover:text-ink'
     }`
+
+  const selectClass =
+    'rounded-full border border-ink/10 bg-white/75 px-3 py-1 text-xs backdrop-blur-sm transition focus:border-brand/40 focus:bg-white focus:outline-none focus:ring-2 focus:ring-brand/15'
 
   return (
     <>
@@ -146,7 +151,17 @@ export default function DemoCatalog() {
         )}
       </PageHeader>
 
-      {state === 'loading' && <p className='text-sm text-muted'>Loading demo catalog…</p>}
+      {state === 'loading' && (
+        <div className='grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4'>
+          {[1, 2, 3, 4, 5, 6, 7, 8].map(n => (
+            <div key={n} className='glass-card space-y-2.5 p-2.5'>
+              <div className='skeleton-shimmer aspect-[3/4] w-full' />
+              <div className='skeleton-shimmer h-3.5 w-3/4' />
+              <div className='skeleton-shimmer h-3 w-1/3' />
+            </div>
+          ))}
+        </div>
+      )}
 
       {state === 'missing' && (
         <Card className='space-y-2 text-sm'>
@@ -154,22 +169,25 @@ export default function DemoCatalog() {
           <p className='text-muted'>
             The catalog images are kept out of git until rights are confirmed. Build them locally with:
           </p>
-          <pre className='overflow-x-auto whitespace-pre-wrap rounded-lg bg-page p-2 text-xs'>
+          <pre className='overflow-x-auto whitespace-pre-wrap rounded-2xl border border-ink/5 bg-white/60 p-3 text-xs'>
             {'python scripts/build_demo_catalog.py --dataset "Dataset Cloth.zip" --manifest FitSync_Cloth_manifest.json --out public/demo-catalog'}
           </pre>
         </Card>
       )}
 
       {state === 'error' && (
-        <Card className='border-red-300 bg-red-50 text-sm text-red-900' role='alert'>
+        <Card className='border-red-300 bg-red-50/90 text-sm text-red-900' role='alert'>
           {error}
         </Card>
       )}
 
       {state === 'ready' && file && items.length === 0 && (
-        <Card className='space-y-2 text-sm' data-testid='catalog-empty'>
-          <p className='font-semibold'>No clothes in the catalog yet.</p>
-          <p className='text-muted'>
+        <Card className='space-y-3 py-10 text-center text-sm' data-testid='catalog-empty'>
+          <div className='float-soft mx-auto flex h-12 w-12 items-center justify-center rounded-2xl border border-white/80 bg-white/75 text-xl shadow-sm'>
+            🛍️
+          </div>
+          <p className='font-semibold text-ink'>No clothes in the catalog yet.</p>
+          <p className='mx-auto max-w-md text-muted'>
             The earlier demo photos were removed. Until new catalog clothes are added, use your own clothes:{' '}
             <Link to='/' className='font-medium text-brand underline'>
               add them to your wardrobe
@@ -184,18 +202,18 @@ export default function DemoCatalog() {
       )}
 
       {state === 'ready' && file && items.length > 0 && (
-        <div className='space-y-4'>
+        <div className='space-y-5'>
           {reviewMode && (
-          <div className='rounded-xl border border-amber-300 bg-amber-50 p-3 text-xs text-amber-950'>
-            <p className='font-semibold'>Review required before any production import</p>
-            <p className='mt-1 leading-relaxed'>
-              {items.length} items from “{file.source_manifest.dataset}” ({file.source_manifest.version}).{' '}
-              {counts.unconfirmedCategory} still have unconfirmed categories, {items.length - counts.rights} have
-              unconfirmed rights, {counts.approved} approved. {file.excluded.length} dataset file(s) left out
-              (not selected by the team, or mannequin references). Review decisions stay in this browser until
-              exported. Nothing here is saved to Supabase.
-            </p>
-          </div>
+            <div className='rounded-2xl border border-amber-300/70 bg-amber-50/85 p-3.5 text-xs text-amber-950 backdrop-blur-sm'>
+              <p className='font-semibold'>Review required before any production import</p>
+              <p className='mt-1 leading-relaxed'>
+                {items.length} items from “{file.source_manifest.dataset}” ({file.source_manifest.version}).{' '}
+                {counts.unconfirmedCategory} still have unconfirmed categories, {items.length - counts.rights} have
+                unconfirmed rights, {counts.approved} approved. {file.excluded.length} dataset file(s) left out
+                (not selected by the team, or mannequin references). Review decisions stay in this browser until
+                exported. Nothing here is saved to Supabase.
+              </p>
+            </div>
           )}
 
           <Card className='space-y-3'>
@@ -217,40 +235,40 @@ export default function DemoCatalog() {
 
             <div className='flex flex-wrap items-center gap-3 text-xs'>
               {reviewMode && (
-              <>
-              <label className='flex items-center gap-1.5'>
-                Source
-                <select
-                  className='rounded-lg border border-ink/20 bg-surface px-2 py-1'
-                  value={source}
-                  onChange={e => setSource(e.target.value as SourceFilter)}
-                >
-                  {SOURCE_OPTIONS.map(o => (
-                    <option key={o.value} value={o.value}>
-                      {o.label}
-                    </option>
-                  ))}
-                </select>
-              </label>
-              <label className='flex items-center gap-1.5'>
-                Review
-                <select
-                  className='rounded-lg border border-ink/20 bg-surface px-2 py-1'
-                  value={status}
-                  onChange={e => setStatus(e.target.value as StatusFilter)}
-                >
-                  <option value='all'>All</option>
-                  <option value='pending'>Pending</option>
-                  <option value='approved'>Approved</option>
-                  <option value='rejected'>Rejected</option>
-                </select>
-              </label>
-              </>
+                <>
+                  <label className='flex items-center gap-1.5'>
+                    Source
+                    <select
+                      className={selectClass}
+                      value={source}
+                      onChange={e => setSource(e.target.value as SourceFilter)}
+                    >
+                      {SOURCE_OPTIONS.map(o => (
+                        <option key={o.value} value={o.value}>
+                          {o.label}
+                        </option>
+                      ))}
+                    </select>
+                  </label>
+                  <label className='flex items-center gap-1.5'>
+                    Review
+                    <select
+                      className={selectClass}
+                      value={status}
+                      onChange={e => setStatus(e.target.value as StatusFilter)}
+                    >
+                      <option value='all'>All</option>
+                      <option value='pending'>Pending</option>
+                      <option value='approved'>Approved</option>
+                      <option value='rejected'>Rejected</option>
+                    </select>
+                  </label>
+                </>
               )}
               <label className='flex items-center gap-1.5'>
                 Gender
                 <select
-                  className='rounded-lg border border-ink/20 bg-surface px-2 py-1'
+                  className={selectClass}
                   value={gender}
                   onChange={e => setGender(e.target.value as 'all' | GarmentGender)}
                 >
@@ -276,16 +294,16 @@ export default function DemoCatalog() {
           </Card>
 
           {visible.length === 0 ? (
-            <Card className='text-sm text-muted'>No items match these filters.</Card>
+            <Card className='py-8 text-center text-sm text-muted'>No items match these filters.</Card>
           ) : (
-            <div className='grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4'>
+            <div className='stagger grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4'>
               {visible.map(item => {
                 const block = tryOnBlockReason(item)
                 return (
-                  <Card key={item.id} className='flex flex-col gap-2 p-2'>
+                  <Card key={item.id} className='flex flex-col gap-2.5 !p-2.5'>
                     <button
                       type='button'
-                      className='overflow-hidden rounded-lg bg-page'
+                      className='card-media block w-full bg-page/60'
                       onClick={() => setPreviewId(item.id)}
                       aria-label={`Preview ${item.displayName}`}
                     >
@@ -298,50 +316,50 @@ export default function DemoCatalog() {
                         className='aspect-[3/4] w-full object-cover'
                       />
                     </button>
-                    <div className='min-w-0 space-y-1'>
-                      <p className='truncate text-xs font-semibold' title={item.displayName}>
+                    <div className='min-w-0 space-y-1 px-0.5'>
+                      <p className='truncate text-xs font-semibold tracking-tight text-ink' title={item.displayName}>
                         {item.displayName}
                       </p>
                       {!reviewMode && item.category && (
                         <p className='text-[11px] capitalize text-muted'>{item.category}</p>
                       )}
                       {reviewMode && (
-                      <div className='flex flex-wrap gap-1 text-[10px]'>
-                        <span
-                          className={`rounded-full px-1.5 py-0.5 ${
-                            item.categoryConfirmed ? 'bg-brand/10 text-brand' : 'border border-dashed border-ink/30 text-muted'
-                          }`}
-                          title={item.categoryConfirmed ? 'Category confirmed' : 'Suggested category, not confirmed'}
-                        >
-                          {item.category ?? 'no category'}
-                          {!item.categoryConfirmed && item.category ? '?' : ''}
-                        </span>
-                        <span className={`rounded-full px-1.5 py-0.5 ${STATUS_STYLE[item.status]}`}>{item.status}</span>
-                        <span
-                          className={`rounded-full px-1.5 py-0.5 ${
-                            item.genderConfirmed ? 'bg-ink/5 text-ink' : 'border border-dashed border-ink/30 text-muted'
-                          }`}
-                          title={item.genderConfirmed ? 'Gender set' : 'Suggested gender, not confirmed yet'}
-                        >
-                          {item.gender}
-                          {item.genderConfirmed ? '' : '?'}
-                        </span>
-                        <span className='rounded-full bg-ink/5 px-1.5 py-0.5 text-muted'>{item.origin.label}</span>
-                        {!item.rightsConfirmed && (
-                          <span className='rounded-full bg-amber-100 px-1.5 py-0.5 text-amber-900'>rights pending</span>
-                        )}
-                      </div>
+                        <div className='flex flex-wrap gap-1 text-[10px]'>
+                          <span
+                            className={`rounded-full px-1.5 py-0.5 ${
+                              item.categoryConfirmed ? 'bg-brand/10 text-brand' : 'border border-dashed border-ink/30 text-muted'
+                            }`}
+                            title={item.categoryConfirmed ? 'Category confirmed' : 'Suggested category, not confirmed'}
+                          >
+                            {item.category ?? 'no category'}
+                            {!item.categoryConfirmed && item.category ? '?' : ''}
+                          </span>
+                          <span className={`rounded-full px-1.5 py-0.5 ${STATUS_STYLE[item.status]}`}>{item.status}</span>
+                          <span
+                            className={`rounded-full px-1.5 py-0.5 ${
+                              item.genderConfirmed ? 'bg-ink/5 text-ink' : 'border border-dashed border-ink/30 text-muted'
+                            }`}
+                            title={item.genderConfirmed ? 'Gender set' : 'Suggested gender, not confirmed yet'}
+                          >
+                            {item.gender}
+                            {item.genderConfirmed ? '' : '?'}
+                          </span>
+                          <span className='rounded-full bg-ink/5 px-1.5 py-0.5 text-muted'>{item.origin.label}</span>
+                          {!item.rightsConfirmed && (
+                            <span className='rounded-full bg-amber-100 px-1.5 py-0.5 text-amber-900'>rights pending</span>
+                          )}
+                        </div>
                       )}
                       {item.flags.includes('third_party_graphic') && (
                         <p className='text-[10px] text-muted'>{FLAG_LABEL.third_party_graphic}</p>
                       )}
                     </div>
-                    <div className='mt-auto flex gap-1.5'>
-                      <Button variant='secondary' className='flex-1 px-2 py-1 text-xs' onClick={() => setPreviewId(item.id)}>
+                    <div className='mt-auto flex gap-1.5 pt-0.5'>
+                      <Button variant='secondary' className='flex-1 !px-2.5 !py-1.5 text-xs' onClick={() => setPreviewId(item.id)}>
                         {reviewMode ? 'Review' : 'View'}
                       </Button>
                       <Button
-                        className='flex-1 px-2 py-1 text-xs'
+                        className='flex-1 !px-2.5 !py-1.5 text-xs'
                         disabled={block !== null}
                         title={block ?? 'Send to Try-On'}
                         onClick={() => sendToTryOn(item)}

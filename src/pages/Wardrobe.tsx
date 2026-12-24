@@ -45,11 +45,11 @@ export default function Wardrobe() {
   }
 
   return (
-    <div className='mx-auto max-w-5xl space-y-4 p-4'>
-      <div className='flex flex-wrap items-center justify-between gap-2'>
+    <div className='mx-auto max-w-5xl space-y-5 p-4'>
+      <div className='flex flex-wrap items-center justify-between gap-3'>
         <div>
-          <h1 className='text-2xl font-bold'>My Wardrobe</h1>
-          <p className='text-sm text-muted'>
+          <h1 className='text-2xl font-bold tracking-tight text-ink sm:text-3xl'>My Wardrobe</h1>
+          <p className='mt-1 text-sm text-muted'>
             {items.length} items · {CATEGORIES.map(c => `${count(c.value)} ${c.label.toLowerCase()}`).join(' · ')}
           </p>
         </div>
@@ -89,55 +89,75 @@ export default function Wardrobe() {
         <div className='flex items-center justify-between text-sm text-muted'>
           <span>Showing {shown.length} of {items.length}</span>
           {filtersActive(filters) && (
-            <button className='underline' onClick={() => setFilters(NO_FILTERS)}>Clear filters</button>
+            <button className='underline transition hover:text-ink' onClick={() => setFilters(NO_FILTERS)}>Clear filters</button>
           )}
         </div>
       </Card>
       )}
 
-      {loading && <p>Loading...</p>}
+      {loading && (
+        <div className='grid grid-cols-2 gap-4 md:grid-cols-4'>
+          {[1, 2, 3, 4].map(n => (
+            <div key={n} className='glass-card space-y-3 p-3'>
+              <div className='skeleton-shimmer aspect-[4/5] w-full' />
+              <div className='skeleton-shimmer h-4 w-2/3' />
+              <div className='skeleton-shimmer h-3 w-1/2' />
+            </div>
+          ))}
+        </div>
+      )}
       {error && <p className='text-red-600'>{error}</p>}
       {!loading && items.length === 0 && (
-        <Card className='space-y-3 py-8 text-center'>
-          <h2 className='text-lg font-semibold'>Start with a few clothes you wear often</h2>
+        <Card className='space-y-4 py-12 text-center'>
+          <div className='float-soft mx-auto flex h-14 w-14 items-center justify-center rounded-2xl border border-white/80 bg-white/75 text-2xl shadow-sm'>
+            👗
+          </div>
+          <h2 className='text-lg font-semibold tracking-tight text-ink'>Start with a few clothes you wear often</h2>
           <p className='mx-auto max-w-md text-sm text-muted'>
             Snap a photo of each piece. FitSync tags the colour and type for you, then uses them for outfit ideas,
             colour matching and the fitting room.
           </p>
-          <div className='flex flex-wrap justify-center gap-2'>
+          <div className='flex flex-wrap justify-center gap-2.5 pt-1'>
             <Button onClick={() => setShowForm(true)}>Add your first piece</Button>
-            <Link to='/catalog' className='rounded-lg border border-ink/20 px-4 py-2 text-sm font-medium hover:bg-ink/5'>
+            <Link
+              to='/catalog'
+              className='rounded-full border border-ink/10 bg-white/75 px-5 py-2 text-sm font-medium text-ink backdrop-blur-md transition-all duration-200 hover:-translate-y-0.5 hover:bg-white hover:shadow-[0_6px_16px_-8px_rgba(25,24,22,0.2)]'
+            >
               Browse the catalog
             </Link>
           </div>
         </Card>
       )}
       {!loading && items.length > 0 && shown.length === 0 && (
-        <Card className='text-center text-muted'>Nothing matches these filters.</Card>
+        <Card className='py-8 text-center text-muted'>Nothing matches these filters.</Card>
       )}
 
-      <div className='grid grid-cols-2 gap-4 md:grid-cols-4'>
+      <div className='stagger grid grid-cols-2 gap-4 md:grid-cols-4'>
         {shown.map(item => (
           <Card key={item.id} className='overflow-hidden !p-0'>
-            {item.image_url && <img src={item.image_url} alt={item.name} className='aspect-[4/5] w-full object-cover' />}
-            <div className='space-y-2 p-3 text-sm'>
-              <p className='font-semibold'>{item.name}</p>
-              <div className='flex flex-wrap gap-1 text-xs'>
-                <span className='inline-flex items-center gap-1 rounded-full bg-ink/5 px-2 py-0.5'>
+            {item.image_url && (
+              <div className='card-media rounded-b-none'>
+                <img src={item.image_url} alt={item.name} className='aspect-[4/5] w-full object-cover' />
+              </div>
+            )}
+            <div className='space-y-2.5 p-3.5 text-sm'>
+              <p className='font-semibold tracking-tight text-ink'>{item.name}</p>
+              <div className='flex flex-wrap gap-1.5 text-xs'>
+                <span className='inline-flex items-center gap-1 rounded-full border border-ink/5 bg-white/70 px-2 py-0.5'>
                   <span className='h-3 w-3 rounded-full border border-ink/20' style={{ background: item.color }} />
                   {colorName(item.color)}
                 </span>
-                <span className='rounded-full bg-ink/5 px-2 py-0.5'>{item.category === 'accessory' && item.subtype ? labelOf(ACCESSORY_TYPES, item.subtype) : labelOf(CATEGORIES, item.category)}</span>
-                <span className='rounded-full bg-ink/5 px-2 py-0.5'>{labelOf(SEASONS, item.season)}</span>
-                <span className='rounded-full bg-ink/5 px-2 py-0.5'>{occasionText(item.formality_levels, item.formality)}</span>
+                <span className='rounded-full border border-ink/5 bg-white/70 px-2 py-0.5'>{item.category === 'accessory' && item.subtype ? labelOf(ACCESSORY_TYPES, item.subtype) : labelOf(CATEGORIES, item.category)}</span>
+                <span className='rounded-full border border-ink/5 bg-white/70 px-2 py-0.5'>{labelOf(SEASONS, item.season)}</span>
+                <span className='rounded-full border border-ink/5 bg-white/70 px-2 py-0.5'>{occasionText(item.formality_levels, item.formality)}</span>
               </div>
               <p className='text-xs text-muted'>
                 {labelOf(ALL_PATTERNS, item.pattern) || item.pattern}{item.fabric ? ` · ${item.fabric}` : ''} · worn {item.wear_count}x · {lastWornText(item.last_worn_at)}
               </p>
-              <Button variant='secondary' className='w-full !py-1' onClick={() => setLogging(item)}>Log when worn</Button>
-              <div className='flex gap-3'>
-                <button className='underline' onClick={() => setEditing(item)}>Edit</button>
-                <button className='text-red-600 underline' onClick={() => void remove(item)}>Delete</button>
+              <Button variant='secondary' className='w-full !py-1.5 text-xs' onClick={() => setLogging(item)}>Log when worn</Button>
+              <div className='flex gap-3 text-xs'>
+                <button className='underline transition hover:text-ink' onClick={() => setEditing(item)}>Edit</button>
+                <button className='text-red-600 underline transition hover:text-red-700' onClick={() => void remove(item)}>Delete</button>
               </div>
             </div>
           </Card>

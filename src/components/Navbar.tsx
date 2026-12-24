@@ -18,23 +18,47 @@ const LINKS = [
 export default function Navbar() {
   const [open, setOpen] = useState(false)
   const link = ({ isActive }: { isActive: boolean }) =>
-    `rounded-lg px-3 py-2 text-sm font-medium ${isActive ? 'bg-brand text-white' : 'text-ink hover:bg-ink/5'}`
+    `rounded-full px-3.5 py-1.5 text-sm font-medium transition-all duration-200 hover:-translate-y-0.5 ${
+      isActive
+        ? 'nav-pill-active bg-brand text-white shadow-[0_6px_16px_-4px_rgba(31,46,39,0.5)]'
+        : 'text-ink/80 hover:bg-white/75 hover:text-ink'
+    }`
 
   return (
-    <header className='sticky top-0 z-20 border-b border-ink/10 bg-surface'>
-      <div className='relative mx-auto flex max-w-6xl items-center justify-between p-3'>
-        <BrandLogo className='h-9 w-9 rounded-lg' />
-        <button className='rounded-lg border border-ink/20 px-3 py-1 text-sm md:hidden'
-          onClick={() => setOpen(!open)} aria-expanded={open} aria-controls='main-nav'>
+    <header className='sticky top-3 z-20 mx-auto max-w-6xl px-4 sm:px-6'>
+      <div className='relative flex items-center justify-between rounded-full border border-white/75 bg-white/65 px-4 py-2 shadow-[0_8px_32px_-12px_rgba(25,24,22,0.12)] backdrop-blur-xl'>
+        <BrandLogo className='h-9 w-9 rounded-full' />
+        <button
+          className='rounded-full border border-ink/15 bg-white/75 px-3.5 py-1.5 text-sm font-medium text-ink transition hover:bg-white md:hidden'
+          onClick={() => setOpen(!open)}
+          aria-expanded={open}
+          aria-controls='main-nav'
+        >
           {open ? 'Close' : 'Menu'}
         </button>
-        <nav id='main-nav' aria-label='Main' className={`${open ? 'flex' : 'hidden'} absolute left-0 top-full w-full flex-col gap-1 border-b border-ink/10 bg-surface p-3 md:static md:flex md:w-auto md:flex-row md:items-center md:border-0 md:p-0`}>
+        <nav
+          id='main-nav'
+          aria-label='Main'
+          className={`${
+            open ? 'flex' : 'hidden'
+          } absolute left-0 right-0 top-[calc(100%+0.5rem)] flex-col gap-1 rounded-3xl border border-white/75 bg-white/90 p-3 shadow-[0_12px_32px_-12px_rgba(25,24,22,0.15)] backdrop-blur-xl md:static md:flex md:w-auto md:flex-row md:items-center md:gap-1 md:border-0 md:bg-transparent md:p-0 md:shadow-none md:backdrop-blur-none`}
+        >
           {LINKS.map(l => (
-            <NavLink key={l.to} to={l.to} end={l.to === '/'} className={link} onClick={() => setOpen(false)}>
+            <NavLink
+              key={l.to}
+              to={l.to}
+              end={l.to === '/'}
+              className={link}
+              onClick={() => setOpen(false)}
+            >
               {l.label}
             </NavLink>
           ))}
-          <Button variant='secondary' onClick={() => supabase.auth.signOut()}>Log out</Button>
+          <div className='mt-2 md:ml-2 md:mt-0'>
+            <Button variant='secondary' onClick={() => supabase.auth.signOut()}>
+              Log out
+            </Button>
+          </div>
         </nav>
       </div>
     </header>
