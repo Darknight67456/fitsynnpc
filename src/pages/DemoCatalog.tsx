@@ -54,12 +54,15 @@ export default function DemoCatalog() {
 
   const counts = useMemo(() => {
     const byCategory: Record<string, number> = {}
+    const byGender: Record<GarmentGender, number> = { female: 0, male: 0, unisex: 0 }
     for (const i of items) {
       const key = i.category ?? 'none'
       byCategory[key] = (byCategory[key] ?? 0) + 1
+      byGender[i.gender] = (byGender[i.gender] ?? 0) + 1
     }
     return {
       byCategory,
+      byGender,
       ready: items.filter(i => tryOnBlockReason(i) === null).length,
       approved: items.filter(i => i.status === 'approved').length,
       rights: items.filter(i => i.rightsConfirmed).length,
@@ -215,6 +218,18 @@ export default function DemoCatalog() {
               )}
             </div>
 
+            <div className='flex flex-wrap items-center gap-1.5' role='group' aria-label='Filter by gender'>
+              <span className='mr-1 text-xs font-medium text-muted'>Gender</span>
+              <button className={chip(gender === 'all')} onClick={() => setGender('all')}>
+                All ({items.length})
+              </button>
+              {GENDER_OPTIONS.map(o => (
+                <button key={o.value} className={chip(gender === o.value)} onClick={() => setGender(o.value)}>
+                  {o.label} ({counts.byGender[o.value] ?? 0})
+                </button>
+              ))}
+            </div>
+
             <div className='flex flex-wrap items-center gap-3 text-xs'>
               {reviewMode && (
               <>
@@ -247,21 +262,6 @@ export default function DemoCatalog() {
               </label>
               </>
               )}
-              <label className='flex items-center gap-1.5'>
-                Gender
-                <select
-                  className='rounded-lg border border-ink/20 bg-surface px-2 py-1'
-                  value={gender}
-                  onChange={e => setGender(e.target.value as 'all' | GarmentGender)}
-                >
-                  <option value='all'>All</option>
-                  {GENDER_OPTIONS.map(o => (
-                    <option key={o.value} value={o.value}>
-                      {o.label}
-                    </option>
-                  ))}
-                </select>
-              </label>
               <label className='flex items-center gap-1.5'>
                 <input type='checkbox' checked={readyOnly} onChange={e => setReadyOnly(e.target.checked)} />
                 Ready for AI try-on ({counts.ready})

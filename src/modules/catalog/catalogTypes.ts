@@ -20,6 +20,7 @@ export type CatalogSourceGroup =
   | 'team_photos_part_2'
   | 'catalog_references'
   | 'fashion_catalog'
+  | 'retail_catalog'
 
 /** Extra classification from the English image review (fitsync-catalog/2), on imported items only. */
 export interface CatalogItemDetails {

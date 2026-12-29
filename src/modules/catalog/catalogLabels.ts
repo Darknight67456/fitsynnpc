@@ -24,6 +24,7 @@ export const GENDER_OPTIONS: { value: GarmentGender; label: string }[] = [
 
 export const SOURCE_OPTIONS: { value: 'all' | 'team' | CatalogSourceGroup; label: string }[] = [
   { value: 'all', label: 'All sources' },
+  { value: 'retail_catalog', label: 'Retail brands (Padini / Uniqlo / Dr. Cardin)' },
   { value: 'team', label: 'Team photos' },
   { value: 'edited_clothing', label: 'AI-edited' },
   { value: 'catalog_references', label: 'Catalog references' },

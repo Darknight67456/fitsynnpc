@@ -42,3 +42,12 @@ python scripts/build_dataset.py --error-report dataset/download_errors.json
 
 - `dataset/<brand>/<category>/<sanitized_id>.jpg` — downloaded product images (ignored by Git to keep the repo lightweight).
 - `dataset/catalog_metadata.json` — clean, deduplicated product metadata tracked in Git.
+
+## Syncing into FitSync's Catalog UI
+
+To publish downloaded items from `dataset/catalog_metadata.json` into FitSync's local Catalog (`public/demo-catalog/catalog.json`):
+
+```bash
+python scripts/import_dataset_to_catalog.py
+```
+

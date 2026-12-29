@@ -59,15 +59,24 @@ BRAND_ALIASES: dict[str, str] = {
     "uniqlo": "uniqlo",
     "uniqlo my": "uniqlo",
     "uniqlo_my": "uniqlo",
+    "bata": "bata",
+    "bata my": "bata",
+    "dr. cardin": "dr_cardin",
+    "dr cardin": "dr_cardin",
+    "drcardin": "dr_cardin",
 }
 
 BRAND_REFERERS: dict[str, str] = {
+    "bata": "https://www.bata.com/",
+    "dr_cardin": "https://www.drcardin.com/",
     "hm": "https://www2.hm.com/",
     "padini": "https://www.padini.com/",
     "uniqlo": "https://www.uniqlo.com/",
 }
 
 BRAND_DOMAINS: dict[str, str] = {
+    "bata.com": "bata",
+    "drcardin.com": "dr_cardin",
     "hm.com": "hm",
     "padini.com": "padini",
     "uniqlo.com": "uniqlo",
