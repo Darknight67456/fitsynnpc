@@ -47,4 +47,14 @@ fitsynnpc-main/
 # Local backups of the RunPod worker
 runpod-worker/_backup*/
 
+# Product dataset image binaries (keep dataset/catalog_metadata.json and scripts/ tracked)
+dataset/**/*.jpg
+dataset/**/*.jpeg
+dataset/**/*.png
+dataset/**/*.webp
+dataset/**/*.gif
+dataset/**/*.avif
+!dataset/catalog_metadata.json
+
+
 
