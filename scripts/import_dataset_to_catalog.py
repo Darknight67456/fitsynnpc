@@ -214,7 +214,14 @@ def main() -> int:
         "items": len(new_items),
     })
 
-    cat_path.write_text(json.dumps(demo, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+    serialized = json.dumps(demo, indent=2, ensure_ascii=False) + "\n"
+    cat_path.write_text(serialized, encoding="utf-8")
+
+    # Keep the Cloud Run bundled catalog snapshot in sync with public/demo-catalog/catalog.json.
+    ai_cat_path = REPO_ROOT / "ai" / "service" / "data" / "public" / "demo-catalog" / "catalog.json"
+    if ai_cat_path.parent.is_dir():
+        ai_cat_path.write_text(serialized, encoding="utf-8")
+
     print(f"Imported {len(new_items)} retail items (skipped {skipped}); catalog now has {len(demo['items'])} total items.")
     return 0
 

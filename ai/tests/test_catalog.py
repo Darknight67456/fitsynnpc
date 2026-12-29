@@ -266,3 +266,75 @@ def test_05_inactive_catalog_id_rejected_by_gaya_and_tryon_404():
         },
     )
     assert r_tryon.status_code == 404
+
+
+# 6. Remote Netlify catalog auto-sync resolves newly published retail items & refreshes on cache miss
+def test_06_remote_catalog_auto_sync_and_fallback(monkeypatch: pytest.MonkeyPatch):
+    monkeypatch.setenv("FITSYNC_REMOTE_CATALOG_SYNC", "1")
+    store = cat_mod.CatalogStore()
+    monkeypatch.setattr(store, "_load_supabase_items", lambda: None)
+
+    calls = {"n": 0}
+
+    class FakeResp:
+        def __init__(self, status_code: int, payload: dict[str, Any]):
+            self.status_code = status_code
+            self._payload = payload
+
+        def json(self) -> dict[str, Any]:
+            return self._payload
+
+    def fake_get(url: str, timeout: int = 5):
+        calls["n"] += 1
+        items = [
+            {
+                "id": "e40042d928cd8485",
+                "display_name": "Uniqlo · AIRism Cotton Oversized Crew Neck T-Shirt (Men)",
+                "image": "images/retail_catalog/e40042d928cd8485-uniqlo.jpg",
+                "thumb": "thumbs/retail_catalog/e40042d928cd8485-uniqlo.jpg",
+                "source_group": "retail_catalog",
+                "suggested": {"category": "top", "gender": "male"},
+                "review": {"status": "pending", "category": "top", "name": "Uniqlo · AIRism Tee"},
+            }
+        ]
+        if calls["n"] >= 2:
+            items.append(
+                {
+                    "id": "a1b2c3d4e5f60718",
+                    "display_name": "H&M · Relaxed Linen Shirt (Men)",
+                    "image": "images/retail_catalog/a1b2c3d4e5f60718-hm.jpg",
+                    "thumb": "thumbs/retail_catalog/a1b2c3d4e5f60718-hm.jpg",
+                    "source_group": "retail_catalog",
+                    "suggested": {"category": "top", "gender": "male"},
+                    "review": {"status": "pending", "category": "top", "name": "H&M · Relaxed Linen Shirt"},
+                }
+            )
+        return FakeResp(200, {"schema": "fitsync-demo-catalog/1", "items": items})
+
+    monkeypatch.setattr(cat_mod.requests, "get", fake_get)
+
+    first = store.get_active_item("demo-catalog:e40042d928cd8485")
+    assert first is not None
+    assert first.fashn_category == "tops"
+    assert first.image_path == "/demo-catalog/images/retail_catalog/e40042d928cd8485-uniqlo.jpg"
+    assert calls["n"] == 1
+
+    # Simulate cooldown elapsed, then request a newly published item -> triggers on-demand refresh.
+    store._last_remote_attempt_ts -= cat_mod.REMOTE_CATALOG_MIN_REFRESH_S + 1.0
+    second = store.get_active_item("demo-catalog:a1b2c3d4e5f60718")
+    assert second is not None
+    assert second.name_en == "H&M · Relaxed Linen Shirt"
+    assert calls["n"] == 2
+
+    # When remote fetch fails on a fresh store, it falls back seamlessly to the local bundled catalog.
+    failing_store = cat_mod.CatalogStore()
+    monkeypatch.setattr(failing_store, "_load_supabase_items", lambda: None)
+
+    def broken_get(url: str, timeout: int = 5):
+        raise cat_mod.requests.ConnectionError("network down")
+
+    monkeypatch.setattr(cat_mod.requests, "get", broken_get)
+    fallback_items = failing_store.list_active_items()
+    assert len(fallback_items) > 0
+    assert any(it.id == "demo-catalog:e40042d928cd8485" for it in fallback_items)
+

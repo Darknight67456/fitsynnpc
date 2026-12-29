@@ -13,6 +13,4631 @@
   },
   "items": [
     {
+      "id": "c5b7e25aee6aded5",
+      "image": "images/retail_catalog/c5b7e25aee6aded5-dr-cardin-shoes-dr-cardin-men-formal-lace-up-sho.jpg",
+      "thumb": "thumbs/retail_catalog/c5b7e25aee6aded5-dr-cardin-shoes-dr-cardin-men-formal-lace-up-sho.jpg",
+      "width": 1080,
+      "height": 1080,
+      "bytes": 44604,
+      "thumb_width": 480,
+      "thumb_height": 480,
+      "source_group": "retail_catalog",
+      "role": "catalog_item",
+      "origin": {
+        "label": "Dr. Cardin · RM135.00",
+        "detail": "Scraped product photo from Dr. Cardin Malaysia · Price: RM135.00 · Source: https://www.drcardin.com/product/dr-cardin-men-pillow-foam-faux-leather-formal-lace-up-shoes-qru-6877 · Confirm usage rights before production use."
+      },
+      "source_path": "retail_catalog:dataset/dr_cardin/shoes/dr_cardin_shoes_001.jpg",
+      "original_sha256": "2e7478c803fc755e1bd2b600ab599e5b03a0cbc5fb322da2ef56d0b90f745239",
+      "display_name": "Dr. Cardin Men Formal Lace-Up Shoes QRU-6877",
+      "suggested": {
+        "category": "shoes",
+        "sleeve_length": null,
+        "gender": "male",
+        "note": "RM135.00",
+        "by": "retail dataset import 2026-12-29"
+      },
+      "review": {
+        "status": "pending",
+        "category": "shoes",
+        "name": "Dr. Cardin Men Formal Lace-Up Shoes QRU-6877",
+        "rights_confirmed": false,
+        "sleeve_length": null,
+        "gender": "male"
+      },
+      "flags": [
+        "third_party_source_likely"
+      ]
+    },
+    {
+      "id": "b8fec4a3bd104164",
+      "image": "images/retail_catalog/b8fec4a3bd104164-dr-cardin-shoes-dr-cardin-men-formal-loafer-slip.jpg",
+      "thumb": "thumbs/retail_catalog/b8fec4a3bd104164-dr-cardin-shoes-dr-cardin-men-formal-loafer-slip.jpg",
+      "width": 1080,
+      "height": 1080,
+      "bytes": 51815,
+      "thumb_width": 480,
+      "thumb_height": 480,
+      "source_group": "retail_catalog",
+      "role": "catalog_item",
+      "origin": {
+        "label": "Dr. Cardin · RM135.00",
+        "detail": "Scraped product photo from Dr. Cardin Malaysia · Price: RM135.00 · Source: https://www.drcardin.com/product/dr-cardin-men-pillow-foam-faux-leather-formal-loafer-slip-on-shoes-qru-6875 · Confirm usage rights before production use."
+      },
+      "source_path": "retail_catalog:dataset/dr_cardin/shoes/dr_cardin_shoes_002.jpg",
+      "original_sha256": "420137db27e1f259fc2788d63a1a803cf9ce8d1b049c0014fd5abae3b9fe9f45",
+      "display_name": "Dr. Cardin Men Formal Loafer Slip-On Shoes QRU-6875",
+      "suggested": {
+        "category": "shoes",
+        "sleeve_length": null,
+        "gender": "male",
+        "note": "RM135.00",
+        "by": "retail dataset import 2026-12-29"
+      },
+      "review": {
+        "status": "pending",
+        "category": "shoes",
+        "name": "Dr. Cardin Men Formal Loafer Slip-On Shoes QRU-6875",
+        "rights_confirmed": false,
+        "sleeve_length": null,
+        "gender": "male"
+      },
+      "flags": [
+        "third_party_source_likely"
+      ]
+    },
+    {
+      "id": "7a1c35eba93ef21e",
+      "image": "images/retail_catalog/7a1c35eba93ef21e-dr-cardin-shoes-dr-cardin-men-formal-penny-loafe.jpg",
+      "thumb": "thumbs/retail_catalog/7a1c35eba93ef21e-dr-cardin-shoes-dr-cardin-men-formal-penny-loafe.jpg",
+      "width": 1080,
+      "height": 1080,
+      "bytes": 46012,
+      "thumb_width": 480,
+      "thumb_height": 480,
+      "source_group": "retail_catalog",
+      "role": "catalog_item",
+      "origin": {
+        "label": "Dr. Cardin · RM135.00",
+        "detail": "Scraped product photo from Dr. Cardin Malaysia · Price: RM135.00 · Source: https://www.drcardin.com/product/dr-cardin-men-pillow-foam-faux-leather-formal-penny-loafer-slip-on-shoes-qru-6876 · Confirm usage rights before production use."
+      },
+      "source_path": "retail_catalog:dataset/dr_cardin/shoes/dr_cardin_shoes_003.jpg",
+      "original_sha256": "6e6036c1cf55922330aa052a32b65c77a4925ca0d4d50e7dc0d39c825df20444",
+      "display_name": "Dr. Cardin Men Formal Penny Loafer Slip-On Shoes QRU-6876",
+      "suggested": {
+        "category": "shoes",
+        "sleeve_length": null,
+        "gender": "male",
+        "note": "RM135.00",
+        "by": "retail dataset import 2026-12-29"
+      },
+      "review": {
+        "status": "pending",
+        "category": "shoes",
+        "name": "Dr. Cardin Men Formal Penny Loafer Slip-On Shoes QRU-6876",
+        "rights_confirmed": false,
+        "sleeve_length": null,
+        "gender": "male"
+      },
+      "flags": [
+        "third_party_source_likely"
+      ]
+    },
+    {
+      "id": "e70c92775ee19562",
+      "image": "images/retail_catalog/e70c92775ee19562-dr-cardin-shoes-dr-cardin-men-formal-slip-on-sho.jpg",
+      "thumb": "thumbs/retail_catalog/e70c92775ee19562-dr-cardin-shoes-dr-cardin-men-formal-slip-on-sho.jpg",
+      "width": 1080,
+      "height": 1080,
+      "bytes": 63110,
+      "thumb_width": 480,
+      "thumb_height": 480,
+      "source_group": "retail_catalog",
+      "role": "catalog_item",
+      "origin": {
+        "label": "Dr. Cardin · RM119.00",
+        "detail": "Scraped product photo from Dr. Cardin Malaysia · Price: RM119.00 · Source: https://www.drcardin.com/product/dr-cardin-men-pillow-foam-faux-leather-formal-lace-up-shoes-frk-6780 · Confirm usage rights before production use."
+      },
+      "source_path": "retail_catalog:dataset/dr_cardin/shoes/dr_cardin_shoes_004.jpg",
+      "original_sha256": "76481e4423a6371fc1aed3bf341e22c67eb46c57937762ddbfa6198d7d7be622",
+      "display_name": "Dr. Cardin Men Formal Slip-On Shoes FRK-6780",
+      "suggested": {
+        "category": "shoes",
+        "sleeve_length": null,
+        "gender": "male",
+        "note": "RM119.00",
+        "by": "retail dataset import 2026-12-29"
+      },
+      "review": {
+        "status": "pending",
+        "category": "shoes",
+        "name": "Dr. Cardin Men Formal Slip-On Shoes FRK-6780",
+        "rights_confirmed": false,
+        "sleeve_length": null,
+        "gender": "male"
+      },
+      "flags": [
+        "third_party_source_likely"
+      ]
+    },
+    {
+      "id": "cd96e7b31e191b97",
+      "image": "images/retail_catalog/cd96e7b31e191b97-dr-cardin-shoes-dr-cardin-men-formal-lace-up-sho.jpg",
+      "thumb": "thumbs/retail_catalog/cd96e7b31e191b97-dr-cardin-shoes-dr-cardin-men-formal-lace-up-sho.jpg",
+      "width": 420,
+      "height": 420,
+      "bytes": 14502,
+      "thumb_width": 420,
+      "thumb_height": 420,
+      "source_group": "retail_catalog",
+      "role": "catalog_item",
+      "origin": {
+        "label": "Dr. Cardin · RM125.00",
+        "detail": "Scraped product photo from Dr. Cardin Malaysia · Price: RM125.00 · Source: https://www.drcardin.com/product/dr-cardin-men-pillow-foam-faux-leather-formal-lace-up-shoes-yoo-6772 · Confirm usage rights before production use."
+      },
+      "source_path": "retail_catalog:dataset/dr_cardin/shoes/dr_cardin_shoes_005.jpg",
+      "original_sha256": "446d428d0418dac9adb0d84ddb0c99ebba68b09a7e660c74b11d26c7628f9415",
+      "display_name": "Dr. Cardin Men Formal Lace-Up Shoes YOO-6772",
+      "suggested": {
+        "category": "shoes",
+        "sleeve_length": null,
+        "gender": "male",
+        "note": "RM125.00",
+        "by": "retail dataset import 2026-12-29"
+      },
+      "review": {
+        "status": "pending",
+        "category": "shoes",
+        "name": "Dr. Cardin Men Formal Lace-Up Shoes YOO-6772",
+        "rights_confirmed": false,
+        "sleeve_length": null,
+        "gender": "male"
+      },
+      "flags": [
+        "third_party_source_likely"
+      ]
+    },
+    {
+      "id": "76d4b9d51c054c8e",
+      "image": "images/retail_catalog/76d4b9d51c054c8e-dr-cardin-shoes-dr-cardin-men-formal-slip-on-sho.jpg",
+      "thumb": "thumbs/retail_catalog/76d4b9d51c054c8e-dr-cardin-shoes-dr-cardin-men-formal-slip-on-sho.jpg",
+      "width": 420,
+      "height": 420,
+      "bytes": 15032,
+      "thumb_width": 420,
+      "thumb_height": 420,
+      "source_group": "retail_catalog",
+      "role": "catalog_item",
+      "origin": {
+        "label": "Dr. Cardin · RM125.00",
+        "detail": "Scraped product photo from Dr. Cardin Malaysia · Price: RM125.00 · Source: https://www.drcardin.com/product/dr-cardin-men-pillow-foam-faux-leather-formal-slip-on-shoes-yoo-6771 · Confirm usage rights before production use."
+      },
+      "source_path": "retail_catalog:dataset/dr_cardin/shoes/dr_cardin_shoes_006.jpg",
+      "original_sha256": "b1f5efaec6ab1c998534d21ac7e11b6e4eec0a6b2728c570f576ca619b6182cb",
+      "display_name": "Dr. Cardin Men Formal Slip-On Shoes YOO-6771",
+      "suggested": {
+        "category": "shoes",
+        "sleeve_length": null,
+        "gender": "male",
+        "note": "RM125.00",
+        "by": "retail dataset import 2026-12-29"
+      },
+      "review": {
+        "status": "pending",
+        "category": "shoes",
+        "name": "Dr. Cardin Men Formal Slip-On Shoes YOO-6771",
+        "rights_confirmed": false,
+        "sleeve_length": null,
+        "gender": "male"
+      },
+      "flags": [
+        "third_party_source_likely"
+      ]
+    },
+    {
+      "id": "d085d005c597b95a",
+      "image": "images/retail_catalog/d085d005c597b95a-dr-cardin-shoes-dr-cardin-men-faux-leather-forma.jpg",
+      "thumb": "thumbs/retail_catalog/d085d005c597b95a-dr-cardin-shoes-dr-cardin-men-faux-leather-forma.jpg",
+      "width": 1080,
+      "height": 1080,
+      "bytes": 68635,
+      "thumb_width": 480,
+      "thumb_height": 480,
+      "source_group": "retail_catalog",
+      "role": "catalog_item",
+      "origin": {
+        "label": "Dr. Cardin · RM78.00",
+        "detail": "Scraped product photo from Dr. Cardin Malaysia · Price: RM78.00 · Source: https://www.drcardin.com/product/dr-cardin-men-faux-leather-formal-lace-up-formal-shoe-yod-6339 · Confirm usage rights before production use."
+      },
+      "source_path": "retail_catalog:dataset/dr_cardin/shoes/dr_cardin_shoes_007.jpg",
+      "original_sha256": "c9d7a376d4c71f98550cbfd96e23e9be5f5d2c3a699c73eb6e5e47b64ff8ec9b",
+      "display_name": "Dr. Cardin Men Faux Leather Formal Lace-Up Shoe YOD-6339",
+      "suggested": {
+        "category": "shoes",
+        "sleeve_length": null,
+        "gender": "male",
+        "note": "RM78.00",
+        "by": "retail dataset import 2026-12-29"
+      },
+      "review": {
+        "status": "pending",
+        "category": "shoes",
+        "name": "Dr. Cardin Men Faux Leather Formal Lace-Up Shoe YOD-6339",
+        "rights_confirmed": false,
+        "sleeve_length": null,
+        "gender": "male"
+      },
+      "flags": [
+        "third_party_source_likely"
+      ]
+    },
+    {
+      "id": "736fad2a25b77230",
+      "image": "images/retail_catalog/736fad2a25b77230-dr-cardin-shoes-dr-cardin-men-faux-leather-forma.jpg",
+      "thumb": "thumbs/retail_catalog/736fad2a25b77230-dr-cardin-shoes-dr-cardin-men-faux-leather-forma.jpg",
+      "width": 1200,
+      "height": 1200,
+      "bytes": 58376,
+      "thumb_width": 480,
+      "thumb_height": 480,
+      "source_group": "retail_catalog",
+      "role": "catalog_item",
+      "origin": {
+        "label": "Dr. Cardin · RM89.00",
+        "detail": "Scraped product photo from Dr. Cardin Malaysia · Price: RM89.00 · Source: https://www.drcardin.com/product/dr-cardin-men-faux-leather-formal-lace-up-shoes-yoe-6763 · Confirm usage rights before production use."
+      },
+      "source_path": "retail_catalog:dataset/dr_cardin/shoes/dr_cardin_shoes_008.jpg",
+      "original_sha256": "4eeb5eac1cf08079533424f751ef1bc9b3d49f63ef8ba51b71c300a4b5f5a4fb",
+      "display_name": "Dr. Cardin Men Faux Leather Formal Lace-Up Shoes YOE-6763",
+      "suggested": {
+        "category": "shoes",
+        "sleeve_length": null,
+        "gender": "male",
+        "note": "RM89.00",
+        "by": "retail dataset import 2026-12-29"
+      },
+      "review": {
+        "status": "pending",
+        "category": "shoes",
+        "name": "Dr. Cardin Men Faux Leather Formal Lace-Up Shoes YOE-6763",
+        "rights_confirmed": false,
+        "sleeve_length": null,
+        "gender": "male"
+      },
+      "flags": [
+        "third_party_source_likely"
+      ]
+    },
+    {
+      "id": "ea0d04b7f5395714",
+      "image": "images/retail_catalog/ea0d04b7f5395714-dr-cardin-shoes-dr-cardin-men-faux-leather-forma.jpg",
+      "thumb": "thumbs/retail_catalog/ea0d04b7f5395714-dr-cardin-shoes-dr-cardin-men-faux-leather-forma.jpg",
+      "width": 1200,
+      "height": 1200,
+      "bytes": 55726,
+      "thumb_width": 480,
+      "thumb_height": 480,
+      "source_group": "retail_catalog",
+      "role": "catalog_item",
+      "origin": {
+        "label": "Dr. Cardin · RM89.00",
+        "detail": "Scraped product photo from Dr. Cardin Malaysia · Price: RM89.00 · Source: https://www.drcardin.com/product/dr-cardin-men-faux-leather-formal-slip-on-shoes-yoe-6760 · Confirm usage rights before production use."
+      },
+      "source_path": "retail_catalog:dataset/dr_cardin/shoes/dr_cardin_shoes_009.jpg",
+      "original_sha256": "d8455967342491d839e8d301036864ef90e48f602eac40b746c953ca54e06a9d",
+      "display_name": "Dr. Cardin Men Faux Leather Formal Slip-On Shoes YOE-6760",
+      "suggested": {
+        "category": "shoes",
+        "sleeve_length": null,
+        "gender": "male",
+        "note": "RM89.00",
+        "by": "retail dataset import 2026-12-29"
+      },
+      "review": {
+        "status": "pending",
+        "category": "shoes",
+        "name": "Dr. Cardin Men Faux Leather Formal Slip-On Shoes YOE-6760",
+        "rights_confirmed": false,
+        "sleeve_length": null,
+        "gender": "male"
+      },
+      "flags": [
+        "third_party_source_likely"
+      ]
+    },
+    {
+      "id": "f48d0d2c50ab0b3c",
+      "image": "images/retail_catalog/f48d0d2c50ab0b3c-dr-cardin-shoes-dr-cardin-men-lightweight-slip-o.jpg",
+      "thumb": "thumbs/retail_catalog/f48d0d2c50ab0b3c-dr-cardin-shoes-dr-cardin-men-lightweight-slip-o.jpg",
+      "width": 1080,
+      "height": 1080,
+      "bytes": 64423,
+      "thumb_width": 480,
+      "thumb_height": 480,
+      "source_group": "retail_catalog",
+      "role": "catalog_item",
+      "origin": {
+        "label": "Dr. Cardin · RM119.00",
+        "detail": "Scraped product photo from Dr. Cardin Malaysia · Price: RM119.00 · Source: https://www.drcardin.com/product/dr-cardin-men-pillow-foam-lightweight-slip-on-sneaker-jin-61270 · Confirm usage rights before production use."
+      },
+      "source_path": "retail_catalog:dataset/dr_cardin/shoes/dr_cardin_shoes_010.jpg",
+      "original_sha256": "1f740ea68ccf4b7acbd7208c0c3e6dafd5b70294aec53352a1921adefc42f931",
+      "display_name": "Dr. Cardin Men Lightweight Slip-On Sneaker JIN-61270",
+      "suggested": {
+        "category": "shoes",
+        "sleeve_length": null,
+        "gender": "male",
+        "note": "RM119.00",
+        "by": "retail dataset import 2026-12-29"
+      },
+      "review": {
+        "status": "pending",
+        "category": "shoes",
+        "name": "Dr. Cardin Men Lightweight Slip-On Sneaker JIN-61270",
+        "rights_confirmed": false,
+        "sleeve_length": null,
+        "gender": "male"
+      },
+      "flags": [
+        "third_party_source_likely"
+      ]
+    },
+    {
+      "id": "44d2e32155c8a8c8",
+      "image": "images/retail_catalog/44d2e32155c8a8c8-dr-cardin-shoes-dr-cardin-men-lightweight-slip-o.jpg",
+      "thumb": "thumbs/retail_catalog/44d2e32155c8a8c8-dr-cardin-shoes-dr-cardin-men-lightweight-slip-o.jpg",
+      "width": 1200,
+      "height": 1200,
+      "bytes": 121951,
+      "thumb_width": 480,
+      "thumb_height": 480,
+      "source_group": "retail_catalog",
+      "role": "catalog_item",
+      "origin": {
+        "label": "Dr. Cardin · RM83.00",
+        "detail": "Scraped product photo from Dr. Cardin Malaysia · Price: RM83.00 · Source: https://www.drcardin.com/product/dr-cardin-men-pillow-foam-lightweight-slip-on-sock-sneaker-jif-60905 · Confirm usage rights before production use."
+      },
+      "source_path": "retail_catalog:dataset/dr_cardin/shoes/dr_cardin_shoes_011.jpg",
+      "original_sha256": "96903c859a5fdced40b2c8222bf4279dd660d389520e470126aa0c832ec866e2",
+      "display_name": "Dr. Cardin Men Lightweight Slip-On Sock Sneaker JIF-60905",
+      "suggested": {
+        "category": "shoes",
+        "sleeve_length": null,
+        "gender": "male",
+        "note": "RM83.00",
+        "by": "retail dataset import 2026-12-29"
+      },
+      "review": {
+        "status": "pending",
+        "category": "shoes",
+        "name": "Dr. Cardin Men Lightweight Slip-On Sock Sneaker JIF-60905",
+        "rights_confirmed": false,
+        "sleeve_length": null,
+        "gender": "male"
+      },
+      "flags": [
+        "third_party_source_likely"
+      ]
+    },
+    {
+      "id": "a6c463bac8d3c1f0",
+      "image": "images/retail_catalog/a6c463bac8d3c1f0-dr-cardin-shoes-dr-cardin-men-knitted-mesh-lace-.jpg",
+      "thumb": "thumbs/retail_catalog/a6c463bac8d3c1f0-dr-cardin-shoes-dr-cardin-men-knitted-mesh-lace-.jpg",
+      "width": 1080,
+      "height": 1080,
+      "bytes": 70242,
+      "thumb_width": 480,
+      "thumb_height": 480,
+      "source_group": "retail_catalog",
+      "role": "catalog_item",
+      "origin": {
+        "label": "Dr. Cardin · RM89.00",
+        "detail": "Scraped product photo from Dr. Cardin Malaysia · Price: RM89.00 · Source: https://www.drcardin.com/product/dr-cardin-men-cushion-foam-knitted-mesh-lace-up-sneaker-jio-61077 · Confirm usage rights before production use."
+      },
+      "source_path": "retail_catalog:dataset/dr_cardin/shoes/dr_cardin_shoes_012.jpg",
+      "original_sha256": "02eb8065ba2e8180d13f6bad5d99f438941370a9e22ec6544e2e8c3293ff4c4b",
+      "display_name": "Dr. Cardin Men Knitted Mesh Lace-Up Sneaker JIO-61077",
+      "suggested": {
+        "category": "shoes",
+        "sleeve_length": null,
+        "gender": "male",
+        "note": "RM89.00",
+        "by": "retail dataset import 2026-12-29"
+      },
+      "review": {
+        "status": "pending",
+        "category": "shoes",
+        "name": "Dr. Cardin Men Knitted Mesh Lace-Up Sneaker JIO-61077",
+        "rights_confirmed": false,
+        "sleeve_length": null,
+        "gender": "male"
+      },
+      "flags": [
+        "third_party_source_likely"
+      ]
+    },
+    {
+      "id": "d5e2b406fe90fa1e",
+      "image": "images/retail_catalog/d5e2b406fe90fa1e-dr-cardin-shoes-dr-cardin-men-the-origin-faux-le.jpg",
+      "thumb": "thumbs/retail_catalog/d5e2b406fe90fa1e-dr-cardin-shoes-dr-cardin-men-the-origin-faux-le.jpg",
+      "width": 1080,
+      "height": 1080,
+      "bytes": 58854,
+      "thumb_width": 480,
+      "thumb_height": 480,
+      "source_group": "retail_catalog",
+      "role": "catalog_item",
+      "origin": {
+        "label": "Dr. Cardin · RM75.00",
+        "detail": "Scraped product photo from Dr. Cardin Malaysia · Price: RM75.00 · Source: https://www.drcardin.com/product/dr-cardin-men-the-origin-sneaker-faux-leather-rja-61173 · Confirm usage rights before production use."
+      },
+      "source_path": "retail_catalog:dataset/dr_cardin/shoes/dr_cardin_shoes_013.jpg",
+      "original_sha256": "74ae5bdd290d5e3f99ba01ac2b5df79b67caa1a9e68facbc76643b02bcfbd199",
+      "display_name": "Dr. Cardin Men The Origin Faux Leather Sneaker RJA-61173",
+      "suggested": {
+        "category": "shoes",
+        "sleeve_length": null,
+        "gender": "male",
+        "note": "RM75.00",
+        "by": "retail dataset import 2026-12-29"
+      },
+      "review": {
+        "status": "pending",
+        "category": "shoes",
+        "name": "Dr. Cardin Men The Origin Faux Leather Sneaker RJA-61173",
+        "rights_confirmed": false,
+        "sleeve_length": null,
+        "gender": "male"
+      },
+      "flags": [
+        "third_party_source_likely"
+      ]
+    },
+    {
+      "id": "45d19d5cf0bcf84a",
+      "image": "images/retail_catalog/45d19d5cf0bcf84a-dr-cardin-shoes-dr-cardin-men-classic-lace-up-sn.jpg",
+      "thumb": "thumbs/retail_catalog/45d19d5cf0bcf84a-dr-cardin-shoes-dr-cardin-men-classic-lace-up-sn.jpg",
+      "width": 1200,
+      "height": 1200,
+      "bytes": 110277,
+      "thumb_width": 480,
+      "thumb_height": 480,
+      "source_group": "retail_catalog",
+      "role": "catalog_item",
+      "origin": {
+        "label": "Dr. Cardin · RM92.00",
+        "detail": "Scraped product photo from Dr. Cardin Malaysia · Price: RM92.00 · Source: https://www.drcardin.com/product/dr-cardin-men-classic-lace-up-sneaker-a3e-60033 · Confirm usage rights before production use."
+      },
+      "source_path": "retail_catalog:dataset/dr_cardin/shoes/dr_cardin_shoes_014.jpg",
+      "original_sha256": "13635c995b69e4b419584fae86fe3df36c8ec8cddb11a25005ff42490e798ce3",
+      "display_name": "Dr. Cardin Men Classic Lace-Up Sneaker A3E-60033",
+      "suggested": {
+        "category": "shoes",
+        "sleeve_length": null,
+        "gender": "male",
+        "note": "RM92.00",
+        "by": "retail dataset import 2026-12-29"
+      },
+      "review": {
+        "status": "pending",
+        "category": "shoes",
+        "name": "Dr. Cardin Men Classic Lace-Up Sneaker A3E-60033",
+        "rights_confirmed": false,
+        "sleeve_length": null,
+        "gender": "male"
+      },
+      "flags": [
+        "third_party_source_likely"
+      ]
+    },
+    {
+      "id": "d7abcdc0500acc51",
+      "image": "images/retail_catalog/d7abcdc0500acc51-dr-cardin-shoes-dr-cardin-men-lightweight-lace-u.jpg",
+      "thumb": "thumbs/retail_catalog/d7abcdc0500acc51-dr-cardin-shoes-dr-cardin-men-lightweight-lace-u.jpg",
+      "width": 1200,
+      "height": 1200,
+      "bytes": 127681,
+      "thumb_width": 480,
+      "thumb_height": 480,
+      "source_group": "retail_catalog",
+      "role": "catalog_item",
+      "origin": {
+        "label": "Dr. Cardin · RM94.00",
+        "detail": "Scraped product photo from Dr. Cardin Malaysia · Price: RM94.00 · Source: https://www.drcardin.com/product/dr-cardin-men-pillow-foam-lightweight-lace-up-sneaker-jik-61085 · Confirm usage rights before production use."
+      },
+      "source_path": "retail_catalog:dataset/dr_cardin/shoes/dr_cardin_shoes_015.jpg",
+      "original_sha256": "05d10871cca2bf328b19e0622d6d0904ab29ed8632809b8740d37d17544cc371",
+      "display_name": "Dr. Cardin Men Lightweight Lace-Up Sneaker JIK-61085",
+      "suggested": {
+        "category": "shoes",
+        "sleeve_length": null,
+        "gender": "male",
+        "note": "RM94.00",
+        "by": "retail dataset import 2026-12-29"
+      },
+      "review": {
+        "status": "pending",
+        "category": "shoes",
+        "name": "Dr. Cardin Men Lightweight Lace-Up Sneaker JIK-61085",
+        "rights_confirmed": false,
+        "sleeve_length": null,
+        "gender": "male"
+      },
+      "flags": [
+        "third_party_source_likely"
+      ]
+    },
+    {
+      "id": "254d386e9bc3c12b",
+      "image": "images/retail_catalog/254d386e9bc3c12b-padini-pants-padini-casual-long-pants-ladies.jpg",
+      "thumb": "thumbs/retail_catalog/254d386e9bc3c12b-padini-pants-padini-casual-long-pants-ladies.jpg",
+      "width": 360,
+      "height": 540,
+      "bytes": 15277,
+      "thumb_width": 320,
+      "thumb_height": 480,
+      "source_group": "retail_catalog",
+      "role": "catalog_item",
+      "origin": {
+        "label": "Padini · RM79.00",
+        "detail": "Scraped product photo from Padini Malaysia · Price: RM79.00 · Source: https://www.padini.com/padini-casual-long-pants-ladies-pd20561029.html · Confirm usage rights before production use."
+      },
+      "source_path": "retail_catalog:dataset/padini/pants/padini_pants_001.jpg",
+      "original_sha256": "a7d1ffce3219bbc66a81bf7c4238086f475098cff1ac6d80bb461519ee8a9f97",
+      "display_name": "Padini Casual Long Pants Ladies",
+      "suggested": {
+        "category": "bottom",
+        "sleeve_length": null,
+        "gender": "female",
+        "note": "RM79.00",
+        "by": "retail dataset import 2026-12-29"
+      },
+      "review": {
+        "status": "pending",
+        "category": "bottom",
+        "name": "Padini Casual Long Pants Ladies",
+        "rights_confirmed": false,
+        "sleeve_length": null,
+        "gender": "female"
+      },
+      "flags": [
+        "third_party_source_likely"
+      ]
+    },
+    {
+      "id": "2d371d6ec038af9f",
+      "image": "images/retail_catalog/2d371d6ec038af9f-padini-pants-padini-casual-long-pants-ladies.jpg",
+      "thumb": "thumbs/retail_catalog/2d371d6ec038af9f-padini-pants-padini-casual-long-pants-ladies.jpg",
+      "width": 360,
+      "height": 540,
+      "bytes": 16131,
+      "thumb_width": 320,
+      "thumb_height": 480,
+      "source_group": "retail_catalog",
+      "role": "catalog_item",
+      "origin": {
+        "label": "Padini · RM99.00",
+        "detail": "Scraped product photo from Padini Malaysia · Price: RM99.00 · Source: https://www.padini.com/padini-casual-long-pants-ladies-pd20559938.html · Confirm usage rights before production use."
+      },
+      "source_path": "retail_catalog:dataset/padini/pants/padini_pants_002.jpg",
+      "original_sha256": "e931bd1e09159db5ed018362957bfed0457dff712a915c0443d6f3b6da8479d9",
+      "display_name": "Padini Casual Long Pants Ladies",
+      "suggested": {
+        "category": "bottom",
+        "sleeve_length": null,
+        "gender": "female",
+        "note": "RM99.00",
+        "by": "retail dataset import 2026-12-29"
+      },
+      "review": {
+        "status": "pending",
+        "category": "bottom",
+        "name": "Padini Casual Long Pants Ladies",
+        "rights_confirmed": false,
+        "sleeve_length": null,
+        "gender": "female"
+      },
+      "flags": [
+        "third_party_source_likely"
+      ]
+    },
+    {
+      "id": "8bebff58f5c330ae",
+      "image": "images/retail_catalog/8bebff58f5c330ae-padini-pants-filanto-trend-long-pants-ladies-den.jpg",
+      "thumb": "thumbs/retail_catalog/8bebff58f5c330ae-padini-pants-filanto-trend-long-pants-ladies-den.jpg",
+      "width": 360,
+      "height": 540,
+      "bytes": 19644,
+      "thumb_width": 320,
+      "thumb_height": 480,
+      "source_group": "retail_catalog",
+      "role": "catalog_item",
+      "origin": {
+        "label": "Padini · RM59.90",
+        "detail": "Scraped product photo from Padini Malaysia · Price: RM59.90 · Source: https://www.padini.com/filanto-trend-long-pants-ladies-denim-fl20555132.html · Confirm usage rights before production use."
+      },
+      "source_path": "retail_catalog:dataset/padini/pants/padini_pants_003.jpg",
+      "original_sha256": "0ba0fdf8449a72ebf3cee926c71cdd6a1fce36b6409031e6fe9126fe4793ad56",
+      "display_name": "Padini · Filanto Trend Long Pants Ladies Denim",
+      "suggested": {
+        "category": "bottom",
+        "sleeve_length": null,
+        "gender": "female",
+        "note": "RM59.90",
+        "by": "retail dataset import 2026-12-29"
+      },
+      "review": {
+        "status": "pending",
+        "category": "bottom",
+        "name": "Padini · Filanto Trend Long Pants Ladies Denim",
+        "rights_confirmed": false,
+        "sleeve_length": null,
+        "gender": "female"
+      },
+      "flags": [
+        "third_party_source_likely"
+      ]
+    },
+    {
+      "id": "838970c2e2b51733",
+      "image": "images/retail_catalog/838970c2e2b51733-padini-pants-rop-casual-long-pants-ladies.jpg",
+      "thumb": "thumbs/retail_catalog/838970c2e2b51733-padini-pants-rop-casual-long-pants-ladies.jpg",
+      "width": 360,
+      "height": 540,
+      "bytes": 20296,
+      "thumb_width": 320,
+      "thumb_height": 480,
+      "source_group": "retail_catalog",
+      "role": "catalog_item",
+      "origin": {
+        "label": "Padini · RM69.90",
+        "detail": "Scraped product photo from Padini Malaysia · Price: RM69.90 · Source: https://www.padini.com/rope-casual-long-pants-ladies-ro20548150.html · Confirm usage rights before production use."
+      },
+      "source_path": "retail_catalog:dataset/padini/pants/padini_pants_004.jpg",
+      "original_sha256": "13fcd09d0ca6247bd6e9bf8deb835c234e4619d3388071b38c7bdca397884adf",
+      "display_name": "Padini · Ropé Casual Long Pants Ladies",
+      "suggested": {
+        "category": "bottom",
+        "sleeve_length": null,
+        "gender": "female",
+        "note": "RM69.90",
+        "by": "retail dataset import 2026-12-29"
+      },
+      "review": {
+        "status": "pending",
+        "category": "bottom",
+        "name": "Padini · Ropé Casual Long Pants Ladies",
+        "rights_confirmed": false,
+        "sleeve_length": null,
+        "gender": "female"
+      },
+      "flags": [
+        "third_party_source_likely"
+      ]
+    },
+    {
+      "id": "dc3a7104a35a5d21",
+      "image": "images/retail_catalog/dc3a7104a35a5d21-padini-pants-portofino-casual-knit-long-pants-la.jpg",
+      "thumb": "thumbs/retail_catalog/dc3a7104a35a5d21-padini-pants-portofino-casual-knit-long-pants-la.jpg",
+      "width": 360,
+      "height": 540,
+      "bytes": 18725,
+      "thumb_width": 320,
+      "thumb_height": 480,
+      "source_group": "retail_catalog",
+      "role": "catalog_item",
+      "origin": {
+        "label": "Padini · RM69.90",
+        "detail": "Scraped product photo from Padini Malaysia · Price: RM69.90 · Source: https://www.padini.com/portofino-casual-knit-long-pants-ladies-jogger-pt20541494.html · Confirm usage rights before production use."
+      },
+      "source_path": "retail_catalog:dataset/padini/pants/padini_pants_005.jpg",
+      "original_sha256": "fc35ec758d7845ddb61b42a916bae49f03b8f7642b3b3f2ec968d35e7bc21991",
+      "display_name": "Padini · Portofino Casual Knit Long Pants Ladies Jogger",
+      "suggested": {
+        "category": "bottom",
+        "sleeve_length": null,
+        "gender": "female",
+        "note": "RM69.90",
+        "by": "retail dataset import 2026-12-29"
+      },
+      "review": {
+        "status": "pending",
+        "category": "bottom",
+        "name": "Padini · Portofino Casual Knit Long Pants Ladies Jogger",
+        "rights_confirmed": false,
+        "sleeve_length": null,
+        "gender": "female"
+      },
+      "flags": [
+        "third_party_source_likely"
+      ]
+    },
+    {
+      "id": "d0a08d198ec370dc",
+      "image": "images/retail_catalog/d0a08d198ec370dc-padini-pants-filanto-trend-long-pants-ladies.jpg",
+      "thumb": "thumbs/retail_catalog/d0a08d198ec370dc-padini-pants-filanto-trend-long-pants-ladies.jpg",
+      "width": 360,
+      "height": 540,
+      "bytes": 20777,
+      "thumb_width": 320,
+      "thumb_height": 480,
+      "source_group": "retail_catalog",
+      "role": "catalog_item",
+      "origin": {
+        "label": "Padini · RM59.90",
+        "detail": "Scraped product photo from Padini Malaysia · Price: RM59.90 · Source: https://www.padini.com/filanto-trend-long-pants-ladies-fl20542856.html · Confirm usage rights before production use."
+      },
+      "source_path": "retail_catalog:dataset/padini/pants/padini_pants_006.jpg",
+      "original_sha256": "d2070c168b7b6d0407aa5dfef31b8fa94fef58d6372210554a32eefd93f9d064",
+      "display_name": "Padini · Filanto Trend Long Pants Ladies",
+      "suggested": {
+        "category": "bottom",
+        "sleeve_length": null,
+        "gender": "female",
+        "note": "RM59.90",
+        "by": "retail dataset import 2026-12-29"
+      },
+      "review": {
+        "status": "pending",
+        "category": "bottom",
+        "name": "Padini · Filanto Trend Long Pants Ladies",
+        "rights_confirmed": false,
+        "sleeve_length": null,
+        "gender": "female"
+      },
+      "flags": [
+        "third_party_source_likely"
+      ]
+    },
+    {
+      "id": "ba7694c10baa4c87",
+      "image": "images/retail_catalog/ba7694c10baa4c87-padini-pants-rop-casual-long-pants-ladies.jpg",
+      "thumb": "thumbs/retail_catalog/ba7694c10baa4c87-padini-pants-rop-casual-long-pants-ladies.jpg",
+      "width": 360,
+      "height": 540,
+      "bytes": 14588,
+      "thumb_width": 320,
+      "thumb_height": 480,
+      "source_group": "retail_catalog",
+      "role": "catalog_item",
+      "origin": {
+        "label": "Padini · RM69.90",
+        "detail": "Scraped product photo from Padini Malaysia · Price: RM69.90 · Source: https://www.padini.com/rope-casual-long-pants-ladies-ro20547564.html · Confirm usage rights before production use."
+      },
+      "source_path": "retail_catalog:dataset/padini/pants/padini_pants_007.jpg",
+      "original_sha256": "d11e408430f1aace09d31ac1a8de64bcda31ffe93e33499fce703266bb7f1c22",
+      "display_name": "Padini · Ropé Casual Long Pants Ladies",
+      "suggested": {
+        "category": "bottom",
+        "sleeve_length": null,
+        "gender": "female",
+        "note": "RM69.90",
+        "by": "retail dataset import 2026-12-29"
+      },
+      "review": {
+        "status": "pending",
+        "category": "bottom",
+        "name": "Padini · Ropé Casual Long Pants Ladies",
+        "rights_confirmed": false,
+        "sleeve_length": null,
+        "gender": "female"
+      },
+      "flags": [
+        "third_party_source_likely"
+      ]
+    },
+    {
+      "id": "57f9bb6ea3ac79c3",
+      "image": "images/retail_catalog/57f9bb6ea3ac79c3-padini-pants-industrie-casual-wide-leg-pants-lad.jpg",
+      "thumb": "thumbs/retail_catalog/57f9bb6ea3ac79c3-padini-pants-industrie-casual-wide-leg-pants-lad.jpg",
+      "width": 360,
+      "height": 540,
+      "bytes": 16628,
+      "thumb_width": 320,
+      "thumb_height": 480,
+      "source_group": "retail_catalog",
+      "role": "catalog_item",
+      "origin": {
+        "label": "Padini · RM49.90",
+        "detail": "Scraped product photo from Padini Malaysia · Price: RM49.90 · Source: https://www.padini.com/industrie-casual-wide-leg-pants-ladies-in20556062.html · Confirm usage rights before production use."
+      },
+      "source_path": "retail_catalog:dataset/padini/pants/padini_pants_008.jpg",
+      "original_sha256": "2977f19ebc870de5398bae402e4afac8090d0c0e79ec5eda7a0645b4e2779b60",
+      "display_name": "Padini · Industrie Casual Wide Leg Pants Ladies",
+      "suggested": {
+        "category": "bottom",
+        "sleeve_length": null,
+        "gender": "female",
+        "note": "RM49.90",
+        "by": "retail dataset import 2026-12-29"
+      },
+      "review": {
+        "status": "pending",
+        "category": "bottom",
+        "name": "Padini · Industrie Casual Wide Leg Pants Ladies",
+        "rights_confirmed": false,
+        "sleeve_length": null,
+        "gender": "female"
+      },
+      "flags": [
+        "third_party_source_likely"
+      ]
+    },
+    {
+      "id": "4be037f6de4e64c4",
+      "image": "images/retail_catalog/4be037f6de4e64c4-padini-pants-industrie-casual-straight-pants-lad.jpg",
+      "thumb": "thumbs/retail_catalog/4be037f6de4e64c4-padini-pants-industrie-casual-straight-pants-lad.jpg",
+      "width": 360,
+      "height": 540,
+      "bytes": 18724,
+      "thumb_width": 320,
+      "thumb_height": 480,
+      "source_group": "retail_catalog",
+      "role": "catalog_item",
+      "origin": {
+        "label": "Padini · RM49.90",
+        "detail": "Scraped product photo from Padini Malaysia · Price: RM49.90 · Source: https://www.padini.com/industrie-casual-straight-pants-ladies-in20556098.html · Confirm usage rights before production use."
+      },
+      "source_path": "retail_catalog:dataset/padini/pants/padini_pants_009.jpg",
+      "original_sha256": "2e6455a97e5c0fd2b6b11b4c475a873331b0cbb1a35f9f2dc5a999f17a706a7c",
+      "display_name": "Padini · Industrie Casual Straight Pants Ladies",
+      "suggested": {
+        "category": "bottom",
+        "sleeve_length": null,
+        "gender": "female",
+        "note": "RM49.90",
+        "by": "retail dataset import 2026-12-29"
+      },
+      "review": {
+        "status": "pending",
+        "category": "bottom",
+        "name": "Padini · Industrie Casual Straight Pants Ladies",
+        "rights_confirmed": false,
+        "sleeve_length": null,
+        "gender": "female"
+      },
+      "flags": [
+        "third_party_source_likely"
+      ]
+    },
+    {
+      "id": "bf2ad3f409d3f5cd",
+      "image": "images/retail_catalog/bf2ad3f409d3f5cd-padini-pants-filanto-casual-long-pants-ladies.jpg",
+      "thumb": "thumbs/retail_catalog/bf2ad3f409d3f5cd-padini-pants-filanto-casual-long-pants-ladies.jpg",
+      "width": 360,
+      "height": 540,
+      "bytes": 20970,
+      "thumb_width": 320,
+      "thumb_height": 480,
+      "source_group": "retail_catalog",
+      "role": "catalog_item",
+      "origin": {
+        "label": "Padini · RM49.90",
+        "detail": "Scraped product photo from Padini Malaysia · Price: RM49.90 · Source: https://www.padini.com/filanto-casual-long-pants-ladies-fl20549139.html · Confirm usage rights before production use."
+      },
+      "source_path": "retail_catalog:dataset/padini/pants/padini_pants_010.jpg",
+      "original_sha256": "a19e3e9201b2411b4c14e76d2dfab4d1a6d6c1eb720c0ae2f163b60dce2c15b7",
+      "display_name": "Padini · Filanto Casual Long Pants Ladies",
+      "suggested": {
+        "category": "bottom",
+        "sleeve_length": null,
+        "gender": "female",
+        "note": "RM49.90",
+        "by": "retail dataset import 2026-12-29"
+      },
+      "review": {
+        "status": "pending",
+        "category": "bottom",
+        "name": "Padini · Filanto Casual Long Pants Ladies",
+        "rights_confirmed": false,
+        "sleeve_length": null,
+        "gender": "female"
+      },
+      "flags": [
+        "third_party_source_likely"
+      ]
+    },
+    {
+      "id": "186081ba5ddadc55",
+      "image": "images/retail_catalog/186081ba5ddadc55-padini-pants-industrie-casual-straight-pants-lad.jpg",
+      "thumb": "thumbs/retail_catalog/186081ba5ddadc55-padini-pants-industrie-casual-straight-pants-lad.jpg",
+      "width": 360,
+      "height": 540,
+      "bytes": 20763,
+      "thumb_width": 320,
+      "thumb_height": 480,
+      "source_group": "retail_catalog",
+      "role": "catalog_item",
+      "origin": {
+        "label": "Padini · RM49.90",
+        "detail": "Scraped product photo from Padini Malaysia · Price: RM49.90 · Source: https://www.padini.com/industrie-casual-straight-pants-ladies-in20553749.html · Confirm usage rights before production use."
+      },
+      "source_path": "retail_catalog:dataset/padini/pants/padini_pants_011.jpg",
+      "original_sha256": "e32900c7238d6836a40340f73b3695cbe0e05bbcd86d9ef0c9fedbee3d760b73",
+      "display_name": "Padini · Industrie Casual Straight Pants Ladies",
+      "suggested": {
+        "category": "bottom",
+        "sleeve_length": null,
+        "gender": "female",
+        "note": "RM49.90",
+        "by": "retail dataset import 2026-12-29"
+      },
+      "review": {
+        "status": "pending",
+        "category": "bottom",
+        "name": "Padini · Industrie Casual Straight Pants Ladies",
+        "rights_confirmed": false,
+        "sleeve_length": null,
+        "gender": "female"
+      },
+      "flags": [
+        "third_party_source_likely"
+      ]
+    },
+    {
+      "id": "c6388fad6b1442f1",
+      "image": "images/retail_catalog/c6388fad6b1442f1-padini-pants-industrie-casual-straight-pants-lad.jpg",
+      "thumb": "thumbs/retail_catalog/c6388fad6b1442f1-padini-pants-industrie-casual-straight-pants-lad.jpg",
+      "width": 360,
+      "height": 540,
+      "bytes": 16153,
+      "thumb_width": 320,
+      "thumb_height": 480,
+      "source_group": "retail_catalog",
+      "role": "catalog_item",
+      "origin": {
+        "label": "Padini · RM49.90",
+        "detail": "Scraped product photo from Padini Malaysia · Price: RM49.90 · Source: https://www.padini.com/industrie-casual-straight-pants-ladies-in20553761.html · Confirm usage rights before production use."
+      },
+      "source_path": "retail_catalog:dataset/padini/pants/padini_pants_012.jpg",
+      "original_sha256": "a688805e4e16bb93818727b1dd32abf46d35ef9e6a718fe214d9497d32b27069",
+      "display_name": "Padini · Industrie Casual Straight Pants Ladies",
+      "suggested": {
+        "category": "bottom",
+        "sleeve_length": null,
+        "gender": "female",
+        "note": "RM49.90",
+        "by": "retail dataset import 2026-12-29"
+      },
+      "review": {
+        "status": "pending",
+        "category": "bottom",
+        "name": "Padini · Industrie Casual Straight Pants Ladies",
+        "rights_confirmed": false,
+        "sleeve_length": null,
+        "gender": "female"
+      },
+      "flags": [
+        "third_party_source_likely"
+      ]
+    },
+    {
+      "id": "faa609484d4d4a91",
+      "image": "images/retail_catalog/faa609484d4d4a91-padini-pants-padini-authentics-essential-relaxed.jpg",
+      "thumb": "thumbs/retail_catalog/faa609484d4d4a91-padini-pants-padini-authentics-essential-relaxed.jpg",
+      "width": 360,
+      "height": 540,
+      "bytes": 28442,
+      "thumb_width": 320,
+      "thumb_height": 480,
+      "source_group": "retail_catalog",
+      "role": "catalog_item",
+      "origin": {
+        "label": "Padini · RM69.00",
+        "detail": "Scraped product photo from Padini Malaysia · Price: RM69.00 · Source: https://www.padini.com/padini-authentics-essential-relaxed-jogger-men-pa20549733.html · Confirm usage rights before production use."
+      },
+      "source_path": "retail_catalog:dataset/padini/pants/padini_pants_013.jpg",
+      "original_sha256": "a861fbd1d87cb33f6e1adc06a890297531b2a48dc46d568bd69b39f931201aef",
+      "display_name": "Padini Authentics Essential Relaxed Jogger Men",
+      "suggested": {
+        "category": "bottom",
+        "sleeve_length": null,
+        "gender": "male",
+        "note": "RM69.00",
+        "by": "retail dataset import 2026-12-29"
+      },
+      "review": {
+        "status": "pending",
+        "category": "bottom",
+        "name": "Padini Authentics Essential Relaxed Jogger Men",
+        "rights_confirmed": false,
+        "sleeve_length": null,
+        "gender": "male"
+      },
+      "flags": [
+        "third_party_source_likely"
+      ]
+    },
+    {
+      "id": "a4f31e464c953922",
+      "image": "images/retail_catalog/a4f31e464c953922-padini-pants-portofino-oversized-knit-long-pants.jpg",
+      "thumb": "thumbs/retail_catalog/a4f31e464c953922-padini-pants-portofino-oversized-knit-long-pants.jpg",
+      "width": 360,
+      "height": 540,
+      "bytes": 19584,
+      "thumb_width": 320,
+      "thumb_height": 480,
+      "source_group": "retail_catalog",
+      "role": "catalog_item",
+      "origin": {
+        "label": "Padini · RM49.90",
+        "detail": "Scraped product photo from Padini Malaysia · Price: RM49.90 · Source: https://www.padini.com/portofino-oversized-knit-long-pants-men-pt20541108.html · Confirm usage rights before production use."
+      },
+      "source_path": "retail_catalog:dataset/padini/pants/padini_pants_014.jpg",
+      "original_sha256": "9e7b02ba67c882718e0e306c156f9bf465c055a1c9f23178fbe946318a1c5e25",
+      "display_name": "Padini · Portofino Oversized Knit Long Pants Men",
+      "suggested": {
+        "category": "bottom",
+        "sleeve_length": null,
+        "gender": "male",
+        "note": "RM49.90",
+        "by": "retail dataset import 2026-12-29"
+      },
+      "review": {
+        "status": "pending",
+        "category": "bottom",
+        "name": "Padini · Portofino Oversized Knit Long Pants Men",
+        "rights_confirmed": false,
+        "sleeve_length": null,
+        "gender": "male"
+      },
+      "flags": [
+        "third_party_source_likely"
+      ]
+    },
+    {
+      "id": "897bf79c3d5ab12b",
+      "image": "images/retail_catalog/897bf79c3d5ab12b-padini-pants-studio-work-slim-fit-pants-men-long.jpg",
+      "thumb": "thumbs/retail_catalog/897bf79c3d5ab12b-padini-pants-studio-work-slim-fit-pants-men-long.jpg",
+      "width": 360,
+      "height": 540,
+      "bytes": 20751,
+      "thumb_width": 320,
+      "thumb_height": 480,
+      "source_group": "retail_catalog",
+      "role": "catalog_item",
+      "origin": {
+        "label": "Padini · RM49.90",
+        "detail": "Scraped product photo from Padini Malaysia · Price: RM49.90 · Source: https://www.padini.com/studio-work-slim-fit-pants-men-long-st20544203.html · Confirm usage rights before production use."
+      },
+      "source_path": "retail_catalog:dataset/padini/pants/padini_pants_015.jpg",
+      "original_sha256": "d3a5e1cf65037ccae31a3bd482d2cab5f2c49be99379489a564f94d449297996",
+      "display_name": "Padini · Studio Work Slim Fit Pants Men Long",
+      "suggested": {
+        "category": "bottom",
+        "sleeve_length": null,
+        "gender": "male",
+        "note": "RM49.90",
+        "by": "retail dataset import 2026-12-29"
+      },
+      "review": {
+        "status": "pending",
+        "category": "bottom",
+        "name": "Padini · Studio Work Slim Fit Pants Men Long",
+        "rights_confirmed": false,
+        "sleeve_length": null,
+        "gender": "male"
+      },
+      "flags": [
+        "third_party_source_likely"
+      ]
+    },
+    {
+      "id": "3115b49e4929648f",
+      "image": "images/retail_catalog/3115b49e4929648f-padini-pants-padini-authentics-essential-relaxed.jpg",
+      "thumb": "thumbs/retail_catalog/3115b49e4929648f-padini-pants-padini-authentics-essential-relaxed.jpg",
+      "width": 360,
+      "height": 540,
+      "bytes": 29988,
+      "thumb_width": 320,
+      "thumb_height": 480,
+      "source_group": "retail_catalog",
+      "role": "catalog_item",
+      "origin": {
+        "label": "Padini · RM69.00",
+        "detail": "Scraped product photo from Padini Malaysia · Price: RM69.00 · Source: https://www.padini.com/padini-authentics-essential-relaxed-jogger-men-pa20549737.html · Confirm usage rights before production use."
+      },
+      "source_path": "retail_catalog:dataset/padini/pants/padini_pants_016.jpg",
+      "original_sha256": "ba1769f35580c86633372258426d9a36cc2abd8063c8e74aaa78d65e930e19c8",
+      "display_name": "Padini Authentics Essential Relaxed Jogger Men",
+      "suggested": {
+        "category": "bottom",
+        "sleeve_length": null,
+        "gender": "male",
+        "note": "RM69.00",
+        "by": "retail dataset import 2026-12-29"
+      },
+      "review": {
+        "status": "pending",
+        "category": "bottom",
+        "name": "Padini Authentics Essential Relaxed Jogger Men",
+        "rights_confirmed": false,
+        "sleeve_length": null,
+        "gender": "male"
+      },
+      "flags": [
+        "third_party_source_likely"
+      ]
+    },
+    {
+      "id": "54d21692469242b1",
+      "image": "images/retail_catalog/54d21692469242b1-padini-pants-pdi-casual-jogger-long-men-fit.jpg",
+      "thumb": "thumbs/retail_catalog/54d21692469242b1-padini-pants-pdi-casual-jogger-long-men-fit.jpg",
+      "width": 360,
+      "height": 540,
+      "bytes": 18959,
+      "thumb_width": 320,
+      "thumb_height": 480,
+      "source_group": "retail_catalog",
+      "role": "catalog_item",
+      "origin": {
+        "label": "Padini · RM69.00",
+        "detail": "Scraped product photo from Padini Malaysia · Price: RM69.00 · Source: https://www.padini.com/pdi-casual-jogger-long-men-fit-pi20545287.html · Confirm usage rights before production use."
+      },
+      "source_path": "retail_catalog:dataset/padini/pants/padini_pants_017.jpg",
+      "original_sha256": "9021e0339970aa294deeeea6233bb5314b238e03178bee3cf0d85ee27404c112",
+      "display_name": "Padini · PDI Casual Jogger Long Men Fit",
+      "suggested": {
+        "category": "bottom",
+        "sleeve_length": null,
+        "gender": "male",
+        "note": "RM69.00",
+        "by": "retail dataset import 2026-12-29"
+      },
+      "review": {
+        "status": "pending",
+        "category": "bottom",
+        "name": "Padini · PDI Casual Jogger Long Men Fit",
+        "rights_confirmed": false,
+        "sleeve_length": null,
+        "gender": "male"
+      },
+      "flags": [
+        "third_party_source_likely"
+      ]
+    },
+    {
+      "id": "9588dc4eae8e73e8",
+      "image": "images/retail_catalog/9588dc4eae8e73e8-padini-pants-seed-casual-straight-fit-long-pants.jpg",
+      "thumb": "thumbs/retail_catalog/9588dc4eae8e73e8-padini-pants-seed-casual-straight-fit-long-pants.jpg",
+      "width": 360,
+      "height": 540,
+      "bytes": 18212,
+      "thumb_width": 320,
+      "thumb_height": 480,
+      "source_group": "retail_catalog",
+      "role": "catalog_item",
+      "origin": {
+        "label": "Padini · RM89.00",
+        "detail": "Scraped product photo from Padini Malaysia · Price: RM89.00 · Source: https://www.padini.com/seed-casual-straight-fit-long-pants-men-se20552199.html · Confirm usage rights before production use."
+      },
+      "source_path": "retail_catalog:dataset/padini/pants/padini_pants_018.jpg",
+      "original_sha256": "0bfb918b213948f3a7fef84da94446c2e401718cf045b65d864c1cec97822ae0",
+      "display_name": "Padini · Seed Casual Straight Fit Long Pants Men",
+      "suggested": {
+        "category": "bottom",
+        "sleeve_length": null,
+        "gender": "male",
+        "note": "RM89.00",
+        "by": "retail dataset import 2026-12-29"
+      },
+      "review": {
+        "status": "pending",
+        "category": "bottom",
+        "name": "Padini · Seed Casual Straight Fit Long Pants Men",
+        "rights_confirmed": false,
+        "sleeve_length": null,
+        "gender": "male"
+      },
+      "flags": [
+        "third_party_source_likely"
+      ]
+    },
+    {
+      "id": "f388479adf963409",
+      "image": "images/retail_catalog/f388479adf963409-padini-pants-padini-work-long-slacks-men-pants.jpg",
+      "thumb": "thumbs/retail_catalog/f388479adf963409-padini-pants-padini-work-long-slacks-men-pants.jpg",
+      "width": 360,
+      "height": 540,
+      "bytes": 22547,
+      "thumb_width": 320,
+      "thumb_height": 480,
+      "source_group": "retail_catalog",
+      "role": "catalog_item",
+      "origin": {
+        "label": "Padini · RM79.00",
+        "detail": "Scraped product photo from Padini Malaysia · Price: RM79.00 · Source: https://www.padini.com/padini-work-long-slacks-men-pants-pd20543525.html · Confirm usage rights before production use."
+      },
+      "source_path": "retail_catalog:dataset/padini/pants/padini_pants_019.jpg",
+      "original_sha256": "7d885dad55d4bd0dcc4f7b6c68450892d223eb305ee6b1ac0ef5f82dc31924fd",
+      "display_name": "Padini Work Long Slacks Men Pants",
+      "suggested": {
+        "category": "bottom",
+        "sleeve_length": null,
+        "gender": "male",
+        "note": "RM79.00",
+        "by": "retail dataset import 2026-12-29"
+      },
+      "review": {
+        "status": "pending",
+        "category": "bottom",
+        "name": "Padini Work Long Slacks Men Pants",
+        "rights_confirmed": false,
+        "sleeve_length": null,
+        "gender": "male"
+      },
+      "flags": [
+        "third_party_source_likely"
+      ]
+    },
+    {
+      "id": "817a57e5fb4e0478",
+      "image": "images/retail_catalog/817a57e5fb4e0478-padini-pants-pdi-casual-jogger-long-men-fit.jpg",
+      "thumb": "thumbs/retail_catalog/817a57e5fb4e0478-padini-pants-pdi-casual-jogger-long-men-fit.jpg",
+      "width": 360,
+      "height": 540,
+      "bytes": 19422,
+      "thumb_width": 320,
+      "thumb_height": 480,
+      "source_group": "retail_catalog",
+      "role": "catalog_item",
+      "origin": {
+        "label": "Padini · RM69.00",
+        "detail": "Scraped product photo from Padini Malaysia · Price: RM69.00 · Source: https://www.padini.com/pdi-casual-jogger-long-men-fit-pi20548503.html · Confirm usage rights before production use."
+      },
+      "source_path": "retail_catalog:dataset/padini/pants/padini_pants_020.jpg",
+      "original_sha256": "a1fdd894e68c3295e9a71929b3bb70ad99950a47f7f158d986bca5f7ec2c3ba1",
+      "display_name": "Padini · PDI Casual Jogger Long Men Fit",
+      "suggested": {
+        "category": "bottom",
+        "sleeve_length": null,
+        "gender": "male",
+        "note": "RM69.00",
+        "by": "retail dataset import 2026-12-29"
+      },
+      "review": {
+        "status": "pending",
+        "category": "bottom",
+        "name": "Padini · PDI Casual Jogger Long Men Fit",
+        "rights_confirmed": false,
+        "sleeve_length": null,
+        "gender": "male"
+      },
+      "flags": [
+        "third_party_source_likely"
+      ]
+    },
+    {
+      "id": "2264fd96de1f4937",
+      "image": "images/retail_catalog/2264fd96de1f4937-padini-pants-padini-authentics-essential-relaxed.jpg",
+      "thumb": "thumbs/retail_catalog/2264fd96de1f4937-padini-pants-padini-authentics-essential-relaxed.jpg",
+      "width": 360,
+      "height": 540,
+      "bytes": 17636,
+      "thumb_width": 320,
+      "thumb_height": 480,
+      "source_group": "retail_catalog",
+      "role": "catalog_item",
+      "origin": {
+        "label": "Padini · RM69.00",
+        "detail": "Scraped product photo from Padini Malaysia · Price: RM69.00 · Source: https://www.padini.com/padini-authentics-essential-relaxed-jogger-men-straight-pa20549644.html · Confirm usage rights before production use."
+      },
+      "source_path": "retail_catalog:dataset/padini/pants/padini_pants_021.jpg",
+      "original_sha256": "e674453e4f553d904266e03fccd7e2bd71a91632e03dc5e9d1d6c5ed7033014c",
+      "display_name": "Padini Authentics Essential Relaxed Jogger Men Straight",
+      "suggested": {
+        "category": "bottom",
+        "sleeve_length": null,
+        "gender": "male",
+        "note": "RM69.00",
+        "by": "retail dataset import 2026-12-29"
+      },
+      "review": {
+        "status": "pending",
+        "category": "bottom",
+        "name": "Padini Authentics Essential Relaxed Jogger Men Straight",
+        "rights_confirmed": false,
+        "sleeve_length": null,
+        "gender": "male"
+      },
+      "flags": [
+        "third_party_source_likely"
+      ]
+    },
+    {
+      "id": "828a62cad76a2b10",
+      "image": "images/retail_catalog/828a62cad76a2b10-padini-pants-padini-authentics-essential-long-pa.jpg",
+      "thumb": "thumbs/retail_catalog/828a62cad76a2b10-padini-pants-padini-authentics-essential-long-pa.jpg",
+      "width": 360,
+      "height": 540,
+      "bytes": 22123,
+      "thumb_width": 320,
+      "thumb_height": 480,
+      "source_group": "retail_catalog",
+      "role": "catalog_item",
+      "origin": {
+        "label": "Padini · RM89.00",
+        "detail": "Scraped product photo from Padini Malaysia · Price: RM89.00 · Source: https://www.padini.com/padini-authentics-essential-long-pants-men-straight-pa20543710.html · Confirm usage rights before production use."
+      },
+      "source_path": "retail_catalog:dataset/padini/pants/padini_pants_022.jpg",
+      "original_sha256": "50baab9c2fd6477d2c25b18135bf1781f466653ae4029d37cb5e020f8e7ae4e2",
+      "display_name": "Padini Authentics Essential Long Pants Men Straight",
+      "suggested": {
+        "category": "bottom",
+        "sleeve_length": null,
+        "gender": "male",
+        "note": "RM89.00",
+        "by": "retail dataset import 2026-12-29"
+      },
+      "review": {
+        "status": "pending",
+        "category": "bottom",
+        "name": "Padini Authentics Essential Long Pants Men Straight",
+        "rights_confirmed": false,
+        "sleeve_length": null,
+        "gender": "male"
+      },
+      "flags": [
+        "third_party_source_likely"
+      ]
+    },
+    {
+      "id": "170d403d28f9d606",
+      "image": "images/retail_catalog/170d403d28f9d606-padini-pants-padini-authentics-essential-relaxed.jpg",
+      "thumb": "thumbs/retail_catalog/170d403d28f9d606-padini-pants-padini-authentics-essential-relaxed.jpg",
+      "width": 360,
+      "height": 540,
+      "bytes": 18538,
+      "thumb_width": 320,
+      "thumb_height": 480,
+      "source_group": "retail_catalog",
+      "role": "catalog_item",
+      "origin": {
+        "label": "Padini · RM69.00",
+        "detail": "Scraped product photo from Padini Malaysia · Price: RM69.00 · Source: https://www.padini.com/padini-authentics-essential-relaxed-jogger-men-straight-pa20549648.html · Confirm usage rights before production use."
+      },
+      "source_path": "retail_catalog:dataset/padini/pants/padini_pants_023.jpg",
+      "original_sha256": "6cfceff05911ba92097db33105b2a0ab33df8903289e13867e10caa0dec0af72",
+      "display_name": "Padini Authentics Essential Relaxed Jogger Men Straight",
+      "suggested": {
+        "category": "bottom",
+        "sleeve_length": null,
+        "gender": "male",
+        "note": "RM69.00",
+        "by": "retail dataset import 2026-12-29"
+      },
+      "review": {
+        "status": "pending",
+        "category": "bottom",
+        "name": "Padini Authentics Essential Relaxed Jogger Men Straight",
+        "rights_confirmed": false,
+        "sleeve_length": null,
+        "gender": "male"
+      },
+      "flags": [
+        "third_party_source_likely"
+      ]
+    },
+    {
+      "id": "a9675530619af953",
+      "image": "images/retail_catalog/a9675530619af953-padini-pants-industrie-casual-long-cargo-men.jpg",
+      "thumb": "thumbs/retail_catalog/a9675530619af953-padini-pants-industrie-casual-long-cargo-men.jpg",
+      "width": 360,
+      "height": 540,
+      "bytes": 23452,
+      "thumb_width": 320,
+      "thumb_height": 480,
+      "source_group": "retail_catalog",
+      "role": "catalog_item",
+      "origin": {
+        "label": "Padini · RM69.90",
+        "detail": "Scraped product photo from Padini Malaysia · Price: RM69.90 · Source: https://www.padini.com/industrie-casual-long-cargo-men-in20541752.html · Confirm usage rights before production use."
+      },
+      "source_path": "retail_catalog:dataset/padini/pants/padini_pants_024.jpg",
+      "original_sha256": "cf9476164c285eab9906ee01ac7a86c4a81bce2a74a2feec093e8e935a7096f6",
+      "display_name": "Padini · Industrie Casual Long Cargo Men",
+      "suggested": {
+        "category": "bottom",
+        "sleeve_length": null,
+        "gender": "male",
+        "note": "RM69.90",
+        "by": "retail dataset import 2026-12-29"
+      },
+      "review": {
+        "status": "pending",
+        "category": "bottom",
+        "name": "Padini · Industrie Casual Long Cargo Men",
+        "rights_confirmed": false,
+        "sleeve_length": null,
+        "gender": "male"
+      },
+      "flags": [
+        "third_party_source_likely"
+      ]
+    },
+    {
+      "id": "352c009af994e4d7",
+      "image": "images/retail_catalog/352c009af994e4d7-padini-shoes-vincci-raya-shoes-sandal-women.jpg",
+      "thumb": "thumbs/retail_catalog/352c009af994e4d7-padini-shoes-vincci-raya-shoes-sandal-women.jpg",
+      "width": 360,
+      "height": 540,
+      "bytes": 11102,
+      "thumb_width": 320,
+      "thumb_height": 480,
+      "source_group": "retail_catalog",
+      "role": "catalog_item",
+      "origin": {
+        "label": "Padini · RM49.00",
+        "detail": "Scraped product photo from Padini Malaysia · Price: RM49.00 · Source: https://www.padini.com/vincci-raya-shoes-sandal-not-valid-for-exchange-vi20492412.html · Confirm usage rights before production use."
+      },
+      "source_path": "retail_catalog:dataset/padini/shoes/padini_shoes_001.jpg",
+      "original_sha256": "a7e2cd7ef6750fd194912aba4c73e83a795ff4392e21db2a83a1348038831df6",
+      "display_name": "Padini · Vincci Raya Shoes Sandal (Women)",
+      "suggested": {
+        "category": "shoes",
+        "sleeve_length": null,
+        "gender": "female",
+        "note": "RM49.00",
+        "by": "retail dataset import 2026-12-29"
+      },
+      "review": {
+        "status": "pending",
+        "category": "shoes",
+        "name": "Padini · Vincci Raya Shoes Sandal (Women)",
+        "rights_confirmed": false,
+        "sleeve_length": null,
+        "gender": "female"
+      },
+      "flags": [
+        "third_party_source_likely"
+      ]
+    },
+    {
+      "id": "956444f10c9d8283",
+      "image": "images/retail_catalog/956444f10c9d8283-padini-shoes-vincci-raya-flat-sandal-women.jpg",
+      "thumb": "thumbs/retail_catalog/956444f10c9d8283-padini-shoes-vincci-raya-flat-sandal-women.jpg",
+      "width": 360,
+      "height": 540,
+      "bytes": 13197,
+      "thumb_width": 320,
+      "thumb_height": 480,
+      "source_group": "retail_catalog",
+      "role": "catalog_item",
+      "origin": {
+        "label": "Padini · RM49.00",
+        "detail": "Scraped product photo from Padini Malaysia · Price: RM49.00 · Source: https://www.padini.com/vincci-raya-shoes-sandal-not-valid-for-exchange-vi20492411.html · Confirm usage rights before production use."
+      },
+      "source_path": "retail_catalog:dataset/padini/shoes/padini_shoes_002.jpg",
+      "original_sha256": "b902dfe6ecb620d6a62e464d59fb9a4c71e2a008fb1fd754258256ca75d5b538",
+      "display_name": "Padini · Vincci Raya Flat Sandal (Women)",
+      "suggested": {
+        "category": "shoes",
+        "sleeve_length": null,
+        "gender": "female",
+        "note": "RM49.00",
+        "by": "retail dataset import 2026-12-29"
+      },
+      "review": {
+        "status": "pending",
+        "category": "shoes",
+        "name": "Padini · Vincci Raya Flat Sandal (Women)",
+        "rights_confirmed": false,
+        "sleeve_length": null,
+        "gender": "female"
+      },
+      "flags": [
+        "third_party_source_likely"
+      ]
+    },
+    {
+      "id": "3bc2c1994f9cd407",
+      "image": "images/retail_catalog/3bc2c1994f9cd407-padini-shoes-vincci-party-heels-women.jpg",
+      "thumb": "thumbs/retail_catalog/3bc2c1994f9cd407-padini-shoes-vincci-party-heels-women.jpg",
+      "width": 360,
+      "height": 540,
+      "bytes": 15990,
+      "thumb_width": 320,
+      "thumb_height": 480,
+      "source_group": "retail_catalog",
+      "role": "catalog_item",
+      "origin": {
+        "label": "Padini · RM99.00",
+        "detail": "Scraped product photo from Padini Malaysia · Price: RM99.00 · Source: https://www.padini.com/vincci-party-heels-heel-vi20527001.html · Confirm usage rights before production use."
+      },
+      "source_path": "retail_catalog:dataset/padini/shoes/padini_shoes_003.jpg",
+      "original_sha256": "634882513424c693121608513717e91974ecc5e984fcef2017ed111d83fd1034",
+      "display_name": "Padini · Vincci Party Heels (Women)",
+      "suggested": {
+        "category": "shoes",
+        "sleeve_length": null,
+        "gender": "female",
+        "note": "RM99.00",
+        "by": "retail dataset import 2026-12-29"
+      },
+      "review": {
+        "status": "pending",
+        "category": "shoes",
+        "name": "Padini · Vincci Party Heels (Women)",
+        "rights_confirmed": false,
+        "sleeve_length": null,
+        "gender": "female"
+      },
+      "flags": [
+        "third_party_source_likely"
+      ]
+    },
+    {
+      "id": "924df4a5d3311f86",
+      "image": "images/retail_catalog/924df4a5d3311f86-padini-shoes-vincci-party-strappy-heels-women.jpg",
+      "thumb": "thumbs/retail_catalog/924df4a5d3311f86-padini-shoes-vincci-party-strappy-heels-women.jpg",
+      "width": 360,
+      "height": 540,
+      "bytes": 10658,
+      "thumb_width": 320,
+      "thumb_height": 480,
+      "source_group": "retail_catalog",
+      "role": "catalog_item",
+      "origin": {
+        "label": "Padini · RM59.00",
+        "detail": "Scraped product photo from Padini Malaysia · Price: RM59.00 · Source: https://www.padini.com/vincci-party-heels-heel-vi20539672.html · Confirm usage rights before production use."
+      },
+      "source_path": "retail_catalog:dataset/padini/shoes/padini_shoes_004.jpg",
+      "original_sha256": "5c209960997e23f1c96f86b8e82d2a5265e7fb7d255afeb0fa25cec61bafbae6",
+      "display_name": "Padini · Vincci Party Strappy Heels (Women)",
+      "suggested": {
+        "category": "shoes",
+        "sleeve_length": null,
+        "gender": "female",
+        "note": "RM59.00",
+        "by": "retail dataset import 2026-12-29"
+      },
+      "review": {
+        "status": "pending",
+        "category": "shoes",
+        "name": "Padini · Vincci Party Strappy Heels (Women)",
+        "rights_confirmed": false,
+        "sleeve_length": null,
+        "gender": "female"
+      },
+      "flags": [
+        "third_party_source_likely"
+      ]
+    },
+    {
+      "id": "11cc7cc850d98d05",
+      "image": "images/retail_catalog/11cc7cc850d98d05-padini-shoes-vincci-party-block-heels-women.jpg",
+      "thumb": "thumbs/retail_catalog/11cc7cc850d98d05-padini-shoes-vincci-party-block-heels-women.jpg",
+      "width": 360,
+      "height": 540,
+      "bytes": 15174,
+      "thumb_width": 320,
+      "thumb_height": 480,
+      "source_group": "retail_catalog",
+      "role": "catalog_item",
+      "origin": {
+        "label": "Padini · RM99.00",
+        "detail": "Scraped product photo from Padini Malaysia · Price: RM99.00 · Source: https://www.padini.com/vincci-party-heels-heel-vi20526999.html · Confirm usage rights before production use."
+      },
+      "source_path": "retail_catalog:dataset/padini/shoes/padini_shoes_005.jpg",
+      "original_sha256": "6b17afd6b46a6f5fb9f775f524863922674d20700f6a63d4bb7b91d9bf9c89f0",
+      "display_name": "Padini · Vincci Party Block Heels (Women)",
+      "suggested": {
+        "category": "shoes",
+        "sleeve_length": null,
+        "gender": "female",
+        "note": "RM99.00",
+        "by": "retail dataset import 2026-12-29"
+      },
+      "review": {
+        "status": "pending",
+        "category": "shoes",
+        "name": "Padini · Vincci Party Block Heels (Women)",
+        "rights_confirmed": false,
+        "sleeve_length": null,
+        "gender": "female"
+      },
+      "flags": [
+        "third_party_source_likely"
+      ]
+    },
+    {
+      "id": "f80874b50934adda",
+      "image": "images/retail_catalog/f80874b50934adda-padini-shoes-vincci-comfort-pump-women.jpg",
+      "thumb": "thumbs/retail_catalog/f80874b50934adda-padini-shoes-vincci-comfort-pump-women.jpg",
+      "width": 360,
+      "height": 540,
+      "bytes": 16444,
+      "thumb_width": 320,
+      "thumb_height": 480,
+      "source_group": "retail_catalog",
+      "role": "catalog_item",
+      "origin": {
+        "label": "Padini · RM79.00",
+        "detail": "Scraped product photo from Padini Malaysia · Price: RM79.00 · Source: https://www.padini.com/vincci-comfort-pump-not-valid-for-exchange-vi20514121.html · Confirm usage rights before production use."
+      },
+      "source_path": "retail_catalog:dataset/padini/shoes/padini_shoes_006.jpg",
+      "original_sha256": "15408f7a34b8fdfdb42537cdf6ceeb9ad58053143978f9dd4289bf0b004554fe",
+      "display_name": "Padini · Vincci Comfort Pump (Women)",
+      "suggested": {
+        "category": "shoes",
+        "sleeve_length": null,
+        "gender": "female",
+        "note": "RM79.00",
+        "by": "retail dataset import 2026-12-29"
+      },
+      "review": {
+        "status": "pending",
+        "category": "shoes",
+        "name": "Padini · Vincci Comfort Pump (Women)",
+        "rights_confirmed": false,
+        "sleeve_length": null,
+        "gender": "female"
+      },
+      "flags": [
+        "third_party_source_likely"
+      ]
+    },
+    {
+      "id": "6e35c18a0e03aeb7",
+      "image": "images/retail_catalog/6e35c18a0e03aeb7-padini-shoes-vincci-casual-pump-women.jpg",
+      "thumb": "thumbs/retail_catalog/6e35c18a0e03aeb7-padini-shoes-vincci-casual-pump-women.jpg",
+      "width": 360,
+      "height": 540,
+      "bytes": 17760,
+      "thumb_width": 320,
+      "thumb_height": 480,
+      "source_group": "retail_catalog",
+      "role": "catalog_item",
+      "origin": {
+        "label": "Padini · RM119.00",
+        "detail": "Scraped product photo from Padini Malaysia · Price: RM119.00 · Source: https://www.padini.com/vincci-casual-pump-vi20526992.html · Confirm usage rights before production use."
+      },
+      "source_path": "retail_catalog:dataset/padini/shoes/padini_shoes_007.jpg",
+      "original_sha256": "098a3fcbdffe5aef43d6c648ae456718bc5a92e653db56d12f6d8aedbe1cb0ab",
+      "display_name": "Padini · Vincci Casual Pump (Women)",
+      "suggested": {
+        "category": "shoes",
+        "sleeve_length": null,
+        "gender": "female",
+        "note": "RM119.00",
+        "by": "retail dataset import 2026-12-29"
+      },
+      "review": {
+        "status": "pending",
+        "category": "shoes",
+        "name": "Padini · Vincci Casual Pump (Women)",
+        "rights_confirmed": false,
+        "sleeve_length": null,
+        "gender": "female"
+      },
+      "flags": [
+        "third_party_source_likely"
+      ]
+    },
+    {
+      "id": "0b74dbd67323a5a8",
+      "image": "images/retail_catalog/0b74dbd67323a5a8-padini-shoes-vincci-classic-casual-pump-women.jpg",
+      "thumb": "thumbs/retail_catalog/0b74dbd67323a5a8-padini-shoes-vincci-classic-casual-pump-women.jpg",
+      "width": 360,
+      "height": 540,
+      "bytes": 6896,
+      "thumb_width": 320,
+      "thumb_height": 480,
+      "source_group": "retail_catalog",
+      "role": "catalog_item",
+      "origin": {
+        "label": "Padini · RM59.00",
+        "detail": "Scraped product photo from Padini Malaysia · Price: RM59.00 · Source: https://www.padini.com/vincci-casual-pump-vi20524672.html · Confirm usage rights before production use."
+      },
+      "source_path": "retail_catalog:dataset/padini/shoes/padini_shoes_008.jpg",
+      "original_sha256": "382391253193ee4257ec4c303da883ec84438f1907e83108506076bcbb7ccda1",
+      "display_name": "Padini · Vincci Classic Casual Pump (Women)",
+      "suggested": {
+        "category": "shoes",
+        "sleeve_length": null,
+        "gender": "female",
+        "note": "RM59.00",
+        "by": "retail dataset import 2026-12-29"
+      },
+      "review": {
+        "status": "pending",
+        "category": "shoes",
+        "name": "Padini · Vincci Classic Casual Pump (Women)",
+        "rights_confirmed": false,
+        "sleeve_length": null,
+        "gender": "female"
+      },
+      "flags": [
+        "third_party_source_likely"
+      ]
+    },
+    {
+      "id": "87711b48924882da",
+      "image": "images/retail_catalog/87711b48924882da-padini-shoes-vincci-low-heel-pump-women.jpg",
+      "thumb": "thumbs/retail_catalog/87711b48924882da-padini-shoes-vincci-low-heel-pump-women.jpg",
+      "width": 360,
+      "height": 540,
+      "bytes": 13673,
+      "thumb_width": 320,
+      "thumb_height": 480,
+      "source_group": "retail_catalog",
+      "role": "catalog_item",
+      "origin": {
+        "label": "Padini · RM79.00",
+        "detail": "Scraped product photo from Padini Malaysia · Price: RM79.00 · Source: https://www.padini.com/vincci-casual-pump-not-valid-for-exchange-vi20513852.html · Confirm usage rights before production use."
+      },
+      "source_path": "retail_catalog:dataset/padini/shoes/padini_shoes_009.jpg",
+      "original_sha256": "feab8901a72c67e74060dcf964dd08915449b9302c30191b90a9fe7b2d2c1424",
+      "display_name": "Padini · Vincci Low-Heel Pump (Women)",
+      "suggested": {
+        "category": "shoes",
+        "sleeve_length": null,
+        "gender": "female",
+        "note": "RM79.00",
+        "by": "retail dataset import 2026-12-29"
+      },
+      "review": {
+        "status": "pending",
+        "category": "shoes",
+        "name": "Padini · Vincci Low-Heel Pump (Women)",
+        "rights_confirmed": false,
+        "sleeve_length": null,
+        "gender": "female"
+      },
+      "flags": [
+        "third_party_source_likely"
+      ]
+    },
+    {
+      "id": "a16894336cd8e65a",
+      "image": "images/retail_catalog/a16894336cd8e65a-padini-shoes-vincci-everyday-flat-pump-women.jpg",
+      "thumb": "thumbs/retail_catalog/a16894336cd8e65a-padini-shoes-vincci-everyday-flat-pump-women.jpg",
+      "width": 360,
+      "height": 540,
+      "bytes": 9482,
+      "thumb_width": 320,
+      "thumb_height": 480,
+      "source_group": "retail_catalog",
+      "role": "catalog_item",
+      "origin": {
+        "label": "Padini · RM39.00",
+        "detail": "Scraped product photo from Padini Malaysia · Price: RM39.00 · Source: https://www.padini.com/vincci-casual-pump-not-valid-for-exchange-vi20505179.html · Confirm usage rights before production use."
+      },
+      "source_path": "retail_catalog:dataset/padini/shoes/padini_shoes_010.jpg",
+      "original_sha256": "d912b94217e88d6f321a6d93790c4fc78be8c0d84778927ca2807e7cc4aced8b",
+      "display_name": "Padini · Vincci Everyday Flat Pump (Women)",
+      "suggested": {
+        "category": "shoes",
+        "sleeve_length": null,
+        "gender": "female",
+        "note": "RM39.00",
+        "by": "retail dataset import 2026-12-29"
+      },
+      "review": {
+        "status": "pending",
+        "category": "shoes",
+        "name": "Padini · Vincci Everyday Flat Pump (Women)",
+        "rights_confirmed": false,
+        "sleeve_length": null,
+        "gender": "female"
+      },
+      "flags": [
+        "third_party_source_likely"
+      ]
+    },
+    {
+      "id": "9006f9d9b9b20032",
+      "image": "images/retail_catalog/9006f9d9b9b20032-padini-shoes-vincci-comfort-dress-pump-women.jpg",
+      "thumb": "thumbs/retail_catalog/9006f9d9b9b20032-padini-shoes-vincci-comfort-dress-pump-women.jpg",
+      "width": 360,
+      "height": 540,
+      "bytes": 13381,
+      "thumb_width": 320,
+      "thumb_height": 480,
+      "source_group": "retail_catalog",
+      "role": "catalog_item",
+      "origin": {
+        "label": "Padini · RM89.00",
+        "detail": "Scraped product photo from Padini Malaysia · Price: RM89.00 · Source: https://www.padini.com/vincci-comfort-pump-vi20524658.html · Confirm usage rights before production use."
+      },
+      "source_path": "retail_catalog:dataset/padini/shoes/padini_shoes_011.jpg",
+      "original_sha256": "3a65948bd5ffb4044b7531c9687f5598f2dfa88f84eb070c9d89381e326cde7b",
+      "display_name": "Padini · Vincci Comfort Dress Pump (Women)",
+      "suggested": {
+        "category": "shoes",
+        "sleeve_length": null,
+        "gender": "female",
+        "note": "RM89.00",
+        "by": "retail dataset import 2026-12-29"
+      },
+      "review": {
+        "status": "pending",
+        "category": "shoes",
+        "name": "Padini · Vincci Comfort Dress Pump (Women)",
+        "rights_confirmed": false,
+        "sleeve_length": null,
+        "gender": "female"
+      },
+      "flags": [
+        "third_party_source_likely"
+      ]
+    },
+    {
+      "id": "db499dccb7b4a09a",
+      "image": "images/retail_catalog/db499dccb7b4a09a-padini-shoes-vincci-casual-sneakers-women.jpg",
+      "thumb": "thumbs/retail_catalog/db499dccb7b4a09a-padini-shoes-vincci-casual-sneakers-women.jpg",
+      "width": 360,
+      "height": 540,
+      "bytes": 16633,
+      "thumb_width": 320,
+      "thumb_height": 480,
+      "source_group": "retail_catalog",
+      "role": "catalog_item",
+      "origin": {
+        "label": "Padini · RM69.00",
+        "detail": "Scraped product photo from Padini Malaysia · Price: RM69.00 · Source: https://www.padini.com/vincci-casual-sneakers-sneaker-vi20526985.html · Confirm usage rights before production use."
+      },
+      "source_path": "retail_catalog:dataset/padini/shoes/padini_shoes_012.jpg",
+      "original_sha256": "be8ddcf6acf0d20741e2eadabf308a8a33b79f66f3ca52a750ff71e8c625fe11",
+      "display_name": "Padini · Vincci Casual Sneakers (Women)",
+      "suggested": {
+        "category": "shoes",
+        "sleeve_length": null,
+        "gender": "female",
+        "note": "RM69.00",
+        "by": "retail dataset import 2026-12-29"
+      },
+      "review": {
+        "status": "pending",
+        "category": "shoes",
+        "name": "Padini · Vincci Casual Sneakers (Women)",
+        "rights_confirmed": false,
+        "sleeve_length": null,
+        "gender": "female"
+      },
+      "flags": [
+        "third_party_source_likely"
+      ]
+    },
+    {
+      "id": "66b1dcd60aa70ea1",
+      "image": "images/retail_catalog/66b1dcd60aa70ea1-padini-shoes-vincci-low-top-sneakers-women.jpg",
+      "thumb": "thumbs/retail_catalog/66b1dcd60aa70ea1-padini-shoes-vincci-low-top-sneakers-women.jpg",
+      "width": 360,
+      "height": 540,
+      "bytes": 20272,
+      "thumb_width": 320,
+      "thumb_height": 480,
+      "source_group": "retail_catalog",
+      "role": "catalog_item",
+      "origin": {
+        "label": "Padini · RM49.00",
+        "detail": "Scraped product photo from Padini Malaysia · Price: RM49.00 · Source: https://www.padini.com/vincci-casual-sneakers-sneaker-not-valid-for-exchange-vi20492406.html · Confirm usage rights before production use."
+      },
+      "source_path": "retail_catalog:dataset/padini/shoes/padini_shoes_013.jpg",
+      "original_sha256": "6e2833bf70fffc152eabe8f7e673e2655c4054d908047b7808feebc8b6cef659",
+      "display_name": "Padini · Vincci Low-Top Sneakers (Women)",
+      "suggested": {
+        "category": "shoes",
+        "sleeve_length": null,
+        "gender": "female",
+        "note": "RM49.00",
+        "by": "retail dataset import 2026-12-29"
+      },
+      "review": {
+        "status": "pending",
+        "category": "shoes",
+        "name": "Padini · Vincci Low-Top Sneakers (Women)",
+        "rights_confirmed": false,
+        "sleeve_length": null,
+        "gender": "female"
+      },
+      "flags": [
+        "third_party_source_likely"
+      ]
+    },
+    {
+      "id": "367557b23214d571",
+      "image": "images/retail_catalog/367557b23214d571-padini-shoes-vincci-minimalist-sneakers-women.jpg",
+      "thumb": "thumbs/retail_catalog/367557b23214d571-padini-shoes-vincci-minimalist-sneakers-women.jpg",
+      "width": 360,
+      "height": 540,
+      "bytes": 14524,
+      "thumb_width": 320,
+      "thumb_height": 480,
+      "source_group": "retail_catalog",
+      "role": "catalog_item",
+      "origin": {
+        "label": "Padini · RM69.00",
+        "detail": "Scraped product photo from Padini Malaysia · Price: RM69.00 · Source: https://www.padini.com/vincci-casual-sneakers-sneaker-vi20546404.html · Confirm usage rights before production use."
+      },
+      "source_path": "retail_catalog:dataset/padini/shoes/padini_shoes_014.jpg",
+      "original_sha256": "3f6c3eb77758a5cf98350a0d6ca011180c69c8b2b6ae5988a700942c5909c03f",
+      "display_name": "Padini · Vincci Minimalist Sneakers (Women)",
+      "suggested": {
+        "category": "shoes",
+        "sleeve_length": null,
+        "gender": "female",
+        "note": "RM69.00",
+        "by": "retail dataset import 2026-12-29"
+      },
+      "review": {
+        "status": "pending",
+        "category": "shoes",
+        "name": "Padini · Vincci Minimalist Sneakers (Women)",
+        "rights_confirmed": false,
+        "sleeve_length": null,
+        "gender": "female"
+      },
+      "flags": [
+        "third_party_source_likely"
+      ]
+    },
+    {
+      "id": "7ebe0342f95f6aeb",
+      "image": "images/retail_catalog/7ebe0342f95f6aeb-padini-tops-filanto-casual-short-sleeve-blouse-l.jpg",
+      "thumb": "thumbs/retail_catalog/7ebe0342f95f6aeb-padini-tops-filanto-casual-short-sleeve-blouse-l.jpg",
+      "width": 360,
+      "height": 540,
+      "bytes": 36881,
+      "thumb_width": 320,
+      "thumb_height": 480,
+      "source_group": "retail_catalog",
+      "role": "catalog_item",
+      "origin": {
+        "label": "Padini · RM39.90",
+        "detail": "Scraped product photo from Padini Malaysia · Price: RM39.90 · Source: https://www.padini.com/filanto-casual-short-sleeve-blouse-ladies-printed-fl20555107.html · Confirm usage rights before production use."
+      },
+      "source_path": "retail_catalog:dataset/padini/tops/padini_tops_001.jpg",
+      "original_sha256": "6e2d951b7a5707c66d33844324bbd1fb13d715e4866c63be7ac40689a8d715f4",
+      "display_name": "Padini · Filanto Casual Short Sleeve Blouse Ladies Printed",
+      "suggested": {
+        "category": "top",
+        "sleeve_length": "short_sleeve",
+        "gender": "female",
+        "note": "RM39.90",
+        "by": "retail dataset import 2026-12-29"
+      },
+      "review": {
+        "status": "pending",
+        "category": "top",
+        "name": "Padini · Filanto Casual Short Sleeve Blouse Ladies Printed",
+        "rights_confirmed": false,
+        "sleeve_length": "short_sleeve",
+        "gender": "female"
+      },
+      "flags": [
+        "third_party_source_likely"
+      ]
+    },
+    {
+      "id": "67faed7bc79bca0d",
+      "image": "images/retail_catalog/67faed7bc79bca0d-padini-tops-garage-cny-short-sleeve-knit-ladies.jpg",
+      "thumb": "thumbs/retail_catalog/67faed7bc79bca0d-padini-tops-garage-cny-short-sleeve-knit-ladies.jpg",
+      "width": 360,
+      "height": 540,
+      "bytes": 26874,
+      "thumb_width": 320,
+      "thumb_height": 480,
+      "source_group": "retail_catalog",
+      "role": "catalog_item",
+      "origin": {
+        "label": "Padini · RM49.90",
+        "detail": "Scraped product photo from Padini Malaysia · Price: RM49.90 · Source: https://www.padini.com/garage-cny-short-sleeve-knit-ladies-ga20557781.html · Confirm usage rights before production use."
+      },
+      "source_path": "retail_catalog:dataset/padini/tops/padini_tops_002.jpg",
+      "original_sha256": "49755ff005b14f0e4f786374a26c2c9a6f1768741ff0090fc4e49c0d484f6cd0",
+      "display_name": "Padini · Garage CNY Short Sleeve Knit Ladies",
+      "suggested": {
+        "category": "top",
+        "sleeve_length": "short_sleeve",
+        "gender": "female",
+        "note": "RM49.90",
+        "by": "retail dataset import 2026-12-29"
+      },
+      "review": {
+        "status": "pending",
+        "category": "top",
+        "name": "Padini · Garage CNY Short Sleeve Knit Ladies",
+        "rights_confirmed": false,
+        "sleeve_length": "short_sleeve",
+        "gender": "female"
+      },
+      "flags": [
+        "third_party_source_likely"
+      ]
+    },
+    {
+      "id": "25605ae034f0765d",
+      "image": "images/retail_catalog/25605ae034f0765d-padini-tops-garage-cny-short-sleeve-knit-ladies.jpg",
+      "thumb": "thumbs/retail_catalog/25605ae034f0765d-padini-tops-garage-cny-short-sleeve-knit-ladies.jpg",
+      "width": 360,
+      "height": 540,
+      "bytes": 24489,
+      "thumb_width": 320,
+      "thumb_height": 480,
+      "source_group": "retail_catalog",
+      "role": "catalog_item",
+      "origin": {
+        "label": "Padini · RM49.90",
+        "detail": "Scraped product photo from Padini Malaysia · Price: RM49.90 · Source: https://www.padini.com/garage-cny-short-sleeve-knit-ladies-ga20557782.html · Confirm usage rights before production use."
+      },
+      "source_path": "retail_catalog:dataset/padini/tops/padini_tops_003.jpg",
+      "original_sha256": "045f1c16e6d185e95bb430f2353ff8138e3f382a4e7ced7b2b0cae8b0d1770ce",
+      "display_name": "Padini · Garage CNY Short Sleeve Knit Ladies",
+      "suggested": {
+        "category": "top",
+        "sleeve_length": "short_sleeve",
+        "gender": "female",
+        "note": "RM49.90",
+        "by": "retail dataset import 2026-12-29"
+      },
+      "review": {
+        "status": "pending",
+        "category": "top",
+        "name": "Padini · Garage CNY Short Sleeve Knit Ladies",
+        "rights_confirmed": false,
+        "sleeve_length": "short_sleeve",
+        "gender": "female"
+      },
+      "flags": [
+        "third_party_source_likely"
+      ]
+    },
+    {
+      "id": "5f72c74c4729d3db",
+      "image": "images/retail_catalog/5f72c74c4729d3db-padini-tops-padini-cny-short-sleeve-knit-ladies-.jpg",
+      "thumb": "thumbs/retail_catalog/5f72c74c4729d3db-padini-tops-padini-cny-short-sleeve-knit-ladies-.jpg",
+      "width": 360,
+      "height": 540,
+      "bytes": 24767,
+      "thumb_width": 320,
+      "thumb_height": 480,
+      "source_group": "retail_catalog",
+      "role": "catalog_item",
+      "origin": {
+        "label": "Padini · RM59.00",
+        "detail": "Scraped product photo from Padini Malaysia · Price: RM59.00 · Source: https://www.padini.com/padini-cny-short-sleeve-knit-ladies-top-pd20567304.html · Confirm usage rights before production use."
+      },
+      "source_path": "retail_catalog:dataset/padini/tops/padini_tops_004.jpg",
+      "original_sha256": "a63df3adcdbbf44f9c57d92167a54187e054614ef5f14c24ba70977bd773e636",
+      "display_name": "Padini CNY Short Sleeve Knit Ladies Top",
+      "suggested": {
+        "category": "top",
+        "sleeve_length": "short_sleeve",
+        "gender": "female",
+        "note": "RM59.00",
+        "by": "retail dataset import 2026-12-29"
+      },
+      "review": {
+        "status": "pending",
+        "category": "top",
+        "name": "Padini CNY Short Sleeve Knit Ladies Top",
+        "rights_confirmed": false,
+        "sleeve_length": "short_sleeve",
+        "gender": "female"
+      },
+      "flags": [
+        "third_party_source_likely"
+      ]
+    },
+    {
+      "id": "be519206c6a6e8d2",
+      "image": "images/retail_catalog/be519206c6a6e8d2-padini-tops-garage-casual-top-ladies-short-sleev.jpg",
+      "thumb": "thumbs/retail_catalog/be519206c6a6e8d2-padini-tops-garage-casual-top-ladies-short-sleev.jpg",
+      "width": 360,
+      "height": 540,
+      "bytes": 20527,
+      "thumb_width": 320,
+      "thumb_height": 480,
+      "source_group": "retail_catalog",
+      "role": "catalog_item",
+      "origin": {
+        "label": "Padini · RM39.90",
+        "detail": "Scraped product photo from Padini Malaysia · Price: RM39.90 · Source: https://www.padini.com/garage-casual-top-ladies-short-sleeve-knit-ga20554007.html · Confirm usage rights before production use."
+      },
+      "source_path": "retail_catalog:dataset/padini/tops/padini_tops_005.jpg",
+      "original_sha256": "b6e58c8d6a5ef61b0116a72c2f8d667448f6e6ac21baf67286de5fcb8b3701a9",
+      "display_name": "Padini · Garage Casual Top Ladies Short Sleeve Knit",
+      "suggested": {
+        "category": "top",
+        "sleeve_length": "short_sleeve",
+        "gender": "female",
+        "note": "RM39.90",
+        "by": "retail dataset import 2026-12-29"
+      },
+      "review": {
+        "status": "pending",
+        "category": "top",
+        "name": "Padini · Garage Casual Top Ladies Short Sleeve Knit",
+        "rights_confirmed": false,
+        "sleeve_length": "short_sleeve",
+        "gender": "female"
+      },
+      "flags": [
+        "third_party_source_likely"
+      ]
+    },
+    {
+      "id": "5712336661b8d79d",
+      "image": "images/retail_catalog/5712336661b8d79d-padini-tops-garage-cny-short-sleeve-knit-ladies.jpg",
+      "thumb": "thumbs/retail_catalog/5712336661b8d79d-padini-tops-garage-cny-short-sleeve-knit-ladies.jpg",
+      "width": 360,
+      "height": 540,
+      "bytes": 21168,
+      "thumb_width": 320,
+      "thumb_height": 480,
+      "source_group": "retail_catalog",
+      "role": "catalog_item",
+      "origin": {
+        "label": "Padini · RM49.90",
+        "detail": "Scraped product photo from Padini Malaysia · Price: RM49.90 · Source: https://www.padini.com/garage-cny-short-sleeve-knit-ladies-ga20557783.html · Confirm usage rights before production use."
+      },
+      "source_path": "retail_catalog:dataset/padini/tops/padini_tops_006.jpg",
+      "original_sha256": "4b0e3db5df56a41c0b8329a3e3c8a5fb93ff7e41056a3d59b9159c2bae39ecde",
+      "display_name": "Padini · Garage CNY Short Sleeve Knit Ladies",
+      "suggested": {
+        "category": "top",
+        "sleeve_length": "short_sleeve",
+        "gender": "female",
+        "note": "RM49.90",
+        "by": "retail dataset import 2026-12-29"
+      },
+      "review": {
+        "status": "pending",
+        "category": "top",
+        "name": "Padini · Garage CNY Short Sleeve Knit Ladies",
+        "rights_confirmed": false,
+        "sleeve_length": "short_sleeve",
+        "gender": "female"
+      },
+      "flags": [
+        "third_party_source_likely"
+      ]
+    },
+    {
+      "id": "2b583b01a2fe938e",
+      "image": "images/retail_catalog/2b583b01a2fe938e-padini-tops-padini-cny-blouse-short-sleeve-top-l.jpg",
+      "thumb": "thumbs/retail_catalog/2b583b01a2fe938e-padini-tops-padini-cny-blouse-short-sleeve-top-l.jpg",
+      "width": 360,
+      "height": 540,
+      "bytes": 21660,
+      "thumb_width": 320,
+      "thumb_height": 480,
+      "source_group": "retail_catalog",
+      "role": "catalog_item",
+      "origin": {
+        "label": "Padini · RM89.00",
+        "detail": "Scraped product photo from Padini Malaysia · Price: RM89.00 · Source: https://www.padini.com/padini-cny-blouse-short-sleeve-top-ladies-pd20559939.html · Confirm usage rights before production use."
+      },
+      "source_path": "retail_catalog:dataset/padini/tops/padini_tops_007.jpg",
+      "original_sha256": "9c30a26a9136d202cf4460574f4403b07643150d814d0091593e5e9340fd5055",
+      "display_name": "Padini CNY Blouse Short Sleeve Top Ladies",
+      "suggested": {
+        "category": "top",
+        "sleeve_length": "short_sleeve",
+        "gender": "female",
+        "note": "RM89.00",
+        "by": "retail dataset import 2026-12-29"
+      },
+      "review": {
+        "status": "pending",
+        "category": "top",
+        "name": "Padini CNY Blouse Short Sleeve Top Ladies",
+        "rights_confirmed": false,
+        "sleeve_length": "short_sleeve",
+        "gender": "female"
+      },
+      "flags": [
+        "third_party_source_likely"
+      ]
+    },
+    {
+      "id": "7ac33aeb323abc6b",
+      "image": "images/retail_catalog/7ac33aeb323abc6b-padini-tops-padini-cny-blouse-short-sleeve-top-l.jpg",
+      "thumb": "thumbs/retail_catalog/7ac33aeb323abc6b-padini-tops-padini-cny-blouse-short-sleeve-top-l.jpg",
+      "width": 360,
+      "height": 540,
+      "bytes": 33968,
+      "thumb_width": 320,
+      "thumb_height": 480,
+      "source_group": "retail_catalog",
+      "role": "catalog_item",
+      "origin": {
+        "label": "Padini · RM69.00",
+        "detail": "Scraped product photo from Padini Malaysia · Price: RM69.00 · Source: https://www.padini.com/padini-cny-blouse-short-sleeve-top-ladies-pd20567307.html · Confirm usage rights before production use."
+      },
+      "source_path": "retail_catalog:dataset/padini/tops/padini_tops_008.jpg",
+      "original_sha256": "cb83b588ebe3a12d943b9945a398b9099c8f083042a6e9be40ded39982216c44",
+      "display_name": "Padini CNY Blouse Short Sleeve Top Ladies",
+      "suggested": {
+        "category": "top",
+        "sleeve_length": "short_sleeve",
+        "gender": "female",
+        "note": "RM69.00",
+        "by": "retail dataset import 2026-12-29"
+      },
+      "review": {
+        "status": "pending",
+        "category": "top",
+        "name": "Padini CNY Blouse Short Sleeve Top Ladies",
+        "rights_confirmed": false,
+        "sleeve_length": "short_sleeve",
+        "gender": "female"
+      },
+      "flags": [
+        "third_party_source_likely"
+      ]
+    },
+    {
+      "id": "b3a0f074a305b3df",
+      "image": "images/retail_catalog/b3a0f074a305b3df-padini-tops-rop-casual-long-sleeve-shirt-ladies.jpg",
+      "thumb": "thumbs/retail_catalog/b3a0f074a305b3df-padini-tops-rop-casual-long-sleeve-shirt-ladies.jpg",
+      "width": 360,
+      "height": 540,
+      "bytes": 24734,
+      "thumb_width": 320,
+      "thumb_height": 480,
+      "source_group": "retail_catalog",
+      "role": "catalog_item",
+      "origin": {
+        "label": "Padini · RM69.90",
+        "detail": "Scraped product photo from Padini Malaysia · Price: RM69.90 · Source: https://www.padini.com/rope-casual-long-sleeve-shirt-ladies-ro20554577.html · Confirm usage rights before production use."
+      },
+      "source_path": "retail_catalog:dataset/padini/tops/padini_tops_009.jpg",
+      "original_sha256": "3f493aa56c099664d3f21c561ab73276667767f73649ac347f839356ef969439",
+      "display_name": "Padini · Ropé Casual Long Sleeve Shirt Ladies",
+      "suggested": {
+        "category": "top",
+        "sleeve_length": "long_sleeve",
+        "gender": "female",
+        "note": "RM69.90",
+        "by": "retail dataset import 2026-12-29"
+      },
+      "review": {
+        "status": "pending",
+        "category": "top",
+        "name": "Padini · Ropé Casual Long Sleeve Shirt Ladies",
+        "rights_confirmed": false,
+        "sleeve_length": "long_sleeve",
+        "gender": "female"
+      },
+      "flags": [
+        "third_party_source_likely"
+      ]
+    },
+    {
+      "id": "a124dac9aab6fbd5",
+      "image": "images/retail_catalog/a124dac9aab6fbd5-padini-tops-padini-casual-oversized-long-sleeve-.jpg",
+      "thumb": "thumbs/retail_catalog/a124dac9aab6fbd5-padini-tops-padini-casual-oversized-long-sleeve-.jpg",
+      "width": 360,
+      "height": 540,
+      "bytes": 18102,
+      "thumb_width": 320,
+      "thumb_height": 480,
+      "source_group": "retail_catalog",
+      "role": "catalog_item",
+      "origin": {
+        "label": "Padini · RM79.00",
+        "detail": "Scraped product photo from Padini Malaysia · Price: RM79.00 · Source: https://www.padini.com/padini-casual-oversized-long-sleeve-blouse-ladies-pd20544253.html · Confirm usage rights before production use."
+      },
+      "source_path": "retail_catalog:dataset/padini/tops/padini_tops_010.jpg",
+      "original_sha256": "ff497722bd4b38a2a3627b789f79b5e375c01680f8a638f9ce0bf9679149d7df",
+      "display_name": "Padini Casual Oversized Long Sleeve Blouse Ladies",
+      "suggested": {
+        "category": "top",
+        "sleeve_length": "long_sleeve",
+        "gender": "female",
+        "note": "RM79.00",
+        "by": "retail dataset import 2026-12-29"
+      },
+      "review": {
+        "status": "pending",
+        "category": "top",
+        "name": "Padini Casual Oversized Long Sleeve Blouse Ladies",
+        "rights_confirmed": false,
+        "sleeve_length": "long_sleeve",
+        "gender": "female"
+      },
+      "flags": [
+        "third_party_source_likely"
+      ]
+    },
+    {
+      "id": "b6c07292f6e57035",
+      "image": "images/retail_catalog/b6c07292f6e57035-padini-tops-padini-cny-blouse-no-sleeve-top-ladi.jpg",
+      "thumb": "thumbs/retail_catalog/b6c07292f6e57035-padini-tops-padini-cny-blouse-no-sleeve-top-ladi.jpg",
+      "width": 360,
+      "height": 540,
+      "bytes": 22455,
+      "thumb_width": 320,
+      "thumb_height": 480,
+      "source_group": "retail_catalog",
+      "role": "catalog_item",
+      "origin": {
+        "label": "Padini · RM69.00",
+        "detail": "Scraped product photo from Padini Malaysia · Price: RM69.00 · Source: https://www.padini.com/padini-cny-blouse-no-sleeve-top-ladies-sleeveless-pd20560620.html · Confirm usage rights before production use."
+      },
+      "source_path": "retail_catalog:dataset/padini/tops/padini_tops_011.jpg",
+      "original_sha256": "dfaaa9d0e4e6772a74b681e654b7996edab285c3dce79441602c91b595277e85",
+      "display_name": "Padini CNY Blouse No Sleeve Top Ladies Sleeveless",
+      "suggested": {
+        "category": "top",
+        "sleeve_length": "sleeveless",
+        "gender": "female",
+        "note": "RM69.00",
+        "by": "retail dataset import 2026-12-29"
+      },
+      "review": {
+        "status": "pending",
+        "category": "top",
+        "name": "Padini CNY Blouse No Sleeve Top Ladies Sleeveless",
+        "rights_confirmed": false,
+        "sleeve_length": "sleeveless",
+        "gender": "female"
+      },
+      "flags": [
+        "third_party_source_likely"
+      ]
+    },
+    {
+      "id": "9da482cb381ef823",
+      "image": "images/retail_catalog/9da482cb381ef823-padini-tops-padini-cny-short-sleeve-knit-ladies-.jpg",
+      "thumb": "thumbs/retail_catalog/9da482cb381ef823-padini-tops-padini-cny-short-sleeve-knit-ladies-.jpg",
+      "width": 360,
+      "height": 540,
+      "bytes": 27493,
+      "thumb_width": 320,
+      "thumb_height": 480,
+      "source_group": "retail_catalog",
+      "role": "catalog_item",
+      "origin": {
+        "label": "Padini · RM59.00",
+        "detail": "Scraped product photo from Padini Malaysia · Price: RM59.00 · Source: https://www.padini.com/padini-cny-short-sleeve-knit-ladies-top-pd20567305.html · Confirm usage rights before production use."
+      },
+      "source_path": "retail_catalog:dataset/padini/tops/padini_tops_012.jpg",
+      "original_sha256": "b207208609736655039c9c5e27a69b468a9798b0ec3fcb2e804457d7710c00c4",
+      "display_name": "Padini CNY Short Sleeve Knit Ladies Top",
+      "suggested": {
+        "category": "top",
+        "sleeve_length": "short_sleeve",
+        "gender": "female",
+        "note": "RM59.00",
+        "by": "retail dataset import 2026-12-29"
+      },
+      "review": {
+        "status": "pending",
+        "category": "top",
+        "name": "Padini CNY Short Sleeve Knit Ladies Top",
+        "rights_confirmed": false,
+        "sleeve_length": "short_sleeve",
+        "gender": "female"
+      },
+      "flags": [
+        "third_party_source_likely"
+      ]
+    },
+    {
+      "id": "475a6bc85d8c4980",
+      "image": "images/retail_catalog/475a6bc85d8c4980-padini-tops-padini-casual-top-shirt-ss-relaxed-m.jpg",
+      "thumb": "thumbs/retail_catalog/475a6bc85d8c4980-padini-tops-padini-casual-top-shirt-ss-relaxed-m.jpg",
+      "width": 360,
+      "height": 540,
+      "bytes": 26886,
+      "thumb_width": 320,
+      "thumb_height": 480,
+      "source_group": "retail_catalog",
+      "role": "catalog_item",
+      "origin": {
+        "label": "Padini · RM119.00",
+        "detail": "Scraped product photo from Padini Malaysia · Price: RM119.00 · Source: https://www.padini.com/padini-casual-top-shirt-ss-relaxed-men-short-sleeve-shirt-pd20541705.html · Confirm usage rights before production use."
+      },
+      "source_path": "retail_catalog:dataset/padini/tops/padini_tops_013.jpg",
+      "original_sha256": "491775605e380760c344d967b6d0c85e3c47f46d69f562fe751c21c1c7f71045",
+      "display_name": "Padini Casual Top-Shirt SS Relaxed Men Short Sleeve Shirt",
+      "suggested": {
+        "category": "top",
+        "sleeve_length": "short_sleeve",
+        "gender": "male",
+        "note": "RM119.00",
+        "by": "retail dataset import 2026-12-29"
+      },
+      "review": {
+        "status": "pending",
+        "category": "top",
+        "name": "Padini Casual Top-Shirt SS Relaxed Men Short Sleeve Shirt",
+        "rights_confirmed": false,
+        "sleeve_length": "short_sleeve",
+        "gender": "male"
+      },
+      "flags": [
+        "third_party_source_likely"
+      ]
+    },
+    {
+      "id": "1c17e788c541f333",
+      "image": "images/retail_catalog/1c17e788c541f333-padini-tops-studio-work-top-polo-shirt-men.jpg",
+      "thumb": "thumbs/retail_catalog/1c17e788c541f333-padini-tops-studio-work-top-polo-shirt-men.jpg",
+      "width": 360,
+      "height": 540,
+      "bytes": 38828,
+      "thumb_width": 320,
+      "thumb_height": 480,
+      "source_group": "retail_catalog",
+      "role": "catalog_item",
+      "origin": {
+        "label": "Padini · RM59.90",
+        "detail": "Scraped product photo from Padini Malaysia · Price: RM59.90 · Source: https://www.padini.com/studio-work-top-polo-shirt-men-st20539919.html · Confirm usage rights before production use."
+      },
+      "source_path": "retail_catalog:dataset/padini/tops/padini_tops_014.jpg",
+      "original_sha256": "39b67ff0607622a927c6953b4ecae881fc1d9cc6548b271959e61ecfb1aa73bd",
+      "display_name": "Padini · Studio Work Top Polo Shirt Men",
+      "suggested": {
+        "category": "top",
+        "sleeve_length": "short_sleeve",
+        "gender": "male",
+        "note": "RM59.90",
+        "by": "retail dataset import 2026-12-29"
+      },
+      "review": {
+        "status": "pending",
+        "category": "top",
+        "name": "Padini · Studio Work Top Polo Shirt Men",
+        "rights_confirmed": false,
+        "sleeve_length": "short_sleeve",
+        "gender": "male"
+      },
+      "flags": [
+        "third_party_source_likely"
+      ]
+    },
+    {
+      "id": "af01c9edb4b1d224",
+      "image": "images/retail_catalog/af01c9edb4b1d224-padini-tops-studio-work-short-sleeve-shirt-men-s.jpg",
+      "thumb": "thumbs/retail_catalog/af01c9edb4b1d224-padini-tops-studio-work-short-sleeve-shirt-men-s.jpg",
+      "width": 360,
+      "height": 540,
+      "bytes": 22295,
+      "thumb_width": 320,
+      "thumb_height": 480,
+      "source_group": "retail_catalog",
+      "role": "catalog_item",
+      "origin": {
+        "label": "Padini · RM59.90",
+        "detail": "Scraped product photo from Padini Malaysia · Price: RM59.90 · Source: https://www.padini.com/studio-work-short-sleeve-shirt-men-slim-st20549019.html · Confirm usage rights before production use."
+      },
+      "source_path": "retail_catalog:dataset/padini/tops/padini_tops_015.jpg",
+      "original_sha256": "1786f40cc4cb1e0b14946c0c2c6404aee4c7cf9de42654608f4082b40c6803f7",
+      "display_name": "Padini · Studio Work Short Sleeve Shirt Men Slim",
+      "suggested": {
+        "category": "top",
+        "sleeve_length": "short_sleeve",
+        "gender": "male",
+        "note": "RM59.90",
+        "by": "retail dataset import 2026-12-29"
+      },
+      "review": {
+        "status": "pending",
+        "category": "top",
+        "name": "Padini · Studio Work Short Sleeve Shirt Men Slim",
+        "rights_confirmed": false,
+        "sleeve_length": "short_sleeve",
+        "gender": "male"
+      },
+      "flags": [
+        "third_party_source_likely"
+      ]
+    },
+    {
+      "id": "8ee9b43c5a480045",
+      "image": "images/retail_catalog/8ee9b43c5a480045-padini-tops-seed-casual-oversized-fit-shirt-shor.jpg",
+      "thumb": "thumbs/retail_catalog/8ee9b43c5a480045-padini-tops-seed-casual-oversized-fit-shirt-shor.jpg",
+      "width": 360,
+      "height": 540,
+      "bytes": 18502,
+      "thumb_width": 320,
+      "thumb_height": 480,
+      "source_group": "retail_catalog",
+      "role": "catalog_item",
+      "origin": {
+        "label": "Padini · RM79.00",
+        "detail": "Scraped product photo from Padini Malaysia · Price: RM79.00 · Source: https://www.padini.com/seed-casual-oversized-fit-shirt-short-sleeve-men-se20550018.html · Confirm usage rights before production use."
+      },
+      "source_path": "retail_catalog:dataset/padini/tops/padini_tops_016.jpg",
+      "original_sha256": "1df3c63d8022410cd804160286d3045af841acda95cbfe0397c8e2707e968dfa",
+      "display_name": "Padini · Seed Casual Oversized Fit Shirt Short Sleeve Men",
+      "suggested": {
+        "category": "top",
+        "sleeve_length": "short_sleeve",
+        "gender": "male",
+        "note": "RM79.00",
+        "by": "retail dataset import 2026-12-29"
+      },
+      "review": {
+        "status": "pending",
+        "category": "top",
+        "name": "Padini · Seed Casual Oversized Fit Shirt Short Sleeve Men",
+        "rights_confirmed": false,
+        "sleeve_length": "short_sleeve",
+        "gender": "male"
+      },
+      "flags": [
+        "third_party_source_likely"
+      ]
+    },
+    {
+      "id": "ed37d68019886eaa",
+      "image": "images/retail_catalog/ed37d68019886eaa-padini-tops-padini-authentics-essential-oversize.jpg",
+      "thumb": "thumbs/retail_catalog/ed37d68019886eaa-padini-tops-padini-authentics-essential-oversize.jpg",
+      "width": 360,
+      "height": 540,
+      "bytes": 23904,
+      "thumb_width": 320,
+      "thumb_height": 480,
+      "source_group": "retail_catalog",
+      "role": "catalog_item",
+      "origin": {
+        "label": "Padini · RM59.00",
+        "detail": "Scraped product photo from Padini Malaysia · Price: RM59.00 · Source: https://www.padini.com/padini-authentics-essential-oversized-fit-short-sleeve-polo-tee-men-pa20543243.html · Confirm usage rights before production use."
+      },
+      "source_path": "retail_catalog:dataset/padini/tops/padini_tops_017.jpg",
+      "original_sha256": "6739fd91175f43008e231af86b820d3ab7528b72bd34a408a9dddffb62ca7072",
+      "display_name": "Padini Authentics Essential Oversized Fit Short Sleeve Polo Tee Men",
+      "suggested": {
+        "category": "top",
+        "sleeve_length": "short_sleeve",
+        "gender": "male",
+        "note": "RM59.00",
+        "by": "retail dataset import 2026-12-29"
+      },
+      "review": {
+        "status": "pending",
+        "category": "top",
+        "name": "Padini Authentics Essential Oversized Fit Short Sleeve Polo Tee Men",
+        "rights_confirmed": false,
+        "sleeve_length": "short_sleeve",
+        "gender": "male"
+      },
+      "flags": [
+        "third_party_source_likely"
+      ]
+    },
+    {
+      "id": "0f3580a6c637c6c5",
+      "image": "images/retail_catalog/0f3580a6c637c6c5-padini-tops-padini-casual-polo-tee-men-short-sle.jpg",
+      "thumb": "thumbs/retail_catalog/0f3580a6c637c6c5-padini-tops-padini-casual-polo-tee-men-short-sle.jpg",
+      "width": 360,
+      "height": 540,
+      "bytes": 24761,
+      "thumb_width": 320,
+      "thumb_height": 480,
+      "source_group": "retail_catalog",
+      "role": "catalog_item",
+      "origin": {
+        "label": "Padini · RM79.00",
+        "detail": "Scraped product photo from Padini Malaysia · Price: RM79.00 · Source: https://www.padini.com/padini-casual-polo-tee-men-short-sleeve-pd20527707.html · Confirm usage rights before production use."
+      },
+      "source_path": "retail_catalog:dataset/padini/tops/padini_tops_018.jpg",
+      "original_sha256": "0df9aacaa6f2c8233d014fe06f529a42216ca75e5b3f64b0cae4508423277d15",
+      "display_name": "Padini Casual Polo Tee Men Short Sleeve",
+      "suggested": {
+        "category": "top",
+        "sleeve_length": "short_sleeve",
+        "gender": "male",
+        "note": "RM79.00",
+        "by": "retail dataset import 2026-12-29"
+      },
+      "review": {
+        "status": "pending",
+        "category": "top",
+        "name": "Padini Casual Polo Tee Men Short Sleeve",
+        "rights_confirmed": false,
+        "sleeve_length": "short_sleeve",
+        "gender": "male"
+      },
+      "flags": [
+        "third_party_source_likely"
+      ]
+    },
+    {
+      "id": "bee6fe6c28360567",
+      "image": "images/retail_catalog/bee6fe6c28360567-padini-tops-padini-authentics-essential-oversize.jpg",
+      "thumb": "thumbs/retail_catalog/bee6fe6c28360567-padini-tops-padini-authentics-essential-oversize.jpg",
+      "width": 360,
+      "height": 540,
+      "bytes": 27178,
+      "thumb_width": 320,
+      "thumb_height": 480,
+      "source_group": "retail_catalog",
+      "role": "catalog_item",
+      "origin": {
+        "label": "Padini · RM79.00",
+        "detail": "Scraped product photo from Padini Malaysia · Price: RM79.00 · Source: https://www.padini.com/padini-authentics-essential-oversized-fit-shirt-short-sleeve-men-pa20538638.html · Confirm usage rights before production use."
+      },
+      "source_path": "retail_catalog:dataset/padini/tops/padini_tops_019.jpg",
+      "original_sha256": "de4ab3a97f3b701ab838136cc3f96b053d54f19dc3ceb30e5e33be3dd70eb590",
+      "display_name": "Padini Authentics Essential Oversized Fit Shirt Short Sleeve Men",
+      "suggested": {
+        "category": "top",
+        "sleeve_length": "short_sleeve",
+        "gender": "male",
+        "note": "RM79.00",
+        "by": "retail dataset import 2026-12-29"
+      },
+      "review": {
+        "status": "pending",
+        "category": "top",
+        "name": "Padini Authentics Essential Oversized Fit Shirt Short Sleeve Men",
+        "rights_confirmed": false,
+        "sleeve_length": "short_sleeve",
+        "gender": "male"
+      },
+      "flags": [
+        "third_party_source_likely"
+      ]
+    },
+    {
+      "id": "c00a0f022afe54fa",
+      "image": "images/retail_catalog/c00a0f022afe54fa-padini-tops-portofino-active-wear-polo-tee-men.jpg",
+      "thumb": "thumbs/retail_catalog/c00a0f022afe54fa-padini-tops-portofino-active-wear-polo-tee-men.jpg",
+      "width": 360,
+      "height": 540,
+      "bytes": 20935,
+      "thumb_width": 320,
+      "thumb_height": 480,
+      "source_group": "retail_catalog",
+      "role": "catalog_item",
+      "origin": {
+        "label": "Padini · RM59.90",
+        "detail": "Scraped product photo from Padini Malaysia · Price: RM59.90 · Source: https://www.padini.com/portofino-active-wear-polo-tee-men-pt20540831.html · Confirm usage rights before production use."
+      },
+      "source_path": "retail_catalog:dataset/padini/tops/padini_tops_020.jpg",
+      "original_sha256": "7e78a1720b7dcc0c38eea0e9fb0435489615c58d3a42030db6895ad5382c2e34",
+      "display_name": "Padini · Portofino Active Wear Polo Tee Men",
+      "suggested": {
+        "category": "top",
+        "sleeve_length": "short_sleeve",
+        "gender": "male",
+        "note": "RM59.90",
+        "by": "retail dataset import 2026-12-29"
+      },
+      "review": {
+        "status": "pending",
+        "category": "top",
+        "name": "Padini · Portofino Active Wear Polo Tee Men",
+        "rights_confirmed": false,
+        "sleeve_length": "short_sleeve",
+        "gender": "male"
+      },
+      "flags": [
+        "third_party_source_likely"
+      ]
+    },
+    {
+      "id": "fedf805571af3455",
+      "image": "images/retail_catalog/fedf805571af3455-padini-tops-portofino-active-wear-polo-tee-men.jpg",
+      "thumb": "thumbs/retail_catalog/fedf805571af3455-padini-tops-portofino-active-wear-polo-tee-men.jpg",
+      "width": 360,
+      "height": 540,
+      "bytes": 22121,
+      "thumb_width": 320,
+      "thumb_height": 480,
+      "source_group": "retail_catalog",
+      "role": "catalog_item",
+      "origin": {
+        "label": "Padini · RM59.90",
+        "detail": "Scraped product photo from Padini Malaysia · Price: RM59.90 · Source: https://www.padini.com/portofino-active-wear-polo-tee-men-pt20546047.html · Confirm usage rights before production use."
+      },
+      "source_path": "retail_catalog:dataset/padini/tops/padini_tops_021.jpg",
+      "original_sha256": "24e67eddc4324228d7653a2941515e9b5d0a9a4eb93fa9fc974b38913076d867",
+      "display_name": "Padini · Portofino Active Wear Polo Tee Men",
+      "suggested": {
+        "category": "top",
+        "sleeve_length": "short_sleeve",
+        "gender": "male",
+        "note": "RM59.90",
+        "by": "retail dataset import 2026-12-29"
+      },
+      "review": {
+        "status": "pending",
+        "category": "top",
+        "name": "Padini · Portofino Active Wear Polo Tee Men",
+        "rights_confirmed": false,
+        "sleeve_length": "short_sleeve",
+        "gender": "male"
+      },
+      "flags": [
+        "third_party_source_likely"
+      ]
+    },
+    {
+      "id": "cdcbae21dc211f45",
+      "image": "images/retail_catalog/cdcbae21dc211f45-padini-tops-portofino-active-wear-polo-tee-men.jpg",
+      "thumb": "thumbs/retail_catalog/cdcbae21dc211f45-padini-tops-portofino-active-wear-polo-tee-men.jpg",
+      "width": 360,
+      "height": 540,
+      "bytes": 21427,
+      "thumb_width": 320,
+      "thumb_height": 480,
+      "source_group": "retail_catalog",
+      "role": "catalog_item",
+      "origin": {
+        "label": "Padini · RM59.90",
+        "detail": "Scraped product photo from Padini Malaysia · Price: RM59.90 · Source: https://www.padini.com/portofino-active-wear-polo-tee-men-pt20549293.html · Confirm usage rights before production use."
+      },
+      "source_path": "retail_catalog:dataset/padini/tops/padini_tops_022.jpg",
+      "original_sha256": "9383470ce08574c9777ccc265000d5a33233f479ffa59d17232c165da8300c60",
+      "display_name": "Padini · Portofino Active Wear Polo Tee Men",
+      "suggested": {
+        "category": "top",
+        "sleeve_length": "short_sleeve",
+        "gender": "male",
+        "note": "RM59.90",
+        "by": "retail dataset import 2026-12-29"
+      },
+      "review": {
+        "status": "pending",
+        "category": "top",
+        "name": "Padini · Portofino Active Wear Polo Tee Men",
+        "rights_confirmed": false,
+        "sleeve_length": "short_sleeve",
+        "gender": "male"
+      },
+      "flags": [
+        "third_party_source_likely"
+      ]
+    },
+    {
+      "id": "4b1392cce5449192",
+      "image": "images/retail_catalog/4b1392cce5449192-padini-tops-studio-work-top-polo-shirt-men.jpg",
+      "thumb": "thumbs/retail_catalog/4b1392cce5449192-padini-tops-studio-work-top-polo-shirt-men.jpg",
+      "width": 360,
+      "height": 540,
+      "bytes": 51058,
+      "thumb_width": 320,
+      "thumb_height": 480,
+      "source_group": "retail_catalog",
+      "role": "catalog_item",
+      "origin": {
+        "label": "Padini · RM59.90",
+        "detail": "Scraped product photo from Padini Malaysia · Price: RM59.90 · Source: https://www.padini.com/studio-work-top-polo-shirt-men-st20549053.html · Confirm usage rights before production use."
+      },
+      "source_path": "retail_catalog:dataset/padini/tops/padini_tops_023.jpg",
+      "original_sha256": "412c84b0045b8a511edf397e2e327d9f45360b1592da20958670f86538e769d9",
+      "display_name": "Padini · Studio Work Top Polo Shirt Men",
+      "suggested": {
+        "category": "top",
+        "sleeve_length": "short_sleeve",
+        "gender": "male",
+        "note": "RM59.90",
+        "by": "retail dataset import 2026-12-29"
+      },
+      "review": {
+        "status": "pending",
+        "category": "top",
+        "name": "Padini · Studio Work Top Polo Shirt Men",
+        "rights_confirmed": false,
+        "sleeve_length": "short_sleeve",
+        "gender": "male"
+      },
+      "flags": [
+        "third_party_source_likely"
+      ]
+    },
+    {
+      "id": "49781cc2fbdda0f1",
+      "image": "images/retail_catalog/49781cc2fbdda0f1-padini-tops-studio-work-top-polo-shirt-men.jpg",
+      "thumb": "thumbs/retail_catalog/49781cc2fbdda0f1-padini-tops-studio-work-top-polo-shirt-men.jpg",
+      "width": 360,
+      "height": 540,
+      "bytes": 39746,
+      "thumb_width": 320,
+      "thumb_height": 480,
+      "source_group": "retail_catalog",
+      "role": "catalog_item",
+      "origin": {
+        "label": "Padini · RM59.90",
+        "detail": "Scraped product photo from Padini Malaysia · Price: RM59.90 · Source: https://www.padini.com/studio-work-top-polo-shirt-men-st20549082.html · Confirm usage rights before production use."
+      },
+      "source_path": "retail_catalog:dataset/padini/tops/padini_tops_024.jpg",
+      "original_sha256": "c02bd88ea6965a9d78a20a75976d6e9b3c57b57ebf01aadf886b5108062ce5e6",
+      "display_name": "Padini · Studio Work Top Polo Shirt Men",
+      "suggested": {
+        "category": "top",
+        "sleeve_length": "short_sleeve",
+        "gender": "male",
+        "note": "RM59.90",
+        "by": "retail dataset import 2026-12-29"
+      },
+      "review": {
+        "status": "pending",
+        "category": "top",
+        "name": "Padini · Studio Work Top Polo Shirt Men",
+        "rights_confirmed": false,
+        "sleeve_length": "short_sleeve",
+        "gender": "male"
+      },
+      "flags": [
+        "third_party_source_likely"
+      ]
+    },
+    {
+      "id": "47b044dfa9e7f846",
+      "image": "images/retail_catalog/47b044dfa9e7f846-uniqlo-pants-flannel-easy-pants-women.jpg",
+      "thumb": "thumbs/retail_catalog/47b044dfa9e7f846-uniqlo-pants-flannel-easy-pants-women.jpg",
+      "width": 300,
+      "height": 400,
+      "bytes": 9068,
+      "thumb_width": 300,
+      "thumb_height": 400,
+      "source_group": "retail_catalog",
+      "role": "catalog_item",
+      "origin": {
+        "label": "Uniqlo · RM 79.90",
+        "detail": "Scraped product photo from Uniqlo Malaysia · Price: RM 79.90 · Source: https://www.uniqlo.com/my/en/products/E486316-000/00?colorDisplayCode=31 · Confirm usage rights before production use."
+      },
+      "source_path": "retail_catalog:dataset/uniqlo/pants/uniqlo_pants_001.jpg",
+      "original_sha256": "5e37d88027c6f791f8e9d273a6fa7ad48d32954b6624725b5e8fc3b11ca6d58b",
+      "display_name": "Uniqlo · Flannel Easy Pants (Women)",
+      "suggested": {
+        "category": "bottom",
+        "sleeve_length": null,
+        "gender": "female",
+        "note": "RM 79.90",
+        "by": "retail dataset import 2026-12-29"
+      },
+      "review": {
+        "status": "pending",
+        "category": "bottom",
+        "name": "Uniqlo · Flannel Easy Pants (Women)",
+        "rights_confirmed": false,
+        "sleeve_length": null,
+        "gender": "female"
+      },
+      "flags": [
+        "third_party_source_likely"
+      ]
+    },
+    {
+      "id": "deb374e278075041",
+      "image": "images/retail_catalog/deb374e278075041-uniqlo-pants-cotton-volume-easy-pants-women.jpg",
+      "thumb": "thumbs/retail_catalog/deb374e278075041-uniqlo-pants-cotton-volume-easy-pants-women.jpg",
+      "width": 300,
+      "height": 400,
+      "bytes": 11156,
+      "thumb_width": 300,
+      "thumb_height": 400,
+      "source_group": "retail_catalog",
+      "role": "catalog_item",
+      "origin": {
+        "label": "Uniqlo · RM 59.90",
+        "detail": "Scraped product photo from Uniqlo Malaysia · Price: RM 59.90 · Source: https://www.uniqlo.com/my/en/products/E487589-000/00?colorDisplayCode=07 · Confirm usage rights before production use."
+      },
+      "source_path": "retail_catalog:dataset/uniqlo/pants/uniqlo_pants_002.jpg",
+      "original_sha256": "9162efa7a1b382ffe043700aae14d5b3016b34d4bd776905f0f33af33b40f70e",
+      "display_name": "Uniqlo · Cotton Volume Easy Pants (Women)",
+      "suggested": {
+        "category": "bottom",
+        "sleeve_length": null,
+        "gender": "female",
+        "note": "RM 59.90",
+        "by": "retail dataset import 2026-12-29"
+      },
+      "review": {
+        "status": "pending",
+        "category": "bottom",
+        "name": "Uniqlo · Cotton Volume Easy Pants (Women)",
+        "rights_confirmed": false,
+        "sleeve_length": null,
+        "gender": "female"
+      },
+      "flags": [
+        "third_party_source_likely"
+      ]
+    },
+    {
+      "id": "84c5fe37bab94a1c",
+      "image": "images/retail_catalog/84c5fe37bab94a1c-uniqlo-pants-flannel-easy-pants-check-women.jpg",
+      "thumb": "thumbs/retail_catalog/84c5fe37bab94a1c-uniqlo-pants-flannel-easy-pants-check-women.jpg",
+      "width": 300,
+      "height": 400,
+      "bytes": 16047,
+      "thumb_width": 300,
+      "thumb_height": 400,
+      "source_group": "retail_catalog",
+      "role": "catalog_item",
+      "origin": {
+        "label": "Uniqlo · RM 79.90",
+        "detail": "Scraped product photo from Uniqlo Malaysia · Price: RM 79.90 · Source: https://www.uniqlo.com/my/en/products/E488169-000/00?colorDisplayCode=38 · Confirm usage rights before production use."
+      },
+      "source_path": "retail_catalog:dataset/uniqlo/pants/uniqlo_pants_003.jpg",
+      "original_sha256": "55e6e913f61cf7ed878afbd76c689ede787b067160d6e7e0fad6a80242cb4942",
+      "display_name": "Uniqlo · Flannel Easy Pants | Check (Women)",
+      "suggested": {
+        "category": "bottom",
+        "sleeve_length": null,
+        "gender": "female",
+        "note": "RM 79.90",
+        "by": "retail dataset import 2026-12-29"
+      },
+      "review": {
+        "status": "pending",
+        "category": "bottom",
+        "name": "Uniqlo · Flannel Easy Pants | Check (Women)",
+        "rights_confirmed": false,
+        "sleeve_length": null,
+        "gender": "female"
+      },
+      "flags": [
+        "third_party_source_likely"
+      ]
+    },
+    {
+      "id": "5b2316428573744b",
+      "image": "images/retail_catalog/5b2316428573744b-uniqlo-pants-flannel-easy-pants-gingham-women.jpg",
+      "thumb": "thumbs/retail_catalog/5b2316428573744b-uniqlo-pants-flannel-easy-pants-gingham-women.jpg",
+      "width": 300,
+      "height": 400,
+      "bytes": 13098,
+      "thumb_width": 300,
+      "thumb_height": 400,
+      "source_group": "retail_catalog",
+      "role": "catalog_item",
+      "origin": {
+        "label": "Uniqlo · RM 49.90",
+        "detail": "Scraped product photo from Uniqlo Malaysia · Price: RM 49.90 · Source: https://www.uniqlo.com/my/en/products/E489763-000/00?colorDisplayCode=03 · Confirm usage rights before production use."
+      },
+      "source_path": "retail_catalog:dataset/uniqlo/pants/uniqlo_pants_004.jpg",
+      "original_sha256": "c0b84cc00eedfa50b098a1f295db06669261283aad2e32c45b2c2f7a5ef07254",
+      "display_name": "Uniqlo · Flannel Easy Pants | Gingham (Women)",
+      "suggested": {
+        "category": "bottom",
+        "sleeve_length": null,
+        "gender": "female",
+        "note": "RM 49.90",
+        "by": "retail dataset import 2026-12-29"
+      },
+      "review": {
+        "status": "pending",
+        "category": "bottom",
+        "name": "Uniqlo · Flannel Easy Pants | Gingham (Women)",
+        "rights_confirmed": false,
+        "sleeve_length": null,
+        "gender": "female"
+      },
+      "flags": [
+        "third_party_source_likely"
+      ]
+    },
+    {
+      "id": "65fa8181588c9a18",
+      "image": "images/retail_catalog/65fa8181588c9a18-uniqlo-pants-cotton-relaxed-ankle-pants-women.jpg",
+      "thumb": "thumbs/retail_catalog/65fa8181588c9a18-uniqlo-pants-cotton-relaxed-ankle-pants-women.jpg",
+      "width": 300,
+      "height": 400,
+      "bytes": 11992,
+      "thumb_width": 300,
+      "thumb_height": 400,
+      "source_group": "retail_catalog",
+      "role": "catalog_item",
+      "origin": {
+        "label": "Uniqlo · RM 79.90",
+        "detail": "Scraped product photo from Uniqlo Malaysia · Price: RM 79.90 · Source: https://www.uniqlo.com/my/en/products/E482243-000/00?colorDisplayCode=37 · Confirm usage rights before production use."
+      },
+      "source_path": "retail_catalog:dataset/uniqlo/pants/uniqlo_pants_005.jpg",
+      "original_sha256": "c219835d6e4db45a574601687871d45111189a0af1e6c05ef2e812cb29df0bd0",
+      "display_name": "Uniqlo · Cotton Relaxed Ankle Pants (Women)",
+      "suggested": {
+        "category": "bottom",
+        "sleeve_length": null,
+        "gender": "female",
+        "note": "RM 79.90",
+        "by": "retail dataset import 2026-12-29"
+      },
+      "review": {
+        "status": "pending",
+        "category": "bottom",
+        "name": "Uniqlo · Cotton Relaxed Ankle Pants (Women)",
+        "rights_confirmed": false,
+        "sleeve_length": null,
+        "gender": "female"
+      },
+      "flags": [
+        "third_party_source_likely"
+      ]
+    },
+    {
+      "id": "61d7f774c45f1d75",
+      "image": "images/retail_catalog/61d7f774c45f1d75-uniqlo-pants-cotton-relaxed-ankle-pants-denim-wo.jpg",
+      "thumb": "thumbs/retail_catalog/61d7f774c45f1d75-uniqlo-pants-cotton-relaxed-ankle-pants-denim-wo.jpg",
+      "width": 300,
+      "height": 400,
+      "bytes": 14030,
+      "thumb_width": 300,
+      "thumb_height": 400,
+      "source_group": "retail_catalog",
+      "role": "catalog_item",
+      "origin": {
+        "label": "Uniqlo · RM 79.90",
+        "detail": "Scraped product photo from Uniqlo Malaysia · Price: RM 79.90 · Source: https://www.uniqlo.com/my/en/products/E483896-000/00?colorDisplayCode=67 · Confirm usage rights before production use."
+      },
+      "source_path": "retail_catalog:dataset/uniqlo/pants/uniqlo_pants_006.jpg",
+      "original_sha256": "8005546d4e99efebb7863dba563cfb8b576ffab075f29cb22d09d583056861aa",
+      "display_name": "Uniqlo · Cotton Relaxed Ankle Pants | Denim (Women)",
+      "suggested": {
+        "category": "bottom",
+        "sleeve_length": null,
+        "gender": "female",
+        "note": "RM 79.90",
+        "by": "retail dataset import 2026-12-29"
+      },
+      "review": {
+        "status": "pending",
+        "category": "bottom",
+        "name": "Uniqlo · Cotton Relaxed Ankle Pants | Denim (Women)",
+        "rights_confirmed": false,
+        "sleeve_length": null,
+        "gender": "female"
+      },
+      "flags": [
+        "third_party_source_likely"
+      ]
+    },
+    {
+      "id": "c7e193c40aa19b71",
+      "image": "images/retail_catalog/c7e193c40aa19b71-uniqlo-pants-ezy-denim-relaxed-pants-women.jpg",
+      "thumb": "thumbs/retail_catalog/c7e193c40aa19b71-uniqlo-pants-ezy-denim-relaxed-pants-women.jpg",
+      "width": 300,
+      "height": 400,
+      "bytes": 13100,
+      "thumb_width": 300,
+      "thumb_height": 400,
+      "source_group": "retail_catalog",
+      "role": "catalog_item",
+      "origin": {
+        "label": "Uniqlo · RM 149.90",
+        "detail": "Scraped product photo from Uniqlo Malaysia · Price: RM 149.90 · Source: https://www.uniqlo.com/my/en/products/E494543-000/00?colorDisplayCode=69 · Confirm usage rights before production use."
+      },
+      "source_path": "retail_catalog:dataset/uniqlo/pants/uniqlo_pants_007.jpg",
+      "original_sha256": "613ba7565f4ee69f3c64501345d4113350e5fddd95ae47875daf4ae605a709e2",
+      "display_name": "Uniqlo · EZY Denim Relaxed Pants (Women)",
+      "suggested": {
+        "category": "bottom",
+        "sleeve_length": null,
+        "gender": "female",
+        "note": "RM 149.90",
+        "by": "retail dataset import 2026-12-29"
+      },
+      "review": {
+        "status": "pending",
+        "category": "bottom",
+        "name": "Uniqlo · EZY Denim Relaxed Pants (Women)",
+        "rights_confirmed": false,
+        "sleeve_length": null,
+        "gender": "female"
+      },
+      "flags": [
+        "third_party_source_likely"
+      ]
+    },
+    {
+      "id": "b4f9bb27e86ec20e",
+      "image": "images/retail_catalog/b4f9bb27e86ec20e-uniqlo-pants-smart-pants-women.jpg",
+      "thumb": "thumbs/retail_catalog/b4f9bb27e86ec20e-uniqlo-pants-smart-pants-women.jpg",
+      "width": 300,
+      "height": 400,
+      "bytes": 12645,
+      "thumb_width": 300,
+      "thumb_height": 400,
+      "source_group": "retail_catalog",
+      "role": "catalog_item",
+      "origin": {
+        "label": "Uniqlo · RM 149.90",
+        "detail": "Scraped product photo from Uniqlo Malaysia · Price: RM 149.90 · Source: https://www.uniqlo.com/my/en/products/E487958-000/00?colorDisplayCode=69 · Confirm usage rights before production use."
+      },
+      "source_path": "retail_catalog:dataset/uniqlo/pants/uniqlo_pants_008.jpg",
+      "original_sha256": "1a30ed8611eea6236f67bd62e75733d8fb35c7fe1e39d76574e4647827bac1ca",
+      "display_name": "Uniqlo · Smart Pants (Women)",
+      "suggested": {
+        "category": "bottom",
+        "sleeve_length": null,
+        "gender": "female",
+        "note": "RM 149.90",
+        "by": "retail dataset import 2026-12-29"
+      },
+      "review": {
+        "status": "pending",
+        "category": "bottom",
+        "name": "Uniqlo · Smart Pants (Women)",
+        "rights_confirmed": false,
+        "sleeve_length": null,
+        "gender": "female"
+      },
+      "flags": [
+        "third_party_source_likely"
+      ]
+    },
+    {
+      "id": "b2f8138c8e680998",
+      "image": "images/retail_catalog/b2f8138c8e680998-uniqlo-pants-smart-easy-pants-women.jpg",
+      "thumb": "thumbs/retail_catalog/b2f8138c8e680998-uniqlo-pants-smart-easy-pants-women.jpg",
+      "width": 300,
+      "height": 400,
+      "bytes": 11295,
+      "thumb_width": 300,
+      "thumb_height": 400,
+      "source_group": "retail_catalog",
+      "role": "catalog_item",
+      "origin": {
+        "label": "Uniqlo · RM 149.90",
+        "detail": "Scraped product photo from Uniqlo Malaysia · Price: RM 149.90 · Source: https://www.uniqlo.com/my/en/products/E487959-000/00?colorDisplayCode=31 · Confirm usage rights before production use."
+      },
+      "source_path": "retail_catalog:dataset/uniqlo/pants/uniqlo_pants_009.jpg",
+      "original_sha256": "366db6e66779ef074d9922497c9af5939674a97f4a38e258a2eec2da156b59db",
+      "display_name": "Uniqlo · Smart Easy Pants (Women)",
+      "suggested": {
+        "category": "bottom",
+        "sleeve_length": null,
+        "gender": "female",
+        "note": "RM 149.90",
+        "by": "retail dataset import 2026-12-29"
+      },
+      "review": {
+        "status": "pending",
+        "category": "bottom",
+        "name": "Uniqlo · Smart Easy Pants (Women)",
+        "rights_confirmed": false,
+        "sleeve_length": null,
+        "gender": "female"
+      },
+      "flags": [
+        "third_party_source_likely"
+      ]
+    },
+    {
+      "id": "a21c2b696cfbbb49",
+      "image": "images/retail_catalog/a21c2b696cfbbb49-uniqlo-pants-smart-wide-straight-pants-women.jpg",
+      "thumb": "thumbs/retail_catalog/a21c2b696cfbbb49-uniqlo-pants-smart-wide-straight-pants-women.jpg",
+      "width": 300,
+      "height": 400,
+      "bytes": 13141,
+      "thumb_width": 300,
+      "thumb_height": 400,
+      "source_group": "retail_catalog",
+      "role": "catalog_item",
+      "origin": {
+        "label": "Uniqlo · RM 149.90",
+        "detail": "Scraped product photo from Uniqlo Malaysia · Price: RM 149.90 · Source: https://www.uniqlo.com/my/en/products/E487957-000/00?colorDisplayCode=38 · Confirm usage rights before production use."
+      },
+      "source_path": "retail_catalog:dataset/uniqlo/pants/uniqlo_pants_010.jpg",
+      "original_sha256": "6f2f61e7e7463cfb85fd51784b021285adc7b98e80c803b90f81c07603ff5f97",
+      "display_name": "Uniqlo · Smart Wide Straight Pants (Women)",
+      "suggested": {
+        "category": "bottom",
+        "sleeve_length": null,
+        "gender": "female",
+        "note": "RM 149.90",
+        "by": "retail dataset import 2026-12-29"
+      },
+      "review": {
+        "status": "pending",
+        "category": "bottom",
+        "name": "Uniqlo · Smart Wide Straight Pants (Women)",
+        "rights_confirmed": false,
+        "sleeve_length": null,
+        "gender": "female"
+      },
+      "flags": [
+        "third_party_source_likely"
+      ]
+    },
+    {
+      "id": "3ebb7f6720bf61d2",
+      "image": "images/retail_catalog/3ebb7f6720bf61d2-uniqlo-pants-smart-easy-pants-stripe-women.jpg",
+      "thumb": "thumbs/retail_catalog/3ebb7f6720bf61d2-uniqlo-pants-smart-easy-pants-stripe-women.jpg",
+      "width": 300,
+      "height": 400,
+      "bytes": 11943,
+      "thumb_width": 300,
+      "thumb_height": 400,
+      "source_group": "retail_catalog",
+      "role": "catalog_item",
+      "origin": {
+        "label": "Uniqlo · RM 149.90",
+        "detail": "Scraped product photo from Uniqlo Malaysia · Price: RM 149.90 · Source: https://www.uniqlo.com/my/en/products/E488866-000/00?colorDisplayCode=07 · Confirm usage rights before production use."
+      },
+      "source_path": "retail_catalog:dataset/uniqlo/pants/uniqlo_pants_011.jpg",
+      "original_sha256": "fc2163aaeb558a4f5a216e957b2d00c3b35db84d60c0ce68a0760d229ee0dc97",
+      "display_name": "Uniqlo · Smart Easy Pants | Stripe (Women)",
+      "suggested": {
+        "category": "bottom",
+        "sleeve_length": null,
+        "gender": "female",
+        "note": "RM 149.90",
+        "by": "retail dataset import 2026-12-29"
+      },
+      "review": {
+        "status": "pending",
+        "category": "bottom",
+        "name": "Uniqlo · Smart Easy Pants | Stripe (Women)",
+        "rights_confirmed": false,
+        "sleeve_length": null,
+        "gender": "female"
+      },
+      "flags": [
+        "third_party_source_likely"
+      ]
+    },
+    {
+      "id": "6b47a817e433be33",
+      "image": "images/retail_catalog/6b47a817e433be33-uniqlo-pants-smart-wide-straight-pants-check-wom.jpg",
+      "thumb": "thumbs/retail_catalog/6b47a817e433be33-uniqlo-pants-smart-wide-straight-pants-check-wom.jpg",
+      "width": 300,
+      "height": 400,
+      "bytes": 18018,
+      "thumb_width": 300,
+      "thumb_height": 400,
+      "source_group": "retail_catalog",
+      "role": "catalog_item",
+      "origin": {
+        "label": "Uniqlo · RM 99.90",
+        "detail": "Scraped product photo from Uniqlo Malaysia · Price: RM 99.90 · Source: https://www.uniqlo.com/my/en/products/E489415-000/00?colorDisplayCode=37 · Confirm usage rights before production use."
+      },
+      "source_path": "retail_catalog:dataset/uniqlo/pants/uniqlo_pants_012.jpg",
+      "original_sha256": "740bd2d5148a7030f130f1771ee954de7fa3be7d3f4bca4b8402d395132d1130",
+      "display_name": "Uniqlo · Smart Wide Straight Pants | Check (Women)",
+      "suggested": {
+        "category": "bottom",
+        "sleeve_length": null,
+        "gender": "female",
+        "note": "RM 99.90",
+        "by": "retail dataset import 2026-12-29"
+      },
+      "review": {
+        "status": "pending",
+        "category": "bottom",
+        "name": "Uniqlo · Smart Wide Straight Pants | Check (Women)",
+        "rights_confirmed": false,
+        "sleeve_length": null,
+        "gender": "female"
+      },
+      "flags": [
+        "third_party_source_likely"
+      ]
+    },
+    {
+      "id": "242e768fe3cc702e",
+      "image": "images/retail_catalog/242e768fe3cc702e-uniqlo-pants-2way-stretch-smart-pants-men.jpg",
+      "thumb": "thumbs/retail_catalog/242e768fe3cc702e-uniqlo-pants-2way-stretch-smart-pants-men.jpg",
+      "width": 300,
+      "height": 400,
+      "bytes": 11110,
+      "thumb_width": 300,
+      "thumb_height": 400,
+      "source_group": "retail_catalog",
+      "role": "catalog_item",
+      "origin": {
+        "label": "Uniqlo · RM 149.90",
+        "detail": "Scraped product photo from Uniqlo Malaysia · Price: RM 149.90 · Source: https://www.uniqlo.com/my/en/products/E487216-000/00?colorDisplayCode=69 · Confirm usage rights before production use."
+      },
+      "source_path": "retail_catalog:dataset/uniqlo/pants/uniqlo_pants_013.jpg",
+      "original_sha256": "1b9b1403d05783a10f0ce8ca2cab0cf9bbc8620f30881387d81c808e5aa78aca",
+      "display_name": "Uniqlo · 2WAY Stretch Smart Pants (Men)",
+      "suggested": {
+        "category": "bottom",
+        "sleeve_length": null,
+        "gender": "male",
+        "note": "RM 149.90",
+        "by": "retail dataset import 2026-12-29"
+      },
+      "review": {
+        "status": "pending",
+        "category": "bottom",
+        "name": "Uniqlo · 2WAY Stretch Smart Pants (Men)",
+        "rights_confirmed": false,
+        "sleeve_length": null,
+        "gender": "male"
+      },
+      "flags": [
+        "third_party_source_likely"
+      ]
+    },
+    {
+      "id": "dc7aa1fb75bf6806",
+      "image": "images/retail_catalog/dc7aa1fb75bf6806-uniqlo-pants-2way-stretch-smart-pants-cotton-men.jpg",
+      "thumb": "thumbs/retail_catalog/dc7aa1fb75bf6806-uniqlo-pants-2way-stretch-smart-pants-cotton-men.jpg",
+      "width": 300,
+      "height": 400,
+      "bytes": 10976,
+      "thumb_width": 300,
+      "thumb_height": 400,
+      "source_group": "retail_catalog",
+      "role": "catalog_item",
+      "origin": {
+        "label": "Uniqlo · RM 149.90",
+        "detail": "Scraped product photo from Uniqlo Malaysia · Price: RM 149.90 · Source: https://www.uniqlo.com/my/en/products/E490574-000/00?colorDisplayCode=58 · Confirm usage rights before production use."
+      },
+      "source_path": "retail_catalog:dataset/uniqlo/pants/uniqlo_pants_014.jpg",
+      "original_sha256": "664f9e5c1bb2dc591608023d3a00bf1b155fdae7e3517553e8a8879911268aa2",
+      "display_name": "Uniqlo · 2WAY Stretch Smart Pants | Cotton (Men)",
+      "suggested": {
+        "category": "bottom",
+        "sleeve_length": null,
+        "gender": "male",
+        "note": "RM 149.90",
+        "by": "retail dataset import 2026-12-29"
+      },
+      "review": {
+        "status": "pending",
+        "category": "bottom",
+        "name": "Uniqlo · 2WAY Stretch Smart Pants | Cotton (Men)",
+        "rights_confirmed": false,
+        "sleeve_length": null,
+        "gender": "male"
+      },
+      "flags": [
+        "third_party_source_likely"
+      ]
+    },
+    {
+      "id": "f9f315a7b759d3f6",
+      "image": "images/retail_catalog/f9f315a7b759d3f6-uniqlo-pants-2way-stretch-smart-pants-glencheck-.jpg",
+      "thumb": "thumbs/retail_catalog/f9f315a7b759d3f6-uniqlo-pants-2way-stretch-smart-pants-glencheck-.jpg",
+      "width": 300,
+      "height": 400,
+      "bytes": 11000,
+      "thumb_width": 300,
+      "thumb_height": 400,
+      "source_group": "retail_catalog",
+      "role": "catalog_item",
+      "origin": {
+        "label": "Uniqlo · RM 149.90",
+        "detail": "Scraped product photo from Uniqlo Malaysia · Price: RM 149.90 · Source: https://www.uniqlo.com/my/en/products/E487217-000/00?colorDisplayCode=04 · Confirm usage rights before production use."
+      },
+      "source_path": "retail_catalog:dataset/uniqlo/pants/uniqlo_pants_015.jpg",
+      "original_sha256": "8e094542624bb9cd06fff4fb41baf47e72c84e9ed96e180c1928656fa17aaf41",
+      "display_name": "Uniqlo · 2WAY Stretch Smart Pants | Glencheck (Men)",
+      "suggested": {
+        "category": "bottom",
+        "sleeve_length": null,
+        "gender": "male",
+        "note": "RM 149.90",
+        "by": "retail dataset import 2026-12-29"
+      },
+      "review": {
+        "status": "pending",
+        "category": "bottom",
+        "name": "Uniqlo · 2WAY Stretch Smart Pants | Glencheck (Men)",
+        "rights_confirmed": false,
+        "sleeve_length": null,
+        "gender": "male"
+      },
+      "flags": [
+        "third_party_source_likely"
+      ]
+    },
+    {
+      "id": "a050021fece87df6",
+      "image": "images/retail_catalog/a050021fece87df6-uniqlo-pants-miracle-air-pants-wool-like-length-.jpg",
+      "thumb": "thumbs/retail_catalog/a050021fece87df6-uniqlo-pants-miracle-air-pants-wool-like-length-.jpg",
+      "width": 300,
+      "height": 400,
+      "bytes": 11322,
+      "thumb_width": 300,
+      "thumb_height": 400,
+      "source_group": "retail_catalog",
+      "role": "catalog_item",
+      "origin": {
+        "label": "Uniqlo · RM 149.90",
+        "detail": "Scraped product photo from Uniqlo Malaysia · Price: RM 149.90 · Source: https://www.uniqlo.com/my/en/products/E447780-000/00?colorDisplayCode=69 · Confirm usage rights before production use."
+      },
+      "source_path": "retail_catalog:dataset/uniqlo/pants/uniqlo_pants_016.jpg",
+      "original_sha256": "36af204df7f07ace152689941f0fa180b9357fd6215c2005910f5609da3e1589",
+      "display_name": "Uniqlo · Miracle Air Pants | Wool Like (Length: 73/76cm) (Men)",
+      "suggested": {
+        "category": "bottom",
+        "sleeve_length": null,
+        "gender": "male",
+        "note": "RM 149.90",
+        "by": "retail dataset import 2026-12-29"
+      },
+      "review": {
+        "status": "pending",
+        "category": "bottom",
+        "name": "Uniqlo · Miracle Air Pants | Wool Like (Length: 73/76cm) (Men)",
+        "rights_confirmed": false,
+        "sleeve_length": null,
+        "gender": "male"
+      },
+      "flags": [
+        "third_party_source_likely"
+      ]
+    },
+    {
+      "id": "53489c0f556d665b",
+      "image": "images/retail_catalog/53489c0f556d665b-uniqlo-pants-pleated-relaxed-wide-pants-men.jpg",
+      "thumb": "thumbs/retail_catalog/53489c0f556d665b-uniqlo-pants-pleated-relaxed-wide-pants-men.jpg",
+      "width": 300,
+      "height": 400,
+      "bytes": 11754,
+      "thumb_width": 300,
+      "thumb_height": 400,
+      "source_group": "retail_catalog",
+      "role": "catalog_item",
+      "origin": {
+        "label": "Uniqlo · RM 129.90",
+        "detail": "Scraped product photo from Uniqlo Malaysia · Price: RM 129.90 · Source: https://www.uniqlo.com/my/en/products/E487220-000/00?colorDisplayCode=08 · Confirm usage rights before production use."
+      },
+      "source_path": "retail_catalog:dataset/uniqlo/pants/uniqlo_pants_017.jpg",
+      "original_sha256": "f17a4c35675efee9a6608d8dfc564619bba7b2b32baaad7876dcaa473f9cfbfe",
+      "display_name": "Uniqlo · Pleated Relaxed Wide Pants (Men)",
+      "suggested": {
+        "category": "bottom",
+        "sleeve_length": null,
+        "gender": "male",
+        "note": "RM 129.90",
+        "by": "retail dataset import 2026-12-29"
+      },
+      "review": {
+        "status": "pending",
+        "category": "bottom",
+        "name": "Uniqlo · Pleated Relaxed Wide Pants (Men)",
+        "rights_confirmed": false,
+        "sleeve_length": null,
+        "gender": "male"
+      },
+      "flags": [
+        "third_party_source_likely"
+      ]
+    },
+    {
+      "id": "67174c0feb77d87a",
+      "image": "images/retail_catalog/67174c0feb77d87a-uniqlo-pants-pleated-wide-pants-men.jpg",
+      "thumb": "thumbs/retail_catalog/67174c0feb77d87a-uniqlo-pants-pleated-wide-pants-men.jpg",
+      "width": 300,
+      "height": 400,
+      "bytes": 11036,
+      "thumb_width": 300,
+      "thumb_height": 400,
+      "source_group": "retail_catalog",
+      "role": "catalog_item",
+      "origin": {
+        "label": "Uniqlo · RM 149.90",
+        "detail": "Scraped product photo from Uniqlo Malaysia · Price: RM 149.90 · Source: https://www.uniqlo.com/my/en/products/E490583-000/00?colorDisplayCode=08 · Confirm usage rights before production use."
+      },
+      "source_path": "retail_catalog:dataset/uniqlo/pants/uniqlo_pants_018.jpg",
+      "original_sha256": "dcfd3f74ddc56a0ea041a7a769009b9ea9945063dff697f4a31647110252d5eb",
+      "display_name": "Uniqlo · Pleated Wide Pants (Men)",
+      "suggested": {
+        "category": "bottom",
+        "sleeve_length": null,
+        "gender": "male",
+        "note": "RM 149.90",
+        "by": "retail dataset import 2026-12-29"
+      },
+      "review": {
+        "status": "pending",
+        "category": "bottom",
+        "name": "Uniqlo · Pleated Wide Pants (Men)",
+        "rights_confirmed": false,
+        "sleeve_length": null,
+        "gender": "male"
+      },
+      "flags": [
+        "third_party_source_likely"
+      ]
+    },
+    {
+      "id": "86df9231e109305f",
+      "image": "images/retail_catalog/86df9231e109305f-uniqlo-pants-ultra-stretch-active-tapered-pants-.jpg",
+      "thumb": "thumbs/retail_catalog/86df9231e109305f-uniqlo-pants-ultra-stretch-active-tapered-pants-.jpg",
+      "width": 300,
+      "height": 400,
+      "bytes": 11676,
+      "thumb_width": 300,
+      "thumb_height": 400,
+      "source_group": "retail_catalog",
+      "role": "catalog_item",
+      "origin": {
+        "label": "Uniqlo · RM 99.90",
+        "detail": "Scraped product photo from Uniqlo Malaysia · Price: RM 99.90 · Source: https://www.uniqlo.com/my/en/products/E465491-000/00?colorDisplayCode=09 · Confirm usage rights before production use."
+      },
+      "source_path": "retail_catalog:dataset/uniqlo/pants/uniqlo_pants_019.jpg",
+      "original_sha256": "353dc8aec4e722fefb31e79243546e294c2a4e5f31bc36936ca98fb495f89bc9",
+      "display_name": "Uniqlo · Ultra Stretch Active Tapered Pants (Men)",
+      "suggested": {
+        "category": "bottom",
+        "sleeve_length": null,
+        "gender": "male",
+        "note": "RM 99.90",
+        "by": "retail dataset import 2026-12-29"
+      },
+      "review": {
+        "status": "pending",
+        "category": "bottom",
+        "name": "Uniqlo · Ultra Stretch Active Tapered Pants (Men)",
+        "rights_confirmed": false,
+        "sleeve_length": null,
+        "gender": "male"
+      },
+      "flags": [
+        "third_party_source_likely"
+      ]
+    },
+    {
+      "id": "058e64c03f80b1a5",
+      "image": "images/retail_catalog/058e64c03f80b1a5-uniqlo-pants-ultra-stretch-pants-men.jpg",
+      "thumb": "thumbs/retail_catalog/058e64c03f80b1a5-uniqlo-pants-ultra-stretch-pants-men.jpg",
+      "width": 300,
+      "height": 400,
+      "bytes": 11038,
+      "thumb_width": 300,
+      "thumb_height": 400,
+      "source_group": "retail_catalog",
+      "role": "catalog_item",
+      "origin": {
+        "label": "Uniqlo · RM 149.90",
+        "detail": "Scraped product photo from Uniqlo Malaysia · Price: RM 149.90 · Source: https://www.uniqlo.com/my/en/products/E475598-000/00?colorDisplayCode=57 · Confirm usage rights before production use."
+      },
+      "source_path": "retail_catalog:dataset/uniqlo/pants/uniqlo_pants_020.jpg",
+      "original_sha256": "7ac762f5defa743d7448c8e85b3d5737f7d5873d35ce2dbbc7695d428084d1bc",
+      "display_name": "Uniqlo · Ultra Stretch Pants (Men)",
+      "suggested": {
+        "category": "bottom",
+        "sleeve_length": null,
+        "gender": "male",
+        "note": "RM 149.90",
+        "by": "retail dataset import 2026-12-29"
+      },
+      "review": {
+        "status": "pending",
+        "category": "bottom",
+        "name": "Uniqlo · Ultra Stretch Pants (Men)",
+        "rights_confirmed": false,
+        "sleeve_length": null,
+        "gender": "male"
+      },
+      "flags": [
+        "third_party_source_likely"
+      ]
+    },
+    {
+      "id": "febc6e71041ec917",
+      "image": "images/retail_catalog/febc6e71041ec917-uniqlo-pants-ezy-barrel-jeans-men.jpg",
+      "thumb": "thumbs/retail_catalog/febc6e71041ec917-uniqlo-pants-ezy-barrel-jeans-men.jpg",
+      "width": 300,
+      "height": 400,
+      "bytes": 13409,
+      "thumb_width": 300,
+      "thumb_height": 400,
+      "source_group": "retail_catalog",
+      "role": "catalog_item",
+      "origin": {
+        "label": "Uniqlo · RM 99.90",
+        "detail": "Scraped product photo from Uniqlo Malaysia · Price: RM 99.90 · Source: https://www.uniqlo.com/my/en/products/E488630-000/00?colorDisplayCode=66 · Confirm usage rights before production use."
+      },
+      "source_path": "retail_catalog:dataset/uniqlo/pants/uniqlo_pants_021.jpg",
+      "original_sha256": "30a91e95a6f437657abcd3caeb6bdce054864305bdc0d76c37d176aea1aae658",
+      "display_name": "Uniqlo · EZY Barrel Jeans (Men)",
+      "suggested": {
+        "category": "bottom",
+        "sleeve_length": null,
+        "gender": "male",
+        "note": "RM 99.90",
+        "by": "retail dataset import 2026-12-29"
+      },
+      "review": {
+        "status": "pending",
+        "category": "bottom",
+        "name": "Uniqlo · EZY Barrel Jeans (Men)",
+        "rights_confirmed": false,
+        "sleeve_length": null,
+        "gender": "male"
+      },
+      "flags": [
+        "third_party_source_likely"
+      ]
+    },
+    {
+      "id": "910b4deba9a88d62",
+      "image": "images/retail_catalog/910b4deba9a88d62-uniqlo-pants-ezy-wide-jeans-men.jpg",
+      "thumb": "thumbs/retail_catalog/910b4deba9a88d62-uniqlo-pants-ezy-wide-jeans-men.jpg",
+      "width": 300,
+      "height": 400,
+      "bytes": 12496,
+      "thumb_width": 300,
+      "thumb_height": 400,
+      "source_group": "retail_catalog",
+      "role": "catalog_item",
+      "origin": {
+        "label": "Uniqlo · RM 149.90",
+        "detail": "Scraped product photo from Uniqlo Malaysia · Price: RM 149.90 · Source: https://www.uniqlo.com/my/en/products/E493769-000/00?colorDisplayCode=67 · Confirm usage rights before production use."
+      },
+      "source_path": "retail_catalog:dataset/uniqlo/pants/uniqlo_pants_022.jpg",
+      "original_sha256": "6a545e310ac26695e9b7602b6557d29465de8b7bb2ded86c20cc11fcd09330a8",
+      "display_name": "Uniqlo · EZY Wide Jeans (Men)",
+      "suggested": {
+        "category": "bottom",
+        "sleeve_length": null,
+        "gender": "male",
+        "note": "RM 149.90",
+        "by": "retail dataset import 2026-12-29"
+      },
+      "review": {
+        "status": "pending",
+        "category": "bottom",
+        "name": "Uniqlo · EZY Wide Jeans (Men)",
+        "rights_confirmed": false,
+        "sleeve_length": null,
+        "gender": "male"
+      },
+      "flags": [
+        "third_party_source_likely"
+      ]
+    },
+    {
+      "id": "4530fc3b7d1cc379",
+      "image": "images/retail_catalog/4530fc3b7d1cc379-uniqlo-pants-baggy-jeans-men.jpg",
+      "thumb": "thumbs/retail_catalog/4530fc3b7d1cc379-uniqlo-pants-baggy-jeans-men.jpg",
+      "width": 300,
+      "height": 400,
+      "bytes": 12853,
+      "thumb_width": 300,
+      "thumb_height": 400,
+      "source_group": "retail_catalog",
+      "role": "catalog_item",
+      "origin": {
+        "label": "Uniqlo · RM 149.90",
+        "detail": "Scraped product photo from Uniqlo Malaysia · Price: RM 149.90 · Source: https://www.uniqlo.com/my/en/products/E482868-000/00?colorDisplayCode=67 · Confirm usage rights before production use."
+      },
+      "source_path": "retail_catalog:dataset/uniqlo/pants/uniqlo_pants_023.jpg",
+      "original_sha256": "f702180cdd25e6040a3aeec539ccc629ec5d305ee9e3a2c41a6d83335c8d488d",
+      "display_name": "Uniqlo · Baggy Jeans (Men)",
+      "suggested": {
+        "category": "bottom",
+        "sleeve_length": null,
+        "gender": "male",
+        "note": "RM 149.90",
+        "by": "retail dataset import 2026-12-29"
+      },
+      "review": {
+        "status": "pending",
+        "category": "bottom",
+        "name": "Uniqlo · Baggy Jeans (Men)",
+        "rights_confirmed": false,
+        "sleeve_length": null,
+        "gender": "male"
+      },
+      "flags": [
+        "third_party_source_likely"
+      ]
+    },
+    {
+      "id": "0e7f9bd0fed23231",
+      "image": "images/retail_catalog/0e7f9bd0fed23231-uniqlo-pants-slim-straight-jeans-men.jpg",
+      "thumb": "thumbs/retail_catalog/0e7f9bd0fed23231-uniqlo-pants-slim-straight-jeans-men.jpg",
+      "width": 300,
+      "height": 400,
+      "bytes": 11756,
+      "thumb_width": 300,
+      "thumb_height": 400,
+      "source_group": "retail_catalog",
+      "role": "catalog_item",
+      "origin": {
+        "label": "Uniqlo · RM 149.90",
+        "detail": "Scraped product photo from Uniqlo Malaysia · Price: RM 149.90 · Source: https://www.uniqlo.com/my/en/products/E482856-000/00?colorDisplayCode=09 · Confirm usage rights before production use."
+      },
+      "source_path": "retail_catalog:dataset/uniqlo/pants/uniqlo_pants_024.jpg",
+      "original_sha256": "1a2fa550e372f6340b2006f46bb52bc77b15811b0b8df840efdb8a31eabcb697",
+      "display_name": "Uniqlo · Slim Straight Jeans (Men)",
+      "suggested": {
+        "category": "bottom",
+        "sleeve_length": null,
+        "gender": "male",
+        "note": "RM 149.90",
+        "by": "retail dataset import 2026-12-29"
+      },
+      "review": {
+        "status": "pending",
+        "category": "bottom",
+        "name": "Uniqlo · Slim Straight Jeans (Men)",
+        "rights_confirmed": false,
+        "sleeve_length": null,
+        "gender": "male"
+      },
+      "flags": [
+        "third_party_source_likely"
+      ]
+    },
+    {
+      "id": "0f4432ccc651f62a",
+      "image": "images/retail_catalog/0f4432ccc651f62a-uniqlo-tops-mini-t-shirt-women.jpg",
+      "thumb": "thumbs/retail_catalog/0f4432ccc651f62a-uniqlo-tops-mini-t-shirt-women.jpg",
+      "width": 300,
+      "height": 400,
+      "bytes": 12798,
+      "thumb_width": 300,
+      "thumb_height": 400,
+      "source_group": "retail_catalog",
+      "role": "catalog_item",
+      "origin": {
+        "label": "Uniqlo · RM 49.90",
+        "detail": "Scraped product photo from Uniqlo Malaysia · Price: RM 49.90 · Source: https://www.uniqlo.com/my/en/products/E465760-000/00?colorDisplayCode=10 · Confirm usage rights before production use."
+      },
+      "source_path": "retail_catalog:dataset/uniqlo/tops/uniqlo_tops_001.jpg",
+      "original_sha256": "64a4dcb4725c5442eea4d5ae5e0ac34581d410426bd953a71453eec9b9681285",
+      "display_name": "Uniqlo · Mini T-shirt (Women)",
+      "suggested": {
+        "category": "top",
+        "sleeve_length": "short_sleeve",
+        "gender": "female",
+        "note": "RM 49.90",
+        "by": "retail dataset import 2026-12-29"
+      },
+      "review": {
+        "status": "pending",
+        "category": "top",
+        "name": "Uniqlo · Mini T-shirt (Women)",
+        "rights_confirmed": false,
+        "sleeve_length": "short_sleeve",
+        "gender": "female"
+      },
+      "flags": [
+        "third_party_source_likely"
+      ]
+    },
+    {
+      "id": "4242f409cd5e414a",
+      "image": "images/retail_catalog/4242f409cd5e414a-uniqlo-tops-rib-mini-t-shirt-women.jpg",
+      "thumb": "thumbs/retail_catalog/4242f409cd5e414a-uniqlo-tops-rib-mini-t-shirt-women.jpg",
+      "width": 300,
+      "height": 400,
+      "bytes": 15777,
+      "thumb_width": 300,
+      "thumb_height": 400,
+      "source_group": "retail_catalog",
+      "role": "catalog_item",
+      "origin": {
+        "label": "Uniqlo · RM 49.90",
+        "detail": "Scraped product photo from Uniqlo Malaysia · Price: RM 49.90 · Source: https://www.uniqlo.com/my/en/products/E484457-000/00?colorDisplayCode=68 · Confirm usage rights before production use."
+      },
+      "source_path": "retail_catalog:dataset/uniqlo/tops/uniqlo_tops_002.jpg",
+      "original_sha256": "34477029b7c1f36f1b9dc21006eb50d9c3ad73e0955f66a3c4deb062b03ffc90",
+      "display_name": "Uniqlo · Rib Mini T-shirt (Women)",
+      "suggested": {
+        "category": "top",
+        "sleeve_length": "short_sleeve",
+        "gender": "female",
+        "note": "RM 49.90",
+        "by": "retail dataset import 2026-12-29"
+      },
+      "review": {
+        "status": "pending",
+        "category": "top",
+        "name": "Uniqlo · Rib Mini T-shirt (Women)",
+        "rights_confirmed": false,
+        "sleeve_length": "short_sleeve",
+        "gender": "female"
+      },
+      "flags": [
+        "third_party_source_likely"
+      ]
+    },
+    {
+      "id": "1d4beb3818f9a5e2",
+      "image": "images/retail_catalog/1d4beb3818f9a5e2-uniqlo-tops-mini-t-shirt-stripe-women.jpg",
+      "thumb": "thumbs/retail_catalog/1d4beb3818f9a5e2-uniqlo-tops-mini-t-shirt-stripe-women.jpg",
+      "width": 300,
+      "height": 400,
+      "bytes": 18429,
+      "thumb_width": 300,
+      "thumb_height": 400,
+      "source_group": "retail_catalog",
+      "role": "catalog_item",
+      "origin": {
+        "label": "Uniqlo · RM 49.90",
+        "detail": "Scraped product photo from Uniqlo Malaysia · Price: RM 49.90 · Source: https://www.uniqlo.com/my/en/products/E484266-001/00?colorDisplayCode=41 · Confirm usage rights before production use."
+      },
+      "source_path": "retail_catalog:dataset/uniqlo/tops/uniqlo_tops_003.jpg",
+      "original_sha256": "4fec479f8195a7bfe0d50d24d312f63eecdb5bb7b5c66d32eae5456e4203cf9a",
+      "display_name": "Uniqlo · Mini T-Shirt | Stripe (Women)",
+      "suggested": {
+        "category": "top",
+        "sleeve_length": "short_sleeve",
+        "gender": "female",
+        "note": "RM 49.90",
+        "by": "retail dataset import 2026-12-29"
+      },
+      "review": {
+        "status": "pending",
+        "category": "top",
+        "name": "Uniqlo · Mini T-Shirt | Stripe (Women)",
+        "rights_confirmed": false,
+        "sleeve_length": "short_sleeve",
+        "gender": "female"
+      },
+      "flags": [
+        "third_party_source_likely"
+      ]
+    },
+    {
+      "id": "f0cc2758fd6f3156",
+      "image": "images/retail_catalog/f0cc2758fd6f3156-uniqlo-tops-soft-washed-cotton-t-shirt-women.jpg",
+      "thumb": "thumbs/retail_catalog/f0cc2758fd6f3156-uniqlo-tops-soft-washed-cotton-t-shirt-women.jpg",
+      "width": 300,
+      "height": 400,
+      "bytes": 14611,
+      "thumb_width": 300,
+      "thumb_height": 400,
+      "source_group": "retail_catalog",
+      "role": "catalog_item",
+      "origin": {
+        "label": "Uniqlo · RM 49.90",
+        "detail": "Scraped product photo from Uniqlo Malaysia · Price: RM 49.90 · Source: https://www.uniqlo.com/my/en/products/E491458-000/00?colorDisplayCode=03 · Confirm usage rights before production use."
+      },
+      "source_path": "retail_catalog:dataset/uniqlo/tops/uniqlo_tops_004.jpg",
+      "original_sha256": "17578961c23ac330e948b50c29ebf98dd7768cc85b97192daf29de6690e1cd7a",
+      "display_name": "Uniqlo · Soft Washed Cotton T-Shirt (Women)",
+      "suggested": {
+        "category": "top",
+        "sleeve_length": "short_sleeve",
+        "gender": "female",
+        "note": "RM 49.90",
+        "by": "retail dataset import 2026-12-29"
+      },
+      "review": {
+        "status": "pending",
+        "category": "top",
+        "name": "Uniqlo · Soft Washed Cotton T-Shirt (Women)",
+        "rights_confirmed": false,
+        "sleeve_length": "short_sleeve",
+        "gender": "female"
+      },
+      "flags": [
+        "third_party_source_likely"
+      ]
+    },
+    {
+      "id": "e80d9350669284e4",
+      "image": "images/retail_catalog/e80d9350669284e4-uniqlo-tops-crew-neck-t-shirt-short-sleeve-women.jpg",
+      "thumb": "thumbs/retail_catalog/e80d9350669284e4-uniqlo-tops-crew-neck-t-shirt-short-sleeve-women.jpg",
+      "width": 300,
+      "height": 400,
+      "bytes": 16233,
+      "thumb_width": 300,
+      "thumb_height": 400,
+      "source_group": "retail_catalog",
+      "role": "catalog_item",
+      "origin": {
+        "label": "Uniqlo · RM 49.90",
+        "detail": "Scraped product photo from Uniqlo Malaysia · Price: RM 49.90 · Source: https://www.uniqlo.com/my/en/products/E424873-000/00?colorDisplayCode=02 · Confirm usage rights before production use."
+      },
+      "source_path": "retail_catalog:dataset/uniqlo/tops/uniqlo_tops_005.jpg",
+      "original_sha256": "85d2e9d4f5da1177c862b29faed5373975255a6d4df29de2350dde35ec66cad2",
+      "display_name": "Uniqlo · Crew Neck T-shirt | Short Sleeve (Women)",
+      "suggested": {
+        "category": "top",
+        "sleeve_length": "short_sleeve",
+        "gender": "female",
+        "note": "RM 49.90",
+        "by": "retail dataset import 2026-12-29"
+      },
+      "review": {
+        "status": "pending",
+        "category": "top",
+        "name": "Uniqlo · Crew Neck T-shirt | Short Sleeve (Women)",
+        "rights_confirmed": false,
+        "sleeve_length": "short_sleeve",
+        "gender": "female"
+      },
+      "flags": [
+        "third_party_source_likely"
+      ]
+    },
+    {
+      "id": "34b14b25d92c2298",
+      "image": "images/retail_catalog/34b14b25d92c2298-uniqlo-tops-premium-linen-shirt-long-sleeve-wome.jpg",
+      "thumb": "thumbs/retail_catalog/34b14b25d92c2298-uniqlo-tops-premium-linen-shirt-long-sleeve-wome.jpg",
+      "width": 300,
+      "height": 400,
+      "bytes": 16068,
+      "thumb_width": 300,
+      "thumb_height": 400,
+      "source_group": "retail_catalog",
+      "role": "catalog_item",
+      "origin": {
+        "label": "Uniqlo · RM 149.90",
+        "detail": "Scraped product photo from Uniqlo Malaysia · Price: RM 149.90 · Source: https://www.uniqlo.com/my/en/products/E475647-000/00?colorDisplayCode=19 · Confirm usage rights before production use."
+      },
+      "source_path": "retail_catalog:dataset/uniqlo/tops/uniqlo_tops_006.jpg",
+      "original_sha256": "9e89fc55c720e86a09003d28cd5a56899ef51c84ec2cd6f7d29ae12723ad5c6f",
+      "display_name": "Uniqlo · Premium Linen Shirt | Long Sleeve (Women)",
+      "suggested": {
+        "category": "top",
+        "sleeve_length": "long_sleeve",
+        "gender": "female",
+        "note": "RM 149.90",
+        "by": "retail dataset import 2026-12-29"
+      },
+      "review": {
+        "status": "pending",
+        "category": "top",
+        "name": "Uniqlo · Premium Linen Shirt | Long Sleeve (Women)",
+        "rights_confirmed": false,
+        "sleeve_length": "long_sleeve",
+        "gender": "female"
+      },
+      "flags": [
+        "third_party_source_likely"
+      ]
+    },
+    {
+      "id": "3e63fd7aee37ac64",
+      "image": "images/retail_catalog/3e63fd7aee37ac64-uniqlo-tops-premium-linen-shirt-long-sleeve-stri.jpg",
+      "thumb": "thumbs/retail_catalog/3e63fd7aee37ac64-uniqlo-tops-premium-linen-shirt-long-sleeve-stri.jpg",
+      "width": 300,
+      "height": 400,
+      "bytes": 15277,
+      "thumb_width": 300,
+      "thumb_height": 400,
+      "source_group": "retail_catalog",
+      "role": "catalog_item",
+      "origin": {
+        "label": "Uniqlo · RM 149.90",
+        "detail": "Scraped product photo from Uniqlo Malaysia · Price: RM 149.90 · Source: https://www.uniqlo.com/my/en/products/E490985-000/00?colorDisplayCode=62 · Confirm usage rights before production use."
+      },
+      "source_path": "retail_catalog:dataset/uniqlo/tops/uniqlo_tops_007.jpg",
+      "original_sha256": "823ca924ad444dd27276402846fedb7014457e1aa3a2ac4a1bf5b500c5a2204c",
+      "display_name": "Uniqlo · Premium Linen Shirt | Long Sleeve | Stripe (Women)",
+      "suggested": {
+        "category": "top",
+        "sleeve_length": "long_sleeve",
+        "gender": "female",
+        "note": "RM 149.90",
+        "by": "retail dataset import 2026-12-29"
+      },
+      "review": {
+        "status": "pending",
+        "category": "top",
+        "name": "Uniqlo · Premium Linen Shirt | Long Sleeve | Stripe (Women)",
+        "rights_confirmed": false,
+        "sleeve_length": "long_sleeve",
+        "gender": "female"
+      },
+      "flags": [
+        "third_party_source_likely"
+      ]
+    },
+    {
+      "id": "f3199666a0457913",
+      "image": "images/retail_catalog/f3199666a0457913-uniqlo-tops-rayon-blouse-women.jpg",
+      "thumb": "thumbs/retail_catalog/f3199666a0457913-uniqlo-tops-rayon-blouse-women.jpg",
+      "width": 300,
+      "height": 400,
+      "bytes": 16476,
+      "thumb_width": 300,
+      "thumb_height": 400,
+      "source_group": "retail_catalog",
+      "role": "catalog_item",
+      "origin": {
+        "label": "Uniqlo · RM 129.90",
+        "detail": "Scraped product photo from Uniqlo Malaysia · Price: RM 129.90 · Source: https://www.uniqlo.com/my/en/products/E489227-000/00?colorDisplayCode=72 · Confirm usage rights before production use."
+      },
+      "source_path": "retail_catalog:dataset/uniqlo/tops/uniqlo_tops_008.jpg",
+      "original_sha256": "395e02713425a6c5b2060af3e6e09b96a7b3c2eca7080e31fbc2a376a1b13e82",
+      "display_name": "Uniqlo · Rayon Blouse (Women)",
+      "suggested": {
+        "category": "top",
+        "sleeve_length": "short_sleeve",
+        "gender": "female",
+        "note": "RM 129.90",
+        "by": "retail dataset import 2026-12-29"
+      },
+      "review": {
+        "status": "pending",
+        "category": "top",
+        "name": "Uniqlo · Rayon Blouse (Women)",
+        "rights_confirmed": false,
+        "sleeve_length": "short_sleeve",
+        "gender": "female"
+      },
+      "flags": [
+        "third_party_source_likely"
+      ]
+    },
+    {
+      "id": "a02cf207d8a1a7fb",
+      "image": "images/retail_catalog/a02cf207d8a1a7fb-uniqlo-tops-rayon-blouse-stripe-women.jpg",
+      "thumb": "thumbs/retail_catalog/a02cf207d8a1a7fb-uniqlo-tops-rayon-blouse-stripe-women.jpg",
+      "width": 300,
+      "height": 400,
+      "bytes": 15116,
+      "thumb_width": 300,
+      "thumb_height": 400,
+      "source_group": "retail_catalog",
+      "role": "catalog_item",
+      "origin": {
+        "label": "Uniqlo · RM 99.90",
+        "detail": "Scraped product photo from Uniqlo Malaysia · Price: RM 99.90 · Source: https://www.uniqlo.com/my/en/products/E487526-000/00?colorDisplayCode=63 · Confirm usage rights before production use."
+      },
+      "source_path": "retail_catalog:dataset/uniqlo/tops/uniqlo_tops_009.jpg",
+      "original_sha256": "c7c5d4f348f6455e991a87684571ca7dae4cefccb793da19a03abc17b0cd247c",
+      "display_name": "Uniqlo · Rayon Blouse | Stripe (Women)",
+      "suggested": {
+        "category": "top",
+        "sleeve_length": "short_sleeve",
+        "gender": "female",
+        "note": "RM 99.90",
+        "by": "retail dataset import 2026-12-29"
+      },
+      "review": {
+        "status": "pending",
+        "category": "top",
+        "name": "Uniqlo · Rayon Blouse | Stripe (Women)",
+        "rights_confirmed": false,
+        "sleeve_length": "short_sleeve",
+        "gender": "female"
+      },
+      "flags": [
+        "third_party_source_likely"
+      ]
+    },
+    {
+      "id": "28d8f9eea44404e3",
+      "image": "images/retail_catalog/28d8f9eea44404e3-uniqlo-tops-rayon-blouse-print-women.jpg",
+      "thumb": "thumbs/retail_catalog/28d8f9eea44404e3-uniqlo-tops-rayon-blouse-print-women.jpg",
+      "width": 300,
+      "height": 400,
+      "bytes": 17718,
+      "thumb_width": 300,
+      "thumb_height": 400,
+      "source_group": "retail_catalog",
+      "role": "catalog_item",
+      "origin": {
+        "label": "Uniqlo · RM 129.90",
+        "detail": "Scraped product photo from Uniqlo Malaysia · Price: RM 129.90 · Source: https://www.uniqlo.com/my/en/products/E495879-000/00?colorDisplayCode=01 · Confirm usage rights before production use."
+      },
+      "source_path": "retail_catalog:dataset/uniqlo/tops/uniqlo_tops_010.jpg",
+      "original_sha256": "7a838726f2a288f3a2c5a67d8a68a57d66d7eca5419ac8491f29e302fd67117c",
+      "display_name": "Uniqlo · Rayon Blouse | Print (Women)",
+      "suggested": {
+        "category": "top",
+        "sleeve_length": "short_sleeve",
+        "gender": "female",
+        "note": "RM 129.90",
+        "by": "retail dataset import 2026-12-29"
+      },
+      "review": {
+        "status": "pending",
+        "category": "top",
+        "name": "Uniqlo · Rayon Blouse | Print (Women)",
+        "rights_confirmed": false,
+        "sleeve_length": "short_sleeve",
+        "gender": "female"
+      },
+      "flags": [
+        "third_party_source_likely"
+      ]
+    },
+    {
+      "id": "13e1863329f9d6b9",
+      "image": "images/retail_catalog/13e1863329f9d6b9-uniqlo-tops-cotton-oversized-shirt-long-sleeve-s.jpg",
+      "thumb": "thumbs/retail_catalog/13e1863329f9d6b9-uniqlo-tops-cotton-oversized-shirt-long-sleeve-s.jpg",
+      "width": 300,
+      "height": 400,
+      "bytes": 16112,
+      "thumb_width": 300,
+      "thumb_height": 400,
+      "source_group": "retail_catalog",
+      "role": "catalog_item",
+      "origin": {
+        "label": "Uniqlo · RM 79.90",
+        "detail": "Scraped product photo from Uniqlo Malaysia · Price: RM 79.90 · Source: https://www.uniqlo.com/my/en/products/E489409-000/00?colorDisplayCode=11 · Confirm usage rights before production use."
+      },
+      "source_path": "retail_catalog:dataset/uniqlo/tops/uniqlo_tops_011.jpg",
+      "original_sha256": "d508d26a1e36276bce701eb895959afb79b92637824373a87cd4f114f2399da0",
+      "display_name": "Uniqlo · Cotton Oversized Shirt | Long Sleeve | Stripe (Women)",
+      "suggested": {
+        "category": "top",
+        "sleeve_length": "long_sleeve",
+        "gender": "female",
+        "note": "RM 79.90",
+        "by": "retail dataset import 2026-12-29"
+      },
+      "review": {
+        "status": "pending",
+        "category": "top",
+        "name": "Uniqlo · Cotton Oversized Shirt | Long Sleeve | Stripe (Women)",
+        "rights_confirmed": false,
+        "sleeve_length": "long_sleeve",
+        "gender": "female"
+      },
+      "flags": [
+        "third_party_source_likely"
+      ]
+    },
+    {
+      "id": "8fd35922a6221970",
+      "image": "images/retail_catalog/8fd35922a6221970-uniqlo-tops-cotton-blend-shirt-long-sleeve-women.jpg",
+      "thumb": "thumbs/retail_catalog/8fd35922a6221970-uniqlo-tops-cotton-blend-shirt-long-sleeve-women.jpg",
+      "width": 300,
+      "height": 400,
+      "bytes": 11749,
+      "thumb_width": 300,
+      "thumb_height": 400,
+      "source_group": "retail_catalog",
+      "role": "catalog_item",
+      "origin": {
+        "label": "Uniqlo · RM 129.90",
+        "detail": "Scraped product photo from Uniqlo Malaysia · Price: RM 129.90 · Source: https://www.uniqlo.com/my/en/products/E491293-000/00?colorDisplayCode=00 · Confirm usage rights before production use."
+      },
+      "source_path": "retail_catalog:dataset/uniqlo/tops/uniqlo_tops_012.jpg",
+      "original_sha256": "224a26550d11a7cf9671163845700994f07ec19621e0481a0367c9e36fd9d2c5",
+      "display_name": "Uniqlo · Cotton Blend Shirt | Long Sleeve (Women)",
+      "suggested": {
+        "category": "top",
+        "sleeve_length": "long_sleeve",
+        "gender": "female",
+        "note": "RM 129.90",
+        "by": "retail dataset import 2026-12-29"
+      },
+      "review": {
+        "status": "pending",
+        "category": "top",
+        "name": "Uniqlo · Cotton Blend Shirt | Long Sleeve (Women)",
+        "rights_confirmed": false,
+        "sleeve_length": "long_sleeve",
+        "gender": "female"
+      },
+      "flags": [
+        "third_party_source_likely"
+      ]
+    },
+    {
+      "id": "e40042d928cd8485",
+      "image": "images/retail_catalog/e40042d928cd8485-uniqlo-tops-airism-cotton-oversized-crew-neck-t-.jpg",
+      "thumb": "thumbs/retail_catalog/e40042d928cd8485-uniqlo-tops-airism-cotton-oversized-crew-neck-t-.jpg",
+      "width": 300,
+      "height": 400,
+      "bytes": 12674,
+      "thumb_width": 300,
+      "thumb_height": 400,
+      "source_group": "retail_catalog",
+      "role": "catalog_item",
+      "origin": {
+        "label": "Uniqlo · RM 59.90",
+        "detail": "Scraped product photo from Uniqlo Malaysia · Price: RM 59.90 · Source: https://www.uniqlo.com/my/en/products/E465185-000/00?colorDisplayCode=09 · Confirm usage rights before production use."
+      },
+      "source_path": "retail_catalog:dataset/uniqlo/tops/uniqlo_tops_013.jpg",
+      "original_sha256": "2a30c92e1860476df9a59ae51bb4b95b68690492b3488f0a3091120dd7d2f54f",
+      "display_name": "Uniqlo · AIRism Cotton Oversized Crew Neck T-Shirt | Half Sleeve (Men)",
+      "suggested": {
+        "category": "top",
+        "sleeve_length": "short_sleeve",
+        "gender": "male",
+        "note": "RM 59.90",
+        "by": "retail dataset import 2026-12-29"
+      },
+      "review": {
+        "status": "pending",
+        "category": "top",
+        "name": "Uniqlo · AIRism Cotton Oversized Crew Neck T-Shirt | Half Sleeve (Men)",
+        "rights_confirmed": false,
+        "sleeve_length": "short_sleeve",
+        "gender": "male"
+      },
+      "flags": [
+        "third_party_source_likely"
+      ]
+    },
+    {
+      "id": "9e10ad210fe7cd62",
+      "image": "images/retail_catalog/9e10ad210fe7cd62-uniqlo-tops-airism-cotton-oversized-crew-neck-st.jpg",
+      "thumb": "thumbs/retail_catalog/9e10ad210fe7cd62-uniqlo-tops-airism-cotton-oversized-crew-neck-st.jpg",
+      "width": 300,
+      "height": 400,
+      "bytes": 19268,
+      "thumb_width": 300,
+      "thumb_height": 400,
+      "source_group": "retail_catalog",
+      "role": "catalog_item",
+      "origin": {
+        "label": "Uniqlo · RM 59.90",
+        "detail": "Scraped product photo from Uniqlo Malaysia · Price: RM 59.90 · Source: https://www.uniqlo.com/my/en/products/E484508-000/00?colorDisplayCode=69 · Confirm usage rights before production use."
+      },
+      "source_path": "retail_catalog:dataset/uniqlo/tops/uniqlo_tops_014.jpg",
+      "original_sha256": "9fe5b300ca52d70653c5080703c3caf9fe138fcb8e602cb82be677c1163f4f21",
+      "display_name": "Uniqlo · AIRism Cotton Oversized Crew Neck Striped T-Shirt | Half Sleeve (Men)",
+      "suggested": {
+        "category": "top",
+        "sleeve_length": "short_sleeve",
+        "gender": "male",
+        "note": "RM 59.90",
+        "by": "retail dataset import 2026-12-29"
+      },
+      "review": {
+        "status": "pending",
+        "category": "top",
+        "name": "Uniqlo · AIRism Cotton Oversized Crew Neck Striped T-Shirt | Half Sleeve (Men)",
+        "rights_confirmed": false,
+        "sleeve_length": "short_sleeve",
+        "gender": "male"
+      },
+      "flags": [
+        "third_party_source_likely"
+      ]
+    },
+    {
+      "id": "dda2f992e362b12c",
+      "image": "images/retail_catalog/dda2f992e362b12c-uniqlo-tops-dry-waffle-henley-neck-t-shirt-men.jpg",
+      "thumb": "thumbs/retail_catalog/dda2f992e362b12c-uniqlo-tops-dry-waffle-henley-neck-t-shirt-men.jpg",
+      "width": 300,
+      "height": 400,
+      "bytes": 12601,
+      "thumb_width": 300,
+      "thumb_height": 400,
+      "source_group": "retail_catalog",
+      "role": "catalog_item",
+      "origin": {
+        "label": "Uniqlo · RM 59.90",
+        "detail": "Scraped product photo from Uniqlo Malaysia · Price: RM 59.90 · Source: https://www.uniqlo.com/my/en/products/E475361-000/00?colorDisplayCode=00 · Confirm usage rights before production use."
+      },
+      "source_path": "retail_catalog:dataset/uniqlo/tops/uniqlo_tops_015.jpg",
+      "original_sha256": "c7afdee8e95dec72151ea87b4e2a039b17b1e153d1dafddccef2e7893b6aa815",
+      "display_name": "Uniqlo · Dry Waffle Henley Neck T-Shirt (Men)",
+      "suggested": {
+        "category": "top",
+        "sleeve_length": "short_sleeve",
+        "gender": "male",
+        "note": "RM 59.90",
+        "by": "retail dataset import 2026-12-29"
+      },
+      "review": {
+        "status": "pending",
+        "category": "top",
+        "name": "Uniqlo · Dry Waffle Henley Neck T-Shirt (Men)",
+        "rights_confirmed": false,
+        "sleeve_length": "short_sleeve",
+        "gender": "male"
+      },
+      "flags": [
+        "third_party_source_likely"
+      ]
+    },
+    {
+      "id": "5b2d73b33098f73a",
+      "image": "images/retail_catalog/5b2d73b33098f73a-uniqlo-tops-airism-cotton-crew-neck-t-shirt-shor.jpg",
+      "thumb": "thumbs/retail_catalog/5b2d73b33098f73a-uniqlo-tops-airism-cotton-crew-neck-t-shirt-shor.jpg",
+      "width": 300,
+      "height": 400,
+      "bytes": 6151,
+      "thumb_width": 300,
+      "thumb_height": 400,
+      "source_group": "retail_catalog",
+      "role": "catalog_item",
+      "origin": {
+        "label": "Uniqlo · RM 49.90",
+        "detail": "Scraped product photo from Uniqlo Malaysia · Price: RM 49.90 · Source: https://www.uniqlo.com/my/en/products/E482522-000/00?colorDisplayCode=56 · Confirm usage rights before production use."
+      },
+      "source_path": "retail_catalog:dataset/uniqlo/tops/uniqlo_tops_016.jpg",
+      "original_sha256": "36bd8b43638543c7ba69d622fc75de3f634b18295a52d5903b0f8d5206044e6e",
+      "display_name": "Uniqlo · AIRism Cotton Crew Neck T-Shirt | Short Sleeve (Men)",
+      "suggested": {
+        "category": "top",
+        "sleeve_length": "short_sleeve",
+        "gender": "male",
+        "note": "RM 49.90",
+        "by": "retail dataset import 2026-12-29"
+      },
+      "review": {
+        "status": "pending",
+        "category": "top",
+        "name": "Uniqlo · AIRism Cotton Crew Neck T-Shirt | Short Sleeve (Men)",
+        "rights_confirmed": false,
+        "sleeve_length": "short_sleeve",
+        "gender": "male"
+      },
+      "flags": [
+        "third_party_source_likely"
+      ]
+    },
+    {
+      "id": "0780d1906ecb7dcf",
+      "image": "images/retail_catalog/0780d1906ecb7dcf-uniqlo-tops-airism-cotton-oversized-crew-neck-t-.jpg",
+      "thumb": "thumbs/retail_catalog/0780d1906ecb7dcf-uniqlo-tops-airism-cotton-oversized-crew-neck-t-.jpg",
+      "width": 300,
+      "height": 400,
+      "bytes": 7551,
+      "thumb_width": 300,
+      "thumb_height": 400,
+      "source_group": "retail_catalog",
+      "role": "catalog_item",
+      "origin": {
+        "label": "Uniqlo · RM 49.90",
+        "detail": "Scraped product photo from Uniqlo Malaysia · Price: RM 49.90 · Source: https://www.uniqlo.com/my/en/products/E493232-000/00?colorDisplayCode=65 · Confirm usage rights before production use."
+      },
+      "source_path": "retail_catalog:dataset/uniqlo/tops/uniqlo_tops_017.jpg",
+      "original_sha256": "203e1e4323c1f842d43b33988f45594132707d492a5f2d4b89b73b3e49c4d896",
+      "display_name": "Uniqlo · AIRism Cotton Oversized Crew Neck T-Shirt (Men)",
+      "suggested": {
+        "category": "top",
+        "sleeve_length": "short_sleeve",
+        "gender": "male",
+        "note": "RM 49.90",
+        "by": "retail dataset import 2026-12-29"
+      },
+      "review": {
+        "status": "pending",
+        "category": "top",
+        "name": "Uniqlo · AIRism Cotton Oversized Crew Neck T-Shirt (Men)",
+        "rights_confirmed": false,
+        "sleeve_length": "short_sleeve",
+        "gender": "male"
+      },
+      "flags": [
+        "third_party_source_likely"
+      ]
+    },
+    {
+      "id": "f8e9207c9401bd05",
+      "image": "images/retail_catalog/f8e9207c9401bd05-uniqlo-tops-boxy-cropped-t-shirt-men.jpg",
+      "thumb": "thumbs/retail_catalog/f8e9207c9401bd05-uniqlo-tops-boxy-cropped-t-shirt-men.jpg",
+      "width": 300,
+      "height": 400,
+      "bytes": 14097,
+      "thumb_width": 300,
+      "thumb_height": 400,
+      "source_group": "retail_catalog",
+      "role": "catalog_item",
+      "origin": {
+        "label": "Uniqlo · RM 29.90",
+        "detail": "Scraped product photo from Uniqlo Malaysia · Price: RM 29.90 · Source: https://www.uniqlo.com/my/en/products/E487962-000/00?colorDisplayCode=38 · Confirm usage rights before production use."
+      },
+      "source_path": "retail_catalog:dataset/uniqlo/tops/uniqlo_tops_018.jpg",
+      "original_sha256": "3446226326b431d57388e847478a947a94ae5523026ea50279dbbe1c16d78314",
+      "display_name": "Uniqlo · Boxy Cropped T-Shirt (Men)",
+      "suggested": {
+        "category": "top",
+        "sleeve_length": "short_sleeve",
+        "gender": "male",
+        "note": "RM 29.90",
+        "by": "retail dataset import 2026-12-29"
+      },
+      "review": {
+        "status": "pending",
+        "category": "top",
+        "name": "Uniqlo · Boxy Cropped T-Shirt (Men)",
+        "rights_confirmed": false,
+        "sleeve_length": "short_sleeve",
+        "gender": "male"
+      },
+      "flags": [
+        "third_party_source_likely"
+      ]
+    },
+    {
+      "id": "e36fbcf001b03a3a",
+      "image": "images/retail_catalog/e36fbcf001b03a3a-uniqlo-tops-ribbed-t-shirt-men.jpg",
+      "thumb": "thumbs/retail_catalog/e36fbcf001b03a3a-uniqlo-tops-ribbed-t-shirt-men.jpg",
+      "width": 300,
+      "height": 400,
+      "bytes": 19438,
+      "thumb_width": 300,
+      "thumb_height": 400,
+      "source_group": "retail_catalog",
+      "role": "catalog_item",
+      "origin": {
+        "label": "Uniqlo · RM 59.90",
+        "detail": "Scraped product photo from Uniqlo Malaysia · Price: RM 59.90 · Source: https://www.uniqlo.com/my/en/products/E491167-000/00?colorDisplayCode=08 · Confirm usage rights before production use."
+      },
+      "source_path": "retail_catalog:dataset/uniqlo/tops/uniqlo_tops_019.jpg",
+      "original_sha256": "009f4f1f09cd2eb4d6c4e510ea65e5d0e96e0c78a7ba81fab8c986b0065cf24e",
+      "display_name": "Uniqlo · Ribbed T-Shirt (Men)",
+      "suggested": {
+        "category": "top",
+        "sleeve_length": "short_sleeve",
+        "gender": "male",
+        "note": "RM 59.90",
+        "by": "retail dataset import 2026-12-29"
+      },
+      "review": {
+        "status": "pending",
+        "category": "top",
+        "name": "Uniqlo · Ribbed T-Shirt (Men)",
+        "rights_confirmed": false,
+        "sleeve_length": "short_sleeve",
+        "gender": "male"
+      },
+      "flags": [
+        "third_party_source_likely"
+      ]
+    },
+    {
+      "id": "7b4bcb23ed3bc0bf",
+      "image": "images/retail_catalog/7b4bcb23ed3bc0bf-uniqlo-tops-supima-cotton-crew-neck-t-shirt-shor.jpg",
+      "thumb": "thumbs/retail_catalog/7b4bcb23ed3bc0bf-uniqlo-tops-supima-cotton-crew-neck-t-shirt-shor.jpg",
+      "width": 300,
+      "height": 400,
+      "bytes": 12853,
+      "thumb_width": 300,
+      "thumb_height": 400,
+      "source_group": "retail_catalog",
+      "role": "catalog_item",
+      "origin": {
+        "label": "Uniqlo · RM 59.90",
+        "detail": "Scraped product photo from Uniqlo Malaysia · Price: RM 59.90 · Source: https://www.uniqlo.com/my/en/products/E455365-000/00?colorDisplayCode=10 · Confirm usage rights before production use."
+      },
+      "source_path": "retail_catalog:dataset/uniqlo/tops/uniqlo_tops_020.jpg",
+      "original_sha256": "61ff3182129e8c654edeb8c3097c1680dc8e2198a7901270baa79569683a3e00",
+      "display_name": "Uniqlo · SUPIMA Cotton Crew Neck T-shirt | Short Sleeve (Men)",
+      "suggested": {
+        "category": "top",
+        "sleeve_length": "short_sleeve",
+        "gender": "male",
+        "note": "RM 59.90",
+        "by": "retail dataset import 2026-12-29"
+      },
+      "review": {
+        "status": "pending",
+        "category": "top",
+        "name": "Uniqlo · SUPIMA Cotton Crew Neck T-shirt | Short Sleeve (Men)",
+        "rights_confirmed": false,
+        "sleeve_length": "short_sleeve",
+        "gender": "male"
+      },
+      "flags": [
+        "third_party_source_likely"
+      ]
+    },
+    {
+      "id": "353582d1bf3eb49e",
+      "image": "images/retail_catalog/353582d1bf3eb49e-uniqlo-tops-dry-colour-crew-neck-t-shirt-short-s.jpg",
+      "thumb": "thumbs/retail_catalog/353582d1bf3eb49e-uniqlo-tops-dry-colour-crew-neck-t-shirt-short-s.jpg",
+      "width": 300,
+      "height": 400,
+      "bytes": 14599,
+      "thumb_width": 300,
+      "thumb_height": 400,
+      "source_group": "retail_catalog",
+      "role": "catalog_item",
+      "origin": {
+        "label": "Uniqlo · RM 24.90",
+        "detail": "Scraped product photo from Uniqlo Malaysia · Price: RM 24.90 · Source: https://www.uniqlo.com/my/en/products/E465187-000/00?colorDisplayCode=16 · Confirm usage rights before production use."
+      },
+      "source_path": "retail_catalog:dataset/uniqlo/tops/uniqlo_tops_021.jpg",
+      "original_sha256": "561973fa3978a69ec3e5cbc236de740f33fdd13d0cabd28133e6b2f927e441b5",
+      "display_name": "Uniqlo · Dry Colour Crew Neck T-shirt | Short Sleeve (Men)",
+      "suggested": {
+        "category": "top",
+        "sleeve_length": "short_sleeve",
+        "gender": "male",
+        "note": "RM 24.90",
+        "by": "retail dataset import 2026-12-29"
+      },
+      "review": {
+        "status": "pending",
+        "category": "top",
+        "name": "Uniqlo · Dry Colour Crew Neck T-shirt | Short Sleeve (Men)",
+        "rights_confirmed": false,
+        "sleeve_length": "short_sleeve",
+        "gender": "male"
+      },
+      "flags": [
+        "third_party_source_likely"
+      ]
+    },
+    {
+      "id": "a0bf55b6dc575959",
+      "image": "images/retail_catalog/a0bf55b6dc575959-uniqlo-tops-crew-neck-t-shirt-short-sleeve-men.jpg",
+      "thumb": "thumbs/retail_catalog/a0bf55b6dc575959-uniqlo-tops-crew-neck-t-shirt-short-sleeve-men.jpg",
+      "width": 300,
+      "height": 400,
+      "bytes": 14585,
+      "thumb_width": 300,
+      "thumb_height": 400,
+      "source_group": "retail_catalog",
+      "role": "catalog_item",
+      "origin": {
+        "label": "Uniqlo · RM 49.90",
+        "detail": "Scraped product photo from Uniqlo Malaysia · Price: RM 49.90 · Source: https://www.uniqlo.com/my/en/products/E422992-000/00?colorDisplayCode=17 · Confirm usage rights before production use."
+      },
+      "source_path": "retail_catalog:dataset/uniqlo/tops/uniqlo_tops_022.jpg",
+      "original_sha256": "13331e02f356633006128e125778dcb8477ccb53598215f9d4fb139a89113651",
+      "display_name": "Uniqlo · Crew Neck T-shirt | Short Sleeve (Men)",
+      "suggested": {
+        "category": "top",
+        "sleeve_length": "short_sleeve",
+        "gender": "male",
+        "note": "RM 49.90",
+        "by": "retail dataset import 2026-12-29"
+      },
+      "review": {
+        "status": "pending",
+        "category": "top",
+        "name": "Uniqlo · Crew Neck T-shirt | Short Sleeve (Men)",
+        "rights_confirmed": false,
+        "sleeve_length": "short_sleeve",
+        "gender": "male"
+      },
+      "flags": [
+        "third_party_source_likely"
+      ]
+    },
+    {
+      "id": "3dee6fa797fd691b",
+      "image": "images/retail_catalog/3dee6fa797fd691b-uniqlo-tops-dry-ex-t-shirt-men.jpg",
+      "thumb": "thumbs/retail_catalog/3dee6fa797fd691b-uniqlo-tops-dry-ex-t-shirt-men.jpg",
+      "width": 300,
+      "height": 400,
+      "bytes": 16722,
+      "thumb_width": 300,
+      "thumb_height": 400,
+      "source_group": "retail_catalog",
+      "role": "catalog_item",
+      "origin": {
+        "label": "Uniqlo · RM 59.90",
+        "detail": "Scraped product photo from Uniqlo Malaysia · Price: RM 59.90 · Source: https://www.uniqlo.com/my/en/products/E482299-000/00?colorDisplayCode=24 · Confirm usage rights before production use."
+      },
+      "source_path": "retail_catalog:dataset/uniqlo/tops/uniqlo_tops_023.jpg",
+      "original_sha256": "8485dd1faef9f365bdc17f9d6f98dab3d82b1317a33ff5b70586953fb781e2ea",
+      "display_name": "Uniqlo · DRY-EX T-Shirt (Men)",
+      "suggested": {
+        "category": "top",
+        "sleeve_length": "short_sleeve",
+        "gender": "male",
+        "note": "RM 59.90",
+        "by": "retail dataset import 2026-12-29"
+      },
+      "review": {
+        "status": "pending",
+        "category": "top",
+        "name": "Uniqlo · DRY-EX T-Shirt (Men)",
+        "rights_confirmed": false,
+        "sleeve_length": "short_sleeve",
+        "gender": "male"
+      },
+      "flags": [
+        "third_party_source_likely"
+      ]
+    },
+    {
+      "id": "8ea23da978719589",
+      "image": "images/retail_catalog/8ea23da978719589-uniqlo-tops-dry-ex-t-shirt-relaxed-fit-men.jpg",
+      "thumb": "thumbs/retail_catalog/8ea23da978719589-uniqlo-tops-dry-ex-t-shirt-relaxed-fit-men.jpg",
+      "width": 300,
+      "height": 400,
+      "bytes": 12492,
+      "thumb_width": 300,
+      "thumb_height": 400,
+      "source_group": "retail_catalog",
+      "role": "catalog_item",
+      "origin": {
+        "label": "Uniqlo · RM 49.90",
+        "detail": "Scraped product photo from Uniqlo Malaysia · Price: RM 49.90 · Source: https://www.uniqlo.com/my/en/products/E467145-000/01?colorDisplayCode=00 · Confirm usage rights before production use."
+      },
+      "source_path": "retail_catalog:dataset/uniqlo/tops/uniqlo_tops_024.jpg",
+      "original_sha256": "922c2839ae385a66e22f69bdda10bd455d8e9d27fc7743790e7ed8332be7b9dc",
+      "display_name": "Uniqlo · DRY-EX T-shirt | Relaxed Fit (Men)",
+      "suggested": {
+        "category": "top",
+        "sleeve_length": "short_sleeve",
+        "gender": "male",
+        "note": "RM 49.90",
+        "by": "retail dataset import 2026-12-29"
+      },
+      "review": {
+        "status": "pending",
+        "category": "top",
+        "name": "Uniqlo · DRY-EX T-shirt | Relaxed Fit (Men)",
+        "rights_confirmed": false,
+        "sleeve_length": "short_sleeve",
+        "gender": "male"
+      },
+      "flags": [
+        "third_party_source_likely"
+      ]
+    },
+    {
       "id": "1db7556914ff7431",
       "image": "images/edited_clothing/1db7556914ff-ChatGPT-Image-Nov-9-2026-12_33_39-PM-2.jpg",
       "thumb": "thumbs/edited_clothing/1db7556914ff-ChatGPT-Image-Nov-9-2026-12_33_39-PM-2.jpg",
@@ -8326,73 +12951,6 @@
       ]
     },
     {
-      "id": "8319520fd799f608",
-      "image": "images/fashion_catalog/8319520fd799f608-green-nyonya-beaded-heeled-mules.jpg",
-      "thumb": "thumbs/fashion_catalog/8319520fd799f608-green-nyonya-beaded-heeled-mules.jpg",
-      "width": 570,
-      "height": 760,
-      "bytes": 75737,
-      "thumb_width": 360,
-      "thumb_height": 480,
-      "source_group": "fashion_catalog",
-      "role": "catalog_item",
-      "origin": {
-        "label": "Fashion catalog",
-        "detail": "Product photo from the 2026-11 fashion catalog, likely from third-party shops. Classified by an image review; confirm usage rights before production use."
-      },
-      "source_path": "Outfits 2/68fa441f1ac55e5bccc8577b9252d9d9.jpg",
-      "original_sha256": "1e60091c6e93734448873985b034a37784631ef52c43657cad826cb206c11bff",
-      "display_name": "Green Nyonya Beaded Heeled Mules",
-      "details": {
-        "garment_type": "beaded_mules",
-        "item_kind": "single_item",
-        "occasions": [
-          {
-            "code": "hari_raya",
-            "condition": null
-          },
-          {
-            "code": "wedding",
-            "condition": null
-          },
-          {
-            "code": "formal_event",
-            "condition": null
-          }
-        ],
-        "themes": [
-          "traditional",
-          "elegant"
-        ],
-        "visual_evidence": [
-          "open-toe slip-on mules",
-          "low block heel",
-          "dark green",
-          "upper with beaded red rose and green leaf pattern"
-        ],
-        "review_status": "classified",
-        "review_note": null
-      },
-      "suggested": {
-        "category": "shoes",
-        "sleeve_length": null,
-        "gender": "female",
-        "note": null,
-        "by": "image review 2026-11-12 (unconfirmed)"
-      },
-      "review": {
-        "status": "pending",
-        "category": null,
-        "name": null,
-        "rights_confirmed": false,
-        "sleeve_length": null,
-        "gender": null
-      },
-      "flags": [
-        "third_party_source_likely"
-      ]
-    },
-    {
       "id": "edd3113335f1d37b",
       "image": "images/fashion_catalog/edd3113335f1d37b-pink-brocade-mini-qipao.jpg",
       "thumb": "thumbs/fashion_catalog/edd3113335f1d37b-pink-brocade-mini-qipao.jpg",
@@ -10268,10 +14826,10 @@
       "id": "4b6d74d17453bd33",
       "image": "images/fashion_catalog/4b6d74d17453bd33-maroon-baju-kurung.jpg",
       "thumb": "thumbs/fashion_catalog/4b6d74d17453bd33-maroon-baju-kurung.jpg",
-      "width": 346,
-      "height": 500,
-      "bytes": 12235,
-      "thumb_width": 332,
+      "width": 864,
+      "height": 1152,
+      "bytes": 49912,
+      "thumb_width": 360,
       "thumb_height": 480,
       "source_group": "fashion_catalog",
       "role": "catalog_item",
@@ -10280,7 +14838,7 @@
         "detail": "Product photo from the 2026-11 fashion catalog, likely from third-party shops. Classified by an image review; confirm usage rights before production use."
       },
       "source_path": "Outfits 2/c3f0c1a02e9dfe6c59147037dd2e8738.jpg",
-      "original_sha256": "4509237ccd38cd04331dc7cbcebe3b1caa9af302cba2d283735c6b1baee66738",
+      "original_sha256": "6b3c6712f44c73a39fc84488e11da0d8f8f5b7ea367a5f0719954beaa309b224",
       "display_name": "Maroon Baju Kurung",
       "details": {
         "garment_type": "baju_kurung",
@@ -12984,6 +17542,13 @@
       "catalog_schema": "fitsync-catalog/2",
       "imported_on": "2026-11-12",
       "items": 172
+    },
+    {
+      "source_group": "retail_catalog",
+      "source_archive": "dataset/catalog_metadata.json",
+      "catalog_schema": "product-dataset/1",
+      "imported_on": "2026-12-29",
+      "items": 125
     }
   ]
 }

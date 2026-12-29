@@ -228,15 +228,33 @@ class CatalogItemRecord:
 
 
 SUPABASE_CACHE_TTL_S = 60.0
+REMOTE_CATALOG_CACHE_TTL_S = 300.0
+REMOTE_CATALOG_MIN_REFRESH_S = 10.0
+
+
+def _remote_catalog_sync_enabled() -> bool:
+    """Enable live sync of `{PUBLIC_ASSET_BASE}/demo-catalog/catalog.json` in production.
+
+    Disabled by default under `FITSYNC_FORCE_LIGHTWEIGHT_AI=1` (unit tests) unless
+    explicitly enabled via `FITSYNC_REMOTE_CATALOG_SYNC=1`.
+    """
+    explicit = os.getenv("FITSYNC_REMOTE_CATALOG_SYNC", "").strip().lower()
+    if explicit in ("1", "true", "yes", "on"):
+        return True
+    if explicit in ("0", "false", "no", "off"):
+        return False
+    return os.getenv("FITSYNC_FORCE_LIGHTWEIGHT_AI", "").strip() != "1"
 
 
 class CatalogStore:
-    """Thread-safe catalog store supporting Supabase `catalog_items`, in-memory overrides, and local demo JSON."""
+    """Thread-safe catalog store supporting Supabase `catalog_items`, live site JSON sync, and local demo JSON."""
 
     def __init__(self) -> None:
         self._lock = threading.RLock()
         self._override_items: dict[str, CatalogItemRecord] | None = None
         self._local_json_cache: list[CatalogItemRecord] | None = None
+        self._remote_json_cache: tuple[float, list[CatalogItemRecord]] | None = None
+        self._last_remote_attempt_ts: float = 0.0
         self._change_listeners: list[Any] = []
         # Short-lived copy of the Supabase result, so one request touching many trends
         # (Trend Radar, chat) reads the table once instead of once per keyword.
@@ -270,6 +288,9 @@ class CatalogStore:
     def reset(self) -> None:
         with self._lock:
             self._override_items = None
+            self._local_json_cache = None
+            self._remote_json_cache = None
+            self._last_remote_attempt_ts = 0.0
         self._notify_changed()
 
     def _load_supabase_items(self) -> list[CatalogItemRecord] | None:
@@ -321,11 +342,7 @@ class CatalogStore:
         except Exception:
             return None
 
-    def _load_local_demo_json(self) -> list[CatalogItemRecord]:
-        if self._local_json_cache is not None:
-            return list(self._local_json_cache)
-
-        items: list[CatalogItemRecord] = []
+    def _load_meta_by_id(self) -> dict[str, dict[str, Any]]:
         meta_by_id: dict[str, dict[str, Any]] = {}
         en_path = _REPO_ROOT / "catalog-review" / "fitsync-catalog.en.json"
         if en_path.exists():
@@ -335,57 +352,107 @@ class CatalogStore:
                         meta_by_id[str(row["id"])] = row
             except Exception:
                 pass
+        return meta_by_id
 
+    def _parse_demo_catalog_payload(
+        self,
+        payload: dict[str, Any],
+        meta_by_id: dict[str, dict[str, Any]],
+    ) -> list[CatalogItemRecord]:
+        items: list[CatalogItemRecord] = []
+        for row in payload.get("items", []):
+            raw_id = str(row.get("id") or "")
+            if not raw_id:
+                continue
+            review = row.get("review") or {}
+            is_active = review.get("status") != "rejected"
+            meta = meta_by_id.get(raw_id, {})
+            cat = str(
+                meta.get("category")
+                or review.get("category")
+                or (row.get("suggested") or {}).get("category")
+                or "top"
+            ).lower()
+            if cat not in ("top", "bottom", "dress", "outerwear", "shoes", "accessory"):
+                continue
+            name = str(
+                meta.get("display_name")
+                or review.get("name")
+                or row.get("display_name")
+                or f"{cat.title()} {raw_id[:6]}"
+            )
+            subtype = meta.get("garment_type")
+            visual_ev = " ".join(meta.get("visual_evidence") or [])
+            hex_c = _guess_hex(f"{name} {visual_ev}")
+            img_rel = row.get("image") or ""
+            thumb_rel = row.get("thumb") or img_rel
+            formality = meta.get("formality")
+            if not isinstance(formality, int):
+                formality = infer_formality(name, cat, subtype)
+            items.append(
+                CatalogItemRecord(
+                    id=f"{DEMO_ITEM_PREFIX}{raw_id}",
+                    name_en=name,
+                    name_ms=name,
+                    category=cat,
+                    subtype=str(subtype) if subtype else None,
+                    color_hex=hex_c,
+                    color_name=infer_color_name(hex_c),
+                    formality=formality,
+                    image_path=f"/demo-catalog/{img_rel}" if img_rel else "",
+                    thumb_path=f"/demo-catalog/{thumb_rel}" if thumb_rel else "",
+                    source=str(row.get("source_group") or "demo_catalog"),
+                    licence="demo_review",
+                    fashn_category=map_to_fashn_category(cat, subtype, name),
+                    is_active=is_active,
+                )
+            )
+        return items
+
+    def _load_local_demo_json(self) -> list[CatalogItemRecord]:
+        if self._local_json_cache is not None:
+            return list(self._local_json_cache)
+
+        items: list[CatalogItemRecord] = []
+        meta_by_id = self._load_meta_by_id()
         cat_path = _REPO_ROOT / "public" / "demo-catalog" / "catalog.json"
         if cat_path.exists():
             try:
-                for row in json.loads(cat_path.read_text(encoding="utf-8")).get("items", []):
-                    raw_id = str(row.get("id") or "")
-                    if not raw_id:
-                        continue
-                    review = row.get("review") or {}
-                    is_active = review.get("status") != "rejected"
-                    meta = meta_by_id.get(raw_id, {})
-                    cat = str(
-                        meta.get("category")
-                        or review.get("category")
-                        or (row.get("suggested") or {}).get("category")
-                        or "top"
-                    ).lower()
-                    if cat not in ("top", "bottom", "dress", "outerwear", "shoes", "accessory"):
-                        continue
-                    name = str(meta.get("display_name") or review.get("name") or f"{cat.title()} {raw_id[:6]}")
-                    subtype = meta.get("garment_type")
-                    visual_ev = " ".join(meta.get("visual_evidence") or [])
-                    hex_c = _guess_hex(f"{name} {visual_ev}")
-                    img_rel = row.get("image") or ""
-                    thumb_rel = row.get("thumb") or img_rel
-                    formality = meta.get("formality")
-                    if not isinstance(formality, int):
-                        formality = infer_formality(name, cat, subtype)
-                    items.append(
-                        CatalogItemRecord(
-                            id=f"{DEMO_ITEM_PREFIX}{raw_id}",
-                            name_en=name,
-                            name_ms=name,
-                            category=cat,
-                            subtype=str(subtype) if subtype else None,
-                            color_hex=hex_c,
-                            color_name=infer_color_name(hex_c),
-                            formality=formality,
-                            image_path=f"/demo-catalog/{img_rel}" if img_rel else "",
-                            thumb_path=f"/demo-catalog/{thumb_rel}" if thumb_rel else "",
-                            source=str(row.get("source_group") or "demo_catalog"),
-                            licence="demo_review",
-                            fashn_category=map_to_fashn_category(cat, subtype, name),
-                            is_active=is_active,
-                        )
-                    )
+                payload = json.loads(cat_path.read_text(encoding="utf-8"))
+                items = self._parse_demo_catalog_payload(payload, meta_by_id)
             except Exception:
                 pass
 
         self._local_json_cache = items
         return list(items)
+
+    def _load_remote_demo_json(self, force: bool = False) -> list[CatalogItemRecord] | None:
+        """Fetch live `{PUBLIC_ASSET_BASE}/demo-catalog/catalog.json` so Cloud Run stays synced with Netlify."""
+        if not _remote_catalog_sync_enabled() or not PUBLIC_ASSET_BASE:
+            return None
+
+        now = time.monotonic()
+        cached = self._remote_json_cache
+        if not force and cached is not None and now - cached[0] < REMOTE_CATALOG_CACHE_TTL_S:
+            return list(cached[1])
+        if now - self._last_remote_attempt_ts < REMOTE_CATALOG_MIN_REFRESH_S:
+            return list(cached[1]) if cached is not None else None
+
+        self._last_remote_attempt_ts = now
+        try:
+            resp = requests.get(f"{PUBLIC_ASSET_BASE}/demo-catalog/catalog.json", timeout=5)
+            if resp.status_code != 200:
+                return list(cached[1]) if cached is not None else None
+            payload = resp.json()
+            if not isinstance(payload, dict) or not isinstance(payload.get("items"), list):
+                return list(cached[1]) if cached is not None else None
+            items = self._parse_demo_catalog_payload(payload, self._load_meta_by_id())
+            if not items:
+                return list(cached[1]) if cached is not None else None
+            self._remote_json_cache = (time.monotonic(), items)
+            return list(items)
+        except Exception:
+            return list(cached[1]) if cached is not None else None
 
     def list_all_items(self) -> list[CatalogItemRecord]:
         with self._lock:
@@ -399,6 +466,9 @@ class CatalogStore:
             self._supabase_cache = (time.monotonic(), supa)
         if supa is not None:
             return supa
+        remote = self._load_remote_demo_json()
+        if remote is not None:
+            return remote
         return self._load_local_demo_json()
 
     def list_active_items(self) -> list[CatalogItemRecord]:
@@ -408,6 +478,13 @@ class CatalogStore:
         for it in self.list_all_items():
             if it.id == item_id:
                 return it if it.is_active else None
+        # If a newly published Netlify demo-catalog item missed the 5-minute cache, refresh once (rate-limited).
+        if self._override_items is None and item_id.startswith(DEMO_ITEM_PREFIX):
+            refreshed = self._load_remote_demo_json(force=True)
+            if refreshed is not None:
+                for it in refreshed:
+                    if it.id == item_id:
+                        return it if it.is_active else None
         return None
 
     def load_item_image_bytes(self, item: CatalogItemRecord) -> bytes | None:
