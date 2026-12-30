@@ -18,6 +18,8 @@ from datetime import date
 
 from PIL import Image, ImageOps
 
+from apply_catalog_colors import apply_colors, load_colors
+
 GROUP = "fashion_catalog"
 WEB_MAX_SIDE = 1600
 THUMB_MAX_SIDE = 480
@@ -141,6 +143,7 @@ def main():
     demo["imports"].append({"source_group": GROUP, "source_archive": source["source_archive"],
                             "catalog_schema": source["schema"], "imported_on": date.today().isoformat(),
                             "items": added})
+    apply_colors(demo, load_colors())
     json.dump(demo, open(cat_path, "w", encoding="utf-8"), indent=2, ensure_ascii=False)
     print(f"added {added} items from {source['source_archive']}; catalog now has {len(demo['items'])} items")
 

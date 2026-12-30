@@ -117,7 +117,8 @@
         "name": "Dr. Cardin Men Formal Penny Loafer Slip-On Shoes QRU-6876",
         "rights_confirmed": false,
         "sleeve_length": null,
-        "gender": "male"
+        "gender": "male",
+        "color": "#6c3a2b"
       },
       "flags": [
         "third_party_source_likely"
@@ -413,7 +414,8 @@
         "name": "Dr. Cardin Men Lightweight Slip-On Sock Sneaker JIF-60905",
         "rights_confirmed": false,
         "sleeve_length": null,
-        "gender": "male"
+        "gender": "male",
+        "color": "#887969"
       },
       "flags": [
         "third_party_source_likely"
@@ -2337,7 +2339,8 @@
         "name": "Padini Casual Oversized Long Sleeve Blouse Ladies",
         "rights_confirmed": false,
         "sleeve_length": "long_sleeve",
-        "gender": "female"
+        "gender": "female",
+        "color": "#f5f3f2"
       },
       "flags": [
         "third_party_source_likely"
@@ -2633,7 +2636,8 @@
         "name": "Padini Casual Polo Tee Men Short Sleeve",
         "rights_confirmed": false,
         "sleeve_length": "short_sleeve",
-        "gender": "male"
+        "gender": "male",
+        "color": "#faf7fb"
       },
       "flags": [
         "third_party_source_likely"
@@ -2744,7 +2748,8 @@
         "name": "Padini · Portofino Active Wear Polo Tee Men",
         "rights_confirmed": false,
         "sleeve_length": "short_sleeve",
-        "gender": "male"
+        "gender": "male",
+        "color": "#f6f5fa"
       },
       "flags": [
         "third_party_source_likely"
@@ -2781,7 +2786,8 @@
         "name": "Padini · Portofino Active Wear Polo Tee Men",
         "rights_confirmed": false,
         "sleeve_length": "short_sleeve",
-        "gender": "male"
+        "gender": "male",
+        "color": "#f8f3f6"
       },
       "flags": [
         "third_party_source_likely"
@@ -3336,7 +3342,8 @@
         "name": "Uniqlo · 2WAY Stretch Smart Pants (Men)",
         "rights_confirmed": false,
         "sleeve_length": null,
-        "gender": "male"
+        "gender": "male",
+        "color": "#252530"
       },
       "flags": [
         "third_party_source_likely"
@@ -3373,7 +3380,8 @@
         "name": "Uniqlo · 2WAY Stretch Smart Pants | Cotton (Men)",
         "rights_confirmed": false,
         "sleeve_length": null,
-        "gender": "male"
+        "gender": "male",
+        "color": "#53533b"
       },
       "flags": [
         "third_party_source_likely"
@@ -3410,7 +3418,8 @@
         "name": "Uniqlo · 2WAY Stretch Smart Pants | Glencheck (Men)",
         "rights_confirmed": false,
         "sleeve_length": null,
-        "gender": "male"
+        "gender": "male",
+        "color": "#707174"
       },
       "flags": [
         "third_party_source_likely"
@@ -3521,7 +3530,8 @@
         "name": "Uniqlo · Pleated Wide Pants (Men)",
         "rights_confirmed": false,
         "sleeve_length": null,
-        "gender": "male"
+        "gender": "male",
+        "color": "#3a3e3e"
       },
       "flags": [
         "third_party_source_likely"
@@ -3595,7 +3605,8 @@
         "name": "Uniqlo · Ultra Stretch Pants (Men)",
         "rights_confirmed": false,
         "sleeve_length": null,
-        "gender": "male"
+        "gender": "male",
+        "color": "#52493f"
       },
       "flags": [
         "third_party_source_likely"
@@ -3632,7 +3643,8 @@
         "name": "Uniqlo · EZY Barrel Jeans (Men)",
         "rights_confirmed": false,
         "sleeve_length": null,
-        "gender": "male"
+        "gender": "male",
+        "color": "#415e79"
       },
       "flags": [
         "third_party_source_likely"
@@ -3669,7 +3681,8 @@
         "name": "Uniqlo · EZY Wide Jeans (Men)",
         "rights_confirmed": false,
         "sleeve_length": null,
-        "gender": "male"
+        "gender": "male",
+        "color": "#2d3d57"
       },
       "flags": [
         "third_party_source_likely"
@@ -3706,7 +3719,8 @@
         "name": "Uniqlo · Baggy Jeans (Men)",
         "rights_confirmed": false,
         "sleeve_length": null,
-        "gender": "male"
+        "gender": "male",
+        "color": "#395064"
       },
       "flags": [
         "third_party_source_likely"
@@ -3780,7 +3794,8 @@
         "name": "Uniqlo · Mini T-shirt (Women)",
         "rights_confirmed": false,
         "sleeve_length": "short_sleeve",
-        "gender": "female"
+        "gender": "female",
+        "color": "#f9ece9"
       },
       "flags": [
         "third_party_source_likely"
@@ -3965,7 +3980,8 @@
         "name": "Uniqlo · Premium Linen Shirt | Long Sleeve (Women)",
         "rights_confirmed": false,
         "sleeve_length": "long_sleeve",
-        "gender": "female"
+        "gender": "female",
+        "color": "#6b303c"
       },
       "flags": [
         "third_party_source_likely"
@@ -4187,7 +4203,8 @@
         "name": "Uniqlo · Cotton Blend Shirt | Long Sleeve (Women)",
         "rights_confirmed": false,
         "sleeve_length": "long_sleeve",
-        "gender": "female"
+        "gender": "female",
+        "color": "#eeeef3"
       },
       "flags": [
         "third_party_source_likely"
@@ -4483,7 +4500,8 @@
         "name": "Uniqlo · SUPIMA Cotton Crew Neck T-shirt | Short Sleeve (Men)",
         "rights_confirmed": false,
         "sleeve_length": "short_sleeve",
-        "gender": "male"
+        "gender": "male",
+        "color": "#f3e4e5"
       },
       "flags": [
         "third_party_source_likely"
@@ -10102,7 +10120,8 @@
         "name": null,
         "rights_confirmed": false,
         "sleeve_length": null,
-        "gender": null
+        "gender": null,
+        "color": "#5d202f"
       },
       "flags": [
         "third_party_source_likely"
@@ -16301,7 +16320,8 @@
         "name": null,
         "rights_confirmed": false,
         "sleeve_length": null,
-        "gender": null
+        "gender": null,
+        "color": "#d9cfc1"
       },
       "flags": [
         "third_party_source_likely"

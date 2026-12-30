@@ -15,8 +15,9 @@ function cachedColors(items: CatalogItem[]): Record<string, string> {
 }
 
 /**
- * Reads the main color of each catalog thumbnail in the browser, so demo garments
- * show on the 3D mannequin in their real color instead of a placeholder grey.
+ * The main color of each catalog item, so demo garments show on the 3D mannequin in their
+ * real color instead of a placeholder grey: the confirmed color when the catalog has one,
+ * else read from the thumbnail in the browser.
  * Returns a map of catalog item id to hex color; items still loading are absent.
  */
 export function useCatalogColors(items: CatalogItem[], priorityIds: string[] = []): Record<string, string> {
@@ -47,8 +48,8 @@ export function useCatalogColors(items: CatalogItem[], priorityIds: string[] = [
         await Promise.all(
           batch.map(async item => {
             try {
-              for (const { key, options } of catalogColorReads(item)) {
-                colorCache.set(key, await detectDominantColorFromUrl(item.thumbUrl, options))
+              for (const read of catalogColorReads(item)) {
+                colorCache.set(read.key, 'color' in read ? read.color : await detectDominantColorFromUrl(item.thumbUrl, read.options))
               }
             } catch {
               // Leave it out: the garment keeps its placeholder color.

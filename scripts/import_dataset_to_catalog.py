@@ -22,6 +22,8 @@ from pathlib import Path
 
 from PIL import Image, ImageOps
 
+from apply_catalog_colors import apply_colors, load_colors
+
 REPO_ROOT = Path(__file__).resolve().parent.parent
 GROUP = "retail_catalog"
 WEB_MAX_SIDE = 1200
@@ -214,6 +216,7 @@ def main() -> int:
         "items": len(new_items),
     })
 
+    apply_colors(demo, load_colors())
     serialized = json.dumps(demo, indent=2, ensure_ascii=False) + "\n"
     cat_path.write_text(serialized, encoding="utf-8")
 

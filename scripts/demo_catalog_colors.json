@@ -1,0 +1,86 @@
+{
+ "_comment": "Garment colours confirmed from the photos (2026-12-30), for items whose photo makes the app read hair, skin, the background or another garment. Applied by scripts/apply_catalog_colors.py.",
+ "items": {
+  "a124dac9aab6fbd5": {
+   "color": "#f5f3f2",
+   "name": "Padini Casual Oversized Long Sleeve Blouse Ladies"
+  },
+  "0f3580a6c637c6c5": {
+   "color": "#faf7fb",
+   "name": "Padini Casual Polo Tee Men Short Sleeve"
+  },
+  "fedf805571af3455": {
+   "color": "#f6f5fa",
+   "name": "Padini · Portofino Active Wear Polo Tee Men"
+  },
+  "cdcbae21dc211f45": {
+   "color": "#f8f3f6",
+   "name": "Padini · Portofino Active Wear Polo Tee Men"
+  },
+  "0f4432ccc651f62a": {
+   "color": "#f9ece9",
+   "name": "Uniqlo · Mini T-shirt (Women)"
+  },
+  "34b14b25d92c2298": {
+   "color": "#6b303c",
+   "name": "Uniqlo · Premium Linen Shirt | Long Sleeve (Women)"
+  },
+  "8fd35922a6221970": {
+   "color": "#eeeef3",
+   "name": "Uniqlo · Cotton Blend Shirt | Long Sleeve (Women)"
+  },
+  "7b4bcb23ed3bc0bf": {
+   "color": "#f3e4e5",
+   "name": "Uniqlo · SUPIMA Cotton Crew Neck T-shirt | Short Sleeve (Men)"
+  },
+  "a44eeac067820df6": {
+   "color": "#5d202f",
+   "name": "Burgundy Bell-Sleeve Ruched Top"
+  },
+  "b0de8a2a84bfd1cf": {
+   "color": "#d9cfc1",
+   "name": "Cream Puff-Sleeve Wrap Blouse"
+  },
+  "242e768fe3cc702e": {
+   "color": "#252530",
+   "name": "Uniqlo · 2WAY Stretch Smart Pants (Men)"
+  },
+  "dc7aa1fb75bf6806": {
+   "color": "#53533b",
+   "name": "Uniqlo · 2WAY Stretch Smart Pants | Cotton (Men)"
+  },
+  "f9f315a7b759d3f6": {
+   "color": "#707174",
+   "name": "Uniqlo · 2WAY Stretch Smart Pants | Glencheck (Men)"
+  },
+  "67174c0feb77d87a": {
+   "color": "#3a3e3e",
+   "name": "Uniqlo · Pleated Wide Pants (Men)"
+  },
+  "058e64c03f80b1a5": {
+   "color": "#52493f",
+   "name": "Uniqlo · Ultra Stretch Pants (Men)"
+  },
+  "febc6e71041ec917": {
+   "color": "#415e79",
+   "name": "Uniqlo · EZY Barrel Jeans (Men)"
+  },
+  "910b4deba9a88d62": {
+   "color": "#2d3d57",
+   "name": "Uniqlo · EZY Wide Jeans (Men)"
+  },
+  "4530fc3b7d1cc379": {
+   "color": "#395064",
+   "name": "Uniqlo · Baggy Jeans (Men)"
+  },
+  "7a1c35eba93ef21e": {
+   "color": "#6c3a2b",
+   "name": "Dr. Cardin Men Formal Penny Loafer Slip-On Shoes QRU-6876",
+   "note": "Darker than the photo (#8b463d): the 3D lighting brightens the shoe to about that colour."
+  },
+  "44d2e32155c8a8c8": {
+   "color": "#887969",
+   "name": "Dr. Cardin Men Lightweight Slip-On Sock Sneaker JIF-60905"
+  }
+ }
+}

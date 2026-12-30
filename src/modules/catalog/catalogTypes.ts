@@ -66,6 +66,8 @@ export interface CatalogItemRaw {
     sleeve_length?: SleeveLength | null
     /** Team-confirmed gender (scripts/demo_catalog_selection.json) */
     gender?: GarmentGender | null
+    /** Confirmed "#rrggbb", used instead of reading the photo (scripts/demo_catalog_colors.json) */
+    color?: string | null
   }
   flags: string[]
 }
