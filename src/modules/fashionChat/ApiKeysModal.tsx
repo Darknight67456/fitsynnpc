@@ -359,7 +359,7 @@ export default function ApiKeysModal({ open, onClose, onSaved }: ApiKeysModalPro
           <div className='space-y-3 border-b border-[var(--studio-hairline)] pb-4'>
             <div className='flex flex-wrap items-center justify-between gap-2'>
               <div>
-                <p className='text-sm font-semibold text-[var(--studio-ink)]'>FASHN.ai (Premium Try-On tryon-v1.6)</p>
+                <p className='text-sm font-semibold text-[var(--studio-ink)]'>FASHN.ai (Premium Try-On: tryon-v1.6, tryon-max for shoes)</p>
                 <p className='text-[11px] text-[var(--studio-muted)]'>
                   Makes every try-on photo in FitSync. Test uses <code className='font-mono'>/v1/credits</code> (0 credits).
                 </p>

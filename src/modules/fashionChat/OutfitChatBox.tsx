@@ -688,7 +688,7 @@ export default function OutfitChatBox({
                                 </div>
 
                                 <div className='flex gap-1.5'>
-                                  {['shoes', 'bag', 'accessory'].includes(rec.category.toLowerCase()) ? (
+                                  {['bag', 'accessory'].includes(rec.category.toLowerCase()) ? (
                                     <button
                                       type='button'
                                       onClick={() => {

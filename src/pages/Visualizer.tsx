@@ -396,8 +396,8 @@ export default function Visualizer() {
       const name = gayaUiLang === 'ms' ? it.name_ms || it.name_en : it.name_en
       setMessage(
         gayaUiLang === 'ms'
-          ? `${name} disimpan (kasut & beg tidak menyokong Cuba Pakai AI).`
-          : `Saved ${name} (shoes and bags are Save-only).`
+          ? `${name} disimpan (beg & aksesori tidak menyokong Cuba Pakai AI).`
+          : `Saved ${name} (bags and accessories are Save-only).`
       )
     },
     [gayaUiLang]

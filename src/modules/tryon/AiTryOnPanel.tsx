@@ -6,11 +6,11 @@ import type { FrontCaptureFn } from '../avatar/Avatar3D'
 import type { GarmentOrigin } from '../fittingRoom/useFittingRoomItems'
 import {
   AiTryOnCancelledError,
-  mapCategoryToCatVTON,
   runServerTryOn,
   type AiTryOnProgress,
   type AiTryOnResponse,
 } from './aiTryOnService'
+import { layerOrder, tryOnCategory } from './tryOnLayers'
 import {
   cancelTryOnRun,
   finishTryOnRun,
@@ -85,20 +85,9 @@ function photoFingerprint(photo: string | null): string {
 
 /** Why a worn garment cannot go to AI Try-On, or null when it can. */
 function blockReason(item: ClothingItem, origin: GarmentOrigin): string | null {
-  if (!mapCategoryToCatVTON(item.category)) return `${item.category} is not part of the AI photo`
+  if (!tryOnCategory(item.category)) return `${item.category} is not part of the AI photo`
   if (origin === 'sample' || !item.image_url) return 'no real photo'
   return null
-}
-
-/**
- * The order AI Try-On dresses the subject, one garment per run: a dress or bottom first,
- * then the top, and outerwear last so it ends up on the outside.
- */
-function layerOrder(items: ClothingItem[]): ClothingItem[] {
-  const pick = (cat: ClothingItem['category']) => items.find(i => i.category === cat)
-  const dress = pick('dress')
-  const base = dress ? [dress] : [pick('bottom'), pick('top')]
-  return [...base, pick('outerwear')].filter((i): i is ClothingItem => Boolean(i))
 }
 
 export default function AiTryOnPanel({
@@ -184,7 +173,7 @@ export default function AiTryOnPanel({
       let person = captured
       const results: AiTryOnResponse[] = []
       for (const [i, layer] of runLayers.entries()) {
-        const category = mapCategoryToCatVTON(layer.category)
+        const category = tryOnCategory(layer.category)
         if (!category) continue
         const step = runLayers.length > 1 ? `Step ${i + 1} of ${runLayers.length} · ${layer.name}` : undefined
 
@@ -368,7 +357,7 @@ export default function AiTryOnPanel({
           </div>
         ) : layers.length === 0 ? (
           <p className='max-w-xs text-center text-sm text-muted'>
-            Choose a top, bottom, dress or outerwear with a photo to make an AI photo.
+            Choose a top, bottom, dress, outerwear or shoes with a photo to make an AI photo.
           </p>
         ) : missingPhoto ? (
           <p className='max-w-xs text-center text-sm text-muted'>
@@ -474,6 +463,7 @@ export default function AiTryOnPanel({
         {layers.length > 1
           ? `Dressed in ${layers.length} steps (${layers.map(l => l.name).join(', then ')}).`
           : 'Single garment run.'}{' '}
+        {layers.some(l => l.category === 'shoes') && 'For shoes, use a full-length photo with both feet in the frame. '}
         A visual preview only; it does not show how the garment fits or which size to buy.
         {effectiveSource === 'human_photo' && ' Your photo is only sent when you press the button and is not saved by FitSync.'}
         {skipped.length > 0 && ` Not in the photo: ${skipped.map(c => `${c.item.name} (${c.reason})`).join(', ')}.`}

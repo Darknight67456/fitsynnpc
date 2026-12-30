@@ -1,6 +1,7 @@
 import { AI_URL } from '../../lib/ai'
 import { supabase } from '../../lib/supabase'
-import type { Category, ClothingItem } from '../../types'
+import type { ClothingItem } from '../../types'
+import type { TryOnCategory } from './tryOnLayers'
 
 /**
  * CatVTON cloth_type categories supported by the official AutoMasker / inference pipeline.
@@ -17,7 +18,7 @@ export type AiTryOnExecutionMode = 'mock' | 'edge_function' | 'server_api'
 
 export type TryOnEngine = 'catvton' | 'fashn' | 'auto'
 
-export type TryOnProviderId = 'catvton_runpod' | 'fashn_v1_6' | 'mock'
+export type TryOnProviderId = 'catvton_runpod' | 'fashn_v1_6' | 'fashn_max' | 'mock'
 
 export interface ServerTryOnRequest {
   session_id?: string | null
@@ -33,9 +34,9 @@ export interface ServerTryOnRequest {
 export interface ServerTryOnResponse {
   result_image_base64: string
   storage_path: string | null
-  provider: 'catvton_runpod' | 'fashn_v1_6'
+  provider: 'catvton_runpod' | 'fashn_v1_6' | 'fashn_max'
   model_name: string
-  category: 'tops' | 'bottoms' | 'one-pieces' | 'auto'
+  category: 'tops' | 'bottoms' | 'one-pieces' | 'auto' | 'shoes'
   latency_ms: number
   credits_used: number
   cached: boolean
@@ -106,7 +107,8 @@ export interface AiTryOnResponse {
   capturedMannequinDataUrl: string
   garmentImageUrl: string | null
   garmentName: string
-  catvtonCategory: CatVTONCategory
+  /** Try-on category of the garment ('shoes' only comes from FASHN tryon-max). */
+  catvtonCategory: TryOnCategory
   maskingStrategy: MaskingStrategy
   metrics: {
     preprocessingMs: number
@@ -134,24 +136,6 @@ export interface AiTryOnOptions {
 
 const CANONICAL_WIDTH = 768
 const CANONICAL_HEIGHT = 1024
-
-/**
- * Maps FitSync wardrobe categories to official CatVTON cloth_type categories.
- * Returns null for categories not supported by CatVTON torso/leg try-on (e.g. shoes, accessories).
- */
-export function mapCategoryToCatVTON(category: Category): CatVTONCategory | null {
-  switch (category) {
-    case 'top':
-    case 'outerwear':
-      return 'upper_body'
-    case 'bottom':
-      return 'lower_body'
-    case 'dress':
-      return 'dresses'
-    default:
-      return null
-  }
-}
 
 /**
  * Loads an image URL or data URL into an HTMLImageElement with CORS support.
@@ -562,7 +546,8 @@ async function parseTryOnError(res: Response): Promise<string> {
 
 /**
  * Dual-engine server-grounded Virtual Try-On (`POST /api/v1/tryon`).
- * Supports CatVTON (free) and FASHN.ai tryon-v1.6 (premium, requires explicit PDPA consent).
+ * Supports CatVTON (free) and FASHN.ai (premium, requires explicit PDPA consent):
+ * tryon-v1.6 for clothes and tryon-max for shoes.
  */
 export async function runServerTryOn(
   req: ServerTryOnRequest,

@@ -1,5 +1,5 @@
 import type { ClothingItem } from '../../types'
-import { mapCategoryToCatVTON } from '../tryon/aiTryOnService'
+import { tryOnCategory } from '../tryon/tryOnLayers'
 import type { CatalogItem, DemoGarmentMeta } from './catalogTypes'
 
 /** Fake owner id so demo garments can never be confused with a real user's rows. */
@@ -10,7 +10,7 @@ export const DEMO_ITEM_PREFIX = 'demo-catalog:'
 export function tryOnBlockReason(item: CatalogItem): string | null {
   if (item.status === 'rejected') return 'Rejected in review'
   if (!item.category) return 'Set a category first'
-  if (mapCategoryToCatVTON(item.category) === null) {
+  if (tryOnCategory(item.category) === null) {
     return `${item.category} cannot be tried on in an AI photo`
   }
   return null
