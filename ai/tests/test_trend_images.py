@@ -222,13 +222,13 @@ def test_05_keyword_without_match_or_illustration_returns_none(monkeypatch: pyte
     assert unknown.items == []
 
 
-# 6. Black Penny Loafers in results -> tryon_supported=False
-def test_06_black_penny_loafers_have_tryon_supported_false():
+# 6. Black Penny Loafers in results -> tryon_supported=True (shoes go to FASHN tryon-max)
+def test_06_black_penny_loafers_have_tryon_supported_true():
     visual = trend_images.resolve_trend_visuals("black outfit", user_id="trend-user-a")
     loafers = [it for it in visual.items if it.id == "demo-catalog:19"]
     slacks = [it for it in visual.items if it.id == "demo-catalog:10"]
     assert len(loafers) == 1
-    assert loafers[0].tryon_supported is False
+    assert loafers[0].tryon_supported is True
     assert len(slacks) == 1
     assert slacks[0].tryon_supported is True
 

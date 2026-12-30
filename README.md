@@ -81,7 +81,8 @@ npm run dev            # http://localhost:5173
 
 ### FASHN premium try-on
 FASHN runs through the FastAPI service (`POST /api/v1/tryon`), never from the browser. Put `FASHN_API_KEY` in `ai/service/.env`.
-Each photo uses 1 FASHN credit (USD 0.075). Users must tick a FASHN consent box first. Limits: `FASHN_USER_DAILY_CAP`
+Clothes use the `tryon-v1.6` model; shoes use `tryon-max`, with the same key (bags and accessories are not supported).
+Each garment in an outfit is its own run and uses 1 FASHN credit (USD 0.075), so a top, bottom and shoes use 3. Users must tick a FASHN consent box first. Limits: `FASHN_USER_DAILY_CAP`
 (default 5 per user per day) and `FASHN_DAILY_CAP` (default 30 per server per day); repeat requests for the same photo
 and garment come from a cache and use no credit.
 

@@ -4,22 +4,21 @@ from __future__ import annotations
 from dataclasses import dataclass
 from typing import Literal, Protocol
 
-from smart_fashion.catalog_store import FashnCategory, map_to_fashn_category
+from smart_fashion.catalog_store import TryOnCategory
 
 FashnMode = Literal["performance", "balanced", "quality"]
 ProviderChoice = Literal["auto", "catvton", "fashn"]
-ProviderId = Literal["catvton_runpod", "fashn_v1_6"]
+ProviderId = Literal["catvton_runpod", "fashn_v1_6", "fashn_max"]
 
 __all__ = [
-    "FashnCategory",
     "FashnMode",
     "ProviderChoice",
     "ProviderId",
+    "TryOnCategory",
     "TryOnOptions",
     "TryOnResult",
     "TryOnProviderError",
     "TryOnProvider",
-    "map_to_fashn_category",
 ]
 
 
@@ -77,7 +76,7 @@ class TryOnProvider(Protocol):
         self,
         person_img: bytes,
         garment_img: bytes,
-        category: FashnCategory,
+        category: TryOnCategory,
         options: TryOnOptions,
     ) -> TryOnResult:
         ...

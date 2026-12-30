@@ -44,7 +44,7 @@ The ESP32-CAM device API (`/api/v1/iot/*`) was removed on 2026-12-03. The Webcam
 
 | Method | Path | Auth | Purpose |
 |---|---|---|---|
-| `POST` | `/api/v1/tryon` | User JWT | Run server-grounded virtual try-on via **CatVTON (free)** or **FASHN.ai `tryon-v1.6` (premium)** with PDPA consent gating, daily credit caps, SHA-256 deduplication cache, and automatic CatVTON fallback. |
+| `POST` | `/api/v1/tryon` | User JWT | Run server-grounded virtual try-on via **CatVTON (free)** or **FASHN.ai `tryon-v1.6` (premium)** with PDPA consent gating, daily credit caps, SHA-256 deduplication cache, and automatic CatVTON fallback. Shoes always run on **FASHN.ai `tryon-max`** (`provider: "fashn_max"`, `category: "shoes"`, 1 credit) and never fall back to CatVTON; shoes without a photo, bags and accessories return 422. |
 | `POST` | `/api/v1/tryon/compare` | User JWT + `X-Admin-Key` (or dev mode) | Admin/demo side-by-side comparison running CatVTON and FASHN.ai on identical inputs. |
 | `GET` | `/api/v1/tryon/credits` | `X-Admin-Key` (or dev mode) | Check live FASHN.ai credit balance (`GET /v1/credits`, 0 credits consumed) and daily cap usage stats. |
 

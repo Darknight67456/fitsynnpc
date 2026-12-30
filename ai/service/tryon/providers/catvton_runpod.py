@@ -9,10 +9,10 @@ import time
 import requests
 from PIL import Image
 
-from .base import FashnCategory, ProviderId, TryOnOptions, TryOnProviderError, TryOnResult
+from .base import ProviderId, TryOnCategory, TryOnOptions, TryOnProviderError, TryOnResult
 
 
-def _map_fashn_to_catvton(category: FashnCategory) -> str:
+def _map_fashn_to_catvton(category: TryOnCategory) -> str:
     if category == "bottoms":
         return "lower_body"
     if category == "one-pieces":
@@ -38,7 +38,7 @@ class CatVTONRunPodProvider:
         self,
         person_img: bytes,
         garment_img: bytes,
-        category: FashnCategory,
+        category: TryOnCategory,
         options: TryOnOptions,
     ) -> TryOnResult:
         t0 = time.perf_counter()

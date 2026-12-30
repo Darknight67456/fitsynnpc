@@ -25,7 +25,7 @@ from pydantic import BaseModel, Field
 
 import colortheory
 
-from .catalog_store import CatalogItemRecord, catalog_store, map_to_fashn_category
+from .catalog_store import CatalogItemRecord, catalog_store, map_to_fashn_category, tryon_category
 from .repo_paths import find_repo_root
 from .trend_keywords import TREND_KEYWORDS
 
@@ -126,7 +126,9 @@ def _parse_created_ts(val: Any) -> float:
 
 def _candidate_from_catalog(item: CatalogItemRecord) -> _CandidateRecord:
     fashn_cat = item.fashn_category or map_to_fashn_category(item.category, item.subtype, item.name_en)
-    tryon_ok = fashn_cat != "none" and map_to_fashn_category(item.category, item.subtype, item.name_en) != "none"
+    tryon_ok = item.category == "shoes" or (
+        fashn_cat != "none" and map_to_fashn_category(item.category, item.subtype, item.name_en) != "none"
+    )
     thumb = (item.thumb_path or item.image_path or "").strip() or None
     return _CandidateRecord(
         id=item.id,
@@ -158,7 +160,6 @@ def _candidate_from_wardrobe(item: Any) -> _CandidateRecord:
     formality = int(getattr(item, "formality", 3) or 3)
     occasions = list(getattr(item, "occasions", None) or getattr(item, "tags", None) or [])
     image_url = getattr(item, "image_url", None) or getattr(item, "thumb_url", None)
-    fashn_cat = map_to_fashn_category(category, subtype, name)
     created_ts = _parse_created_ts(getattr(item, "created_at", None))
     return _CandidateRecord(
         id=str(getattr(item, "id", "")),
@@ -174,7 +175,7 @@ def _candidate_from_wardrobe(item: Any) -> _CandidateRecord:
         occasions=[str(o) for o in occasions],
         thumb_url=str(image_url) if image_url else None,
         source="wardrobe",
-        tryon_supported=fashn_cat != "none",
+        tryon_supported=tryon_category(category, subtype, name) != "none",
         created_ts=created_ts,
         from_wardrobe=True,
     )

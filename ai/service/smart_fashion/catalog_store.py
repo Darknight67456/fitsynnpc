@@ -23,6 +23,8 @@ import colortheory
 from .repo_paths import find_repo_root
 
 FashnCategory = Literal["tops", "bottoms", "one-pieces", "auto", "none"]
+# What the try-on service can dress: tryon-v1.6 clothing categories plus shoes (FASHN tryon-max).
+TryOnCategory = Literal["tops", "bottoms", "one-pieces", "auto", "shoes", "none"]
 
 DEMO_ITEM_PREFIX = "demo-catalog:"
 _REPO_ROOT = find_repo_root()
@@ -70,6 +72,22 @@ def map_to_fashn_category(
     ):
         return "bottoms"
     return "auto"
+
+
+def tryon_category(
+    category: str | None,
+    subtype: str | None = None,
+    name: str | None = None,
+    stored: str | None = None,
+) -> TryOnCategory:
+    """Category for the try-on service. `stored` is the catalog row's own fashn_category, if any.
+
+    Shoes keep 'none' in stored rows (the database check has no 'shoes'), so they are
+    recognised by their FitSync category here.
+    """
+    if (category or "").strip().lower() == "shoes":
+        return "shoes"
+    return stored or map_to_fashn_category(category, subtype, name)  # type: ignore[return-value]
 
 
 def infer_color_name(hex_color: str) -> str:

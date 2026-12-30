@@ -13,7 +13,7 @@ from PIL import Image
 
 from capture.auth import AuthenticatedUser, require_user
 from capture.store import CaptureStore, capture_store
-from smart_fashion.catalog_store import FashnCategory, catalog_store, map_to_fashn_category
+from smart_fashion.catalog_store import TryOnCategory, catalog_store, tryon_category
 from smart_fashion.chat_service import load_user_wardrobe_and_profile
 
 from .providers.base import TryOnOptions, TryOnProviderError
@@ -47,12 +47,21 @@ def _fallback_swatch_garment_bytes(hex_color: str) -> bytes:
     return buf.getvalue()
 
 
+def _garment_or_swatch(garment_bytes: bytes | None, category: TryOnCategory, hex_color: str) -> bytes:
+    if garment_bytes is not None:
+        return garment_bytes
+    if category == "shoes":
+        # A plain colour square cannot stand in for shoes, and the run would still cost a credit.
+        raise HTTPException(status_code=422, detail="These shoes have no usable photo. Add a photo to try them on.")
+    return _fallback_swatch_garment_bytes(hex_color)
+
+
 def _resolve_person_and_garment(
     req: TryOnRequest,
     user: AuthenticatedUser,
     bearer_token: str | None,
     store: CaptureStore,
-) -> tuple[bytes, bytes, FashnCategory]:
+) -> tuple[bytes, bytes, TryOnCategory]:
     """Verify ownership of session_id and resolve garment_item_id strictly server-side."""
     # 1. Person image (verified session ownership -> 404 for cross-user access)
     person_bytes: bytes | None = None
@@ -79,9 +88,9 @@ def _resolve_person_and_garment(
     wardrobe_match = next((w for w in wardrobe_items if w.id == req.garment_item_id), None)
 
     if wardrobe_match is not None:
-        cat = map_to_fashn_category(wardrobe_match.category, wardrobe_match.subtype, wardrobe_match.name)
+        cat = tryon_category(wardrobe_match.category, wardrobe_match.subtype, wardrobe_match.name)
         if cat == "none":
-            raise HTTPException(status_code=422, detail="Shoes and bags cannot be virtually tried on; use Save instead.")
+            raise HTTPException(status_code=422, detail="Bags and accessories cannot be virtually tried on; use Save instead.")
         garment_bytes: bytes | None = None
         if wardrobe_match.image_url and wardrobe_match.image_url.startswith(("http://", "https://")):
             try:
@@ -90,18 +99,17 @@ def _resolve_person_and_garment(
                     garment_bytes = r.content
             except Exception:
                 garment_bytes = None
-        if garment_bytes is None:
-            garment_bytes = _fallback_swatch_garment_bytes(wardrobe_match.color)
-        return person_bytes, garment_bytes, cat
+        return person_bytes, _garment_or_swatch(garment_bytes, cat, wardrobe_match.color), cat
 
     active_cat = catalog_store.get_active_item(req.garment_item_id)
     if active_cat is not None:
-        if active_cat.fashn_category == "none":
-            raise HTTPException(status_code=422, detail="Shoes and bags cannot be virtually tried on; use Save instead.")
+        cat = tryon_category(
+            active_cat.category, active_cat.subtype, active_cat.name_en, stored=active_cat.fashn_category
+        )
+        if cat == "none":
+            raise HTTPException(status_code=422, detail="Bags and accessories cannot be virtually tried on; use Save instead.")
         garment_bytes = catalog_store.load_item_image_bytes(active_cat)
-        if garment_bytes is None:
-            garment_bytes = _fallback_swatch_garment_bytes(active_cat.color_hex)
-        return person_bytes, garment_bytes, active_cat.fashn_category
+        return person_bytes, _garment_or_swatch(garment_bytes, cat, active_cat.color_hex), cat
 
     raise HTTPException(status_code=404, detail="Garment item not found or inactive.")
 
@@ -115,7 +123,7 @@ def build_tryon_router(store: CaptureStore = capture_store) -> APIRouter:
         user: AuthenticatedUser = Depends(require_user),
         authorization: str | None = Header(default=None, alias="Authorization"),
     ) -> TryOnResponse:
-        """Run server-grounded virtual try-on via CatVTON (free) or FASHN.ai tryon-v1.6 (premium)."""
+        """Run server-grounded virtual try-on via CatVTON (free) or FASHN.ai (premium; shoes are FASHN only)."""
         bearer = (
             authorization[7:].strip()
             if authorization and authorization.lower().startswith("bearer ") and not authorization[7:].strip().startswith("dev:")

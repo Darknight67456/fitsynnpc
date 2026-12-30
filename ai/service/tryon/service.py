@@ -6,7 +6,8 @@ Strict cost, privacy & grounding controls:
    stored output at 0 credits.
 3. Separate PDPA consent (`user_consent_fashn=False` default): FASHN is NEVER called without consent.
 4. Low-credit guard: if FASHN balance < 10 credits, `auto` automatically switches to CatVTON.
-5. Outputs saved privately to `tryon-results/{user_id}/{run_id}.png` with audit logging.
+5. Shoes run on FASHN `tryon-max` only; CatVTON has no footwear category, so there is no fallback.
+6. Outputs saved privately to `tryon-results/{user_id}/{run_id}.png` with audit logging.
 """
 from __future__ import annotations
 
@@ -25,16 +26,16 @@ from pydantic import BaseModel, Field
 from capture.store import PrivateFrameStorage, capture_store
 
 from .providers.base import (
-    FashnCategory,
     FashnMode,
     ProviderChoice,
     ProviderId,
+    TryOnCategory,
     TryOnOptions,
     TryOnProviderError,
     TryOnResult,
 )
 from .providers.catvton_runpod import CatVTONRunPodProvider
-from .providers.fashn import FashnTryOnProvider, check_fashn_credits
+from .providers.fashn import FashnTryOnProvider, check_fashn_credits, provider_id_for
 
 logger = logging.getLogger("fitsync.tryon")
 
@@ -58,7 +59,7 @@ class TryOnResponse(BaseModel):
     run_id: str
     provider: ProviderId
     model_name: str
-    category: FashnCategory
+    category: TryOnCategory
     latency_ms: int
     credits_used: int
     seed: int
@@ -71,7 +72,7 @@ class TryOnResponse(BaseModel):
 
 
 class TryOnCompareResponse(BaseModel):
-    category: FashnCategory
+    category: TryOnCategory
     catvton: TryOnResponse | None = None
     fashn: TryOnResponse | None = None
     catvton_error: str | None = None
@@ -203,7 +204,7 @@ def _save_private_result(user_id: str, run_id: str, image_bytes: bytes, storage:
 def _encode_result(
     run_id: str,
     res: TryOnResult,
-    category: FashnCategory,
+    category: TryOnCategory,
     fallback_used: bool = False,
     fallback_reason: str | None = None,
 ) -> TryOnResponse:
@@ -258,7 +259,7 @@ def execute_tryon(
     user_id: str,
     person_img: bytes,
     garment_img: bytes,
-    category: FashnCategory,
+    category: TryOnCategory,
     requested_provider: ProviderChoice | None,
     options: TryOnOptions,
     user_consent_fashn: bool,
@@ -271,6 +272,15 @@ def execute_tryon(
     choice: ProviderChoice = requested_provider or (
         env_default if env_default in ("auto", "catvton", "fashn") else "auto"  # type: ignore[assignment]
     )
+
+    if category == "shoes":
+        if requested_provider == "catvton":
+            raise TryOnProviderError(
+                code="CatVTONUnsupported",
+                message_en="CatVTON cannot dress shoes. Shoes are made by FASHN.ai only.",
+                message_ms="CatVTON tidak menyokong kasut. Kasut hanya dijana oleh FASHN.ai.",
+            )
+        choice = "fashn"
 
     run_id = str(uuid.uuid4())
     fallback_used = False
@@ -344,7 +354,7 @@ def execute_tryon(
             _log_tryon_event(user_id, stored.provider, stored.latency_ms, stored.credits_used, "completed")
             return _encode_result(run_id, stored, category)
         except TryOnProviderError as exc:
-            _log_tryon_event(user_id, "fashn_v1_6", 0, 0, f"failed:{exc.code}")
+            _log_tryon_event(user_id, provider_id_for(category), 0, 0, f"failed:{exc.code}")
             # An explicit FASHN request never falls back: the user sees FASHN's own message.
             if choice == "fashn":
                 raise

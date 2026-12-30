@@ -1,4 +1,6 @@
-"""FASHN.ai tryon-v1.6 commercial virtual try-on provider client.
+"""FASHN.ai commercial virtual try-on provider client.
+
+Clothing runs on `tryon-v1.6`; shoes run on `tryon-max`, because v1.6 has no footwear category.
 
 Privacy & reliability guarantees:
 - Sends person & garment images strictly as base64 data URIs (no public user URLs).
@@ -15,10 +17,11 @@ from typing import Any
 
 import requests
 
-from .base import FashnCategory, ProviderId, TryOnOptions, TryOnProviderError, TryOnResult
+from .base import ProviderId, TryOnCategory, TryOnOptions, TryOnProviderError, TryOnResult
 
 FASHN_BASE_URL = "https://api.fashn.ai/v1"
 FASHN_MODEL_NAME = "tryon-v1.6"
+FASHN_SHOES_MODEL_NAME = "tryon-max"
 FASHN_POLL_INTERVAL_S = 1.5
 FASHN_POLL_TIMEOUT_S = 60.0
 
@@ -121,6 +124,50 @@ def check_fashn_credits(api_key: str | None = None) -> dict[str, Any]:
         }
 
 
+def _build_request(
+    person_img: bytes,
+    garment_img: bytes,
+    category: TryOnCategory,
+    options: TryOnOptions,
+) -> dict[str, Any]:
+    """The `POST /v1/run` body for this category."""
+    person = _to_base64_data_uri(person_img)
+    garment = _to_base64_data_uri(garment_img)
+    if category == "shoes":
+        return {
+            "model_name": FASHN_SHOES_MODEL_NAME,
+            "inputs": {
+                "model_image": person,
+                "product_image": garment,
+                # Fixed on purpose: 'balanced' at 1k costs 1 credit, 'quality' costs 2.
+                "generation_mode": "balanced",
+                "resolution": "1k",
+                "num_images": 1,
+                "seed": options.seed,
+                "return_base64": True,
+            },
+        }
+    return {
+        "model_name": FASHN_MODEL_NAME,
+        "inputs": {
+            "model_image": person,
+            "garment_image": garment,
+            "category": category,
+            "mode": options.mode,
+            "garment_photo_type": options.garment_photo_type,
+            "num_samples": options.num_samples,
+            "segmentation_free": options.segmentation_free,
+            "seed": options.seed,
+            "return_base64": True,
+            "moderation_level": "conservative",
+        },
+    }
+
+
+def provider_id_for(category: TryOnCategory) -> ProviderId:
+    return "fashn_max" if category == "shoes" else "fashn_v1_6"
+
+
 class FashnTryOnProvider:
     provider_id: ProviderId = "fashn_v1_6"
 
@@ -136,7 +183,7 @@ class FashnTryOnProvider:
         self,
         person_img: bytes,
         garment_img: bytes,
-        category: FashnCategory,
+        category: TryOnCategory,
         options: TryOnOptions,
     ) -> TryOnResult:
         api_key = os.getenv("FASHN_API_KEY", "").strip()
@@ -152,21 +199,7 @@ class FashnTryOnProvider:
             "Authorization": f"Bearer {api_key}",
             "Content-Type": "application/json",
         }
-        payload = {
-            "model_name": FASHN_MODEL_NAME,
-            "inputs": {
-                "model_image": _to_base64_data_uri(person_img),
-                "garment_image": _to_base64_data_uri(garment_img),
-                "category": category,
-                "mode": options.mode,
-                "garment_photo_type": options.garment_photo_type,
-                "num_samples": options.num_samples,
-                "segmentation_free": options.segmentation_free,
-                "seed": options.seed,
-                "return_base64": True,
-                "moderation_level": "conservative",
-            },
-        }
+        payload = _build_request(person_img, garment_img, category, options)
 
         try:
             run_resp = requests.post(
@@ -238,8 +271,8 @@ class FashnTryOnProvider:
                 img_bytes = _decode_output_image(str(outputs[0]))
                 return TryOnResult(
                     image_bytes=img_bytes,
-                    provider="fashn_v1_6",
-                    model_name=FASHN_MODEL_NAME,
+                    provider=provider_id_for(category),
+                    model_name=payload["model_name"],
                     latency_ms=int((time.perf_counter() - t0) * 1000),
                     credits_used=1,
                     seed=options.seed,
