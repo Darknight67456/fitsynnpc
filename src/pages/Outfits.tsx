@@ -4,7 +4,8 @@ import { supabase } from '../lib/supabase'
 import { embedImage, recommend, type RecommendResult } from '../lib/ai'
 import { useWardrobe } from '../modules/wardrobe/useWardrobe'
 import { logWornToday } from '../modules/wardrobe/wearLog'
-import { ACCESSORY_TYPES, FORMALITY, SEASONS, labelOf } from '../modules/wardrobe/options'
+import { ACCESSORY_TYPES, FORMALITY, labelOf, seasonText } from '../modules/wardrobe/options'
+import WeatherPicker from '../modules/wardrobe/WeatherPicker'
 import Button from '../components/Button'
 import Card from '../components/Card'
 import { Select } from '../components/Field'
@@ -109,10 +110,7 @@ export default function Outfits() {
           ))}
         </div>
         <div className='grid grid-cols-2 gap-3'>
-          <Select label='Weather (optional)' value={weather} onChange={e => setWeather(e.target.value)}>
-            <option value=''>Let the AI decide</option>
-            {SEASONS.map(o => <option key={o.value} value={o.value}>{o.label}</option>)}
-          </Select>
+          <WeatherPicker label='Weather (optional)' value={weather} onChange={setWeather} anyValue='' anyLabel='Let the AI decide' />
           <Select label='Dress code (optional)' value={formality} onChange={e => setFormality(e.target.value)}>
             <option value=''>Let the AI decide</option>
             {FORMALITY.map(o => <option key={o.value} value={o.value}>{o.label}</option>)}
@@ -168,7 +166,7 @@ export default function Outfits() {
       {result && (
         <div className='space-y-3'>
           <p className='text-sm text-muted'>
-            Read as: {labelOf(FORMALITY, result.formality)} · {labelOf(SEASONS, result.weather)}
+            Read as: {labelOf(FORMALITY, result.formality)} · {seasonText(result.weather)}
           </p>
           {result.message && <Card>{result.message}</Card>}
           {result.notes?.map(n => <p key={n} className='text-sm text-muted'>{n}</p>)}

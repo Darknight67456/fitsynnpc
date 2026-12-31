@@ -4,7 +4,8 @@ import { supabase } from '../lib/supabase'
 import { useWardrobe } from '../modules/wardrobe/useWardrobe'
 import { COLOR_NAMES, colorName } from '../modules/wardrobe/colorFamily'
 import { applyFilters, filtersActive, NO_FILTERS, type Filters } from '../modules/wardrobe/wardrobeFilters'
-import { ACCESSORY_TYPES, ALL_PATTERNS, CATEGORIES, SEASONS, labelOf, occasionText, patternsInUse, seasonText } from '../modules/wardrobe/options'
+import { ACCESSORY_TYPES, ALL_PATTERNS, CATEGORIES, labelOf, occasionText, patternsInUse, seasonText } from '../modules/wardrobe/options'
+import WeatherPicker from '../modules/wardrobe/WeatherPicker'
 import UploadForm from '../modules/wardrobe/UploadForm'
 import EditModal from '../modules/wardrobe/EditModal'
 import WearModal from '../modules/wardrobe/WearModal'
@@ -62,14 +63,10 @@ export default function Wardrobe() {
       <Card className='space-y-3'>
         <Input aria-label='Search your wardrobe' placeholder='Search by name, fabric or tag...' value={filters.search}
           onChange={e => set('search', e.target.value)} />
-        <div className='grid grid-cols-2 gap-2 md:grid-cols-5'>
+        <div className='grid grid-cols-2 gap-2 md:grid-cols-4'>
           <Select value={filters.category} onChange={e => set('category', e.target.value)} aria-label='Category'>
             <option value='all'>All categories</option>
             {CATEGORIES.map(o => <option key={o.value} value={o.value}>{o.label}</option>)}
-          </Select>
-          <Select value={filters.season} onChange={e => set('season', e.target.value)} aria-label='Season'>
-            <option value='all'>Any season</option>
-            {SEASONS.filter(o => o.value !== 'all').map(o => <option key={o.value} value={o.value}>{o.label}</option>)}
           </Select>
           <Select value={filters.color} onChange={e => set('color', e.target.value)} aria-label='Color'>
             <option value='all'>Any color</option>
@@ -86,6 +83,7 @@ export default function Wardrobe() {
             <option value='name'>Name A to Z</option>
           </Select>
         </div>
+        <WeatherPicker label='Weather' value={filters.season} onChange={v => set('season', v)} anyValue='all' anyLabel='Any weather' />
         <div className='flex items-center justify-between text-sm text-muted'>
           <span>Showing {shown.length} of {items.length}</span>
           {filtersActive(filters) && (
