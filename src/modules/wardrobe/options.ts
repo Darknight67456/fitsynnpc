@@ -103,10 +103,11 @@ export const seasonText = (s?: string | null): string => seasonList(s).map(v => 
 export function toggleSeason(current: string, value: string): string {
   if (value === 'all') return 'all'
   let list = seasonList(current).includes('all') ? [...WEATHER_ORDER] : seasonList(current)
-  if (list.includes(value)) list = list.filter(v => v !== value)
-  else list = [...list, value]
+  if (list.includes(value)) {
+    if (list.length === 1) return list[0]                 // the only weather stays picked, so there is always one
+    list = list.filter(v => v !== value)
+  } else list = [...list, value]
   if (WEATHER_ORDER.every(w => list.includes(w))) return 'all'
-  if (list.length === 0) return 'all'
   return [...WEATHER_ORDER.filter(w => list.includes(w)), ...list.filter(w => !WEATHER_ORDER.includes(w))].join(',')
 }
 
