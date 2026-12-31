@@ -25,6 +25,11 @@ WEATHER_PROMPTS = {
 }
 
 
+def weather_list(weather):
+    """'hot,rainy' -> ['hot', 'rainy']. Anything that is not one of the three weathers (like 'all') is dropped."""
+    return [w.strip() for w in str(weather or '').split(',') if w.strip() in SEASON_NAMES]
+
+
 def _softmax(x, temp=0.02):
     z = (x - x.max()) / temp
     e = np.exp(z)
@@ -60,7 +65,8 @@ def score_items(items, text_vec, formality, weather):
             gap = min(abs(l - formality) for l in levels)       # the closest occasion the item suits
             s = f - 0.2 * gap                                   # being far from the right formality costs a lot
             seasons = [x.strip() for x in str(it.get('season') or 'all').split(',')]      # an item can suit two weathers
-            if weather in SEASON_NAMES and 'all' not in seasons and weather not in seasons:
+            wanted = weather_list(weather)
+            if wanted and 'all' not in seasons and not any(w in seasons for w in wanted):
                 s -= 0.3                                        # wrong weather
             scores[it['id']] = float(s)
     lo, hi = min(scores.values()), max(scores.values())
@@ -126,7 +132,7 @@ def build_outfits(items, scores, weather, outerwear='auto', accessories=(), top_
         return [], missing, []
 
     want_outer = outerwear == 'yes' or bool(must_cat.get('outerwear')) or \
-        (outerwear == 'auto' and weather in ('cool', 'rainy'))
+        (outerwear == 'auto' and any(w in ('cool', 'rainy') for w in weather_list(weather)))
     layer = []
     if want_outer:
         if by_cat.get('outerwear'):
@@ -187,8 +193,9 @@ def build_outfits(items, scores, weather, outerwear='auto', accessories=(), top_
 
 def template_reason(c, formality, weather):
     bits = [f"matches a {FORMALITY_NAMES.get(formality, 'casual')} event"]
-    if weather in SEASON_NAMES:
-        bits.append(f"suits {SEASON_NAMES[weather]} weather")
+    wanted = weather_list(weather)
+    if wanted:
+        bits.append('suits ' + ' or '.join(SEASON_NAMES[w] for w in wanted) + ' weather')
     if c['fresh'] > 0.5:
         bits.append('uses pieces you have rarely worn')
     return 'This outfit ' + ' and '.join(bits) + '.'
