@@ -119,7 +119,7 @@ export function garmentShapeFor(item: GarmentShapeItem): string | null {
       nameLower.includes('cardigan') ||
       nameLower.includes('long sleeve') ||
       (nameLower.includes('shirt') && !nameLower.includes('t-shirt')) ||
-      item.season === 'cool'
+      (item.season ?? '').split(',').includes('cool')
     if (isLongSleeveTop) return collar ? 'GarmentTopLongCollar' : 'GarmentTopLong'
 
     const isThreeQuarterBlouse =

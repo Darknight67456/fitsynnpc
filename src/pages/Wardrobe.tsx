@@ -4,7 +4,7 @@ import { supabase } from '../lib/supabase'
 import { useWardrobe } from '../modules/wardrobe/useWardrobe'
 import { COLOR_NAMES, colorName } from '../modules/wardrobe/colorFamily'
 import { applyFilters, filtersActive, NO_FILTERS, type Filters } from '../modules/wardrobe/wardrobeFilters'
-import { ACCESSORY_TYPES, ALL_PATTERNS, CATEGORIES, SEASONS, labelOf, occasionText, patternsInUse } from '../modules/wardrobe/options'
+import { ACCESSORY_TYPES, ALL_PATTERNS, CATEGORIES, SEASONS, labelOf, occasionText, patternsInUse, seasonText } from '../modules/wardrobe/options'
 import UploadForm from '../modules/wardrobe/UploadForm'
 import EditModal from '../modules/wardrobe/EditModal'
 import WearModal from '../modules/wardrobe/WearModal'
@@ -128,7 +128,7 @@ export default function Wardrobe() {
                   {colorName(item.color)}
                 </span>
                 <span className='rounded-full bg-ink/5 px-2 py-0.5'>{item.category === 'accessory' && item.subtype ? labelOf(ACCESSORY_TYPES, item.subtype) : labelOf(CATEGORIES, item.category)}</span>
-                <span className='rounded-full bg-ink/5 px-2 py-0.5'>{labelOf(SEASONS, item.season)}</span>
+                <span className='rounded-full bg-ink/5 px-2 py-0.5'>{seasonText(item.season)}</span>
                 <span className='rounded-full bg-ink/5 px-2 py-0.5'>{occasionText(item.formality_levels, item.formality)}</span>
               </div>
               <p className='text-xs text-muted'>
