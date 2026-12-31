@@ -205,7 +205,7 @@ export default function GarmentMesh({
     nameLower.includes('cardigan') ||
     nameLower.includes('long sleeve') ||
     (nameLower.includes('shirt') && !nameLower.includes('t-shirt')) ||
-    item.season === 'cool'
+    (item.season ?? '').split(',').includes('cool')
   const isLongSleeveTop = isKurungOrTunic || (sleeve !== null ? sleeve === 'long' : guessedLongSleeve)
 
   const isThreeQuarterBlouse =
