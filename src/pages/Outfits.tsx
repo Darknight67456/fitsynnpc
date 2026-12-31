@@ -110,7 +110,7 @@ export default function Outfits() {
           ))}
         </div>
         <div className='grid grid-cols-2 gap-3'>
-          <WeatherPicker label='Weather (optional)' value={weather} onChange={setWeather} anyValue='' anyLabel='Let the AI decide' />
+          <WeatherPicker label='Weather (optional)' value={weather} onChange={v => setWeather(v === 'all' ? '' : v)} anyValue='' anyLabel='Let the AI decide' />
           <Select label='Dress code (optional)' value={formality} onChange={e => setFormality(e.target.value)}>
             <option value=''>Let the AI decide</option>
             {FORMALITY.map(o => <option key={o.value} value={o.value}>{o.label}</option>)}

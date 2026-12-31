@@ -9,7 +9,10 @@ export default function WeatherPicker({ value, onChange, anyValue, anyLabel, lab
   const isAny = value === anyValue
   const chosen = isAny ? [] : seasonList(value)
   const lit = (w: string) => chosen.includes('all') || chosen.includes(w)
-  const tap = (w: string) => onChange(isAny ? w : toggleSeason(value, w))
+  const tap = (w: string) => {
+    const next = isAny ? w : toggleSeason(value, w)
+    onChange(next === 'all' ? anyValue : next)           // picking all three is the same as no choice
+  }
   const chip = (on: boolean) =>
     `rounded-full border px-3 py-1 text-sm transition ${
       on ? 'border-brand bg-brand/10 font-medium ring-1 ring-brand' : 'border-ink/20 bg-surface hover:bg-ink/5'}`
