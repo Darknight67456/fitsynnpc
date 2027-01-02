@@ -246,7 +246,7 @@ def test_04_fashn_timeout_auto_falls_back_to_catvton(monkeypatch: pytest.MonkeyP
     assert body["credits_used"] == 0
 
 
-# 5. Per-user daily cap (5/day) -> 6th FASHN request is refused with a clear message, 0 FASHN calls
+# 5. Per-user daily cap (15/day) -> 16th FASHN request is refused with a clear message, 0 FASHN calls
 def test_05_per_user_daily_cap_enforced(monkeypatch: pytest.MonkeyPatch):
     fashn_calls = 0
 
@@ -254,7 +254,7 @@ def test_05_per_user_daily_cap_enforced(monkeypatch: pytest.MonkeyPatch):
         nonlocal fashn_calls
         fashn_calls += 1
         return TryOnResult(
-            image_bytes=_make_png_bytes((fashn_calls * 30, 100, 120)),
+            image_bytes=_make_png_bytes((fashn_calls * 10, 100, 120)),
             provider="fashn_v1_6",
             model_name="tryon-v1.6",
             latency_ms=120,
@@ -264,12 +264,12 @@ def test_05_per_user_daily_cap_enforced(monkeypatch: pytest.MonkeyPatch):
 
     monkeypatch.setattr(tryon_service.fashn_provider, "run", ok_fashn)
 
-    for i in range(5):
+    for i in range(15):
         r = client.post(
             "/api/v1/tryon",
             headers=AUTH_A,
             json={
-                "person_image_base64": _make_data_uri((10 + i * 20, 40, 60)),
+                "person_image_base64": _make_data_uri((10 + i * 10, 40, 60)),
                 "garment_item_id": "w-tryon-blazer",
                 "provider": "fashn",
                 "seed": 100 + i,
@@ -279,10 +279,10 @@ def test_05_per_user_daily_cap_enforced(monkeypatch: pytest.MonkeyPatch):
         assert r.status_code == 200
         assert r.json()["provider"] == "fashn_v1_6"
 
-    assert fashn_calls == 5
+    assert fashn_calls == 15
 
-    # 6th distinct request must NOT call FASHN, and must not quietly switch to CatVTON
-    r6 = client.post(
+    # 16th distinct request must NOT call FASHN, and must not quietly switch to CatVTON
+    r16 = client.post(
         "/api/v1/tryon",
         headers=AUTH_A,
         json={
@@ -293,10 +293,25 @@ def test_05_per_user_daily_cap_enforced(monkeypatch: pytest.MonkeyPatch):
             "user_consent_fashn": True,
         },
     )
-    assert r6.status_code == 422
-    assert r6.json()["detail"]["code"] == "FashnUnavailable"
-    assert "per-user daily" in r6.json()["detail"]["message"].lower()
-    assert fashn_calls == 5
+    assert r16.status_code == 422
+    assert r16.json()["detail"]["code"] == "FashnUnavailable"
+    assert "per-user daily" in r16.json()["detail"]["message"].lower()
+    assert fashn_calls == 15
+
+
+# 5b. Without FASHN_DAILY_CAP on the server, all users together get 50 FASHN credits a day
+def test_05b_global_daily_cap_defaults_to_50(monkeypatch: pytest.MonkeyPatch):
+    monkeypatch.delenv("FASHN_DAILY_CAP")
+    guard = tryon_service.TryOnUsageGuard()
+
+    for i in range(49):
+        guard.record_fashn_credit(f"user-{i}")
+    assert guard.can_use_fashn("user-new") == (True, None)
+
+    guard.record_fashn_credit("user-49")
+    allowed, reason = guard.can_use_fashn("user-new")
+    assert allowed is False
+    assert reason == "Global daily FASHN limit reached (50/day)."
 
 
 # 6. SHA-256 deduplication cache hit returns stored image without calling FASHN twice

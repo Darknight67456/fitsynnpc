@@ -51,7 +51,7 @@ The ESP32-CAM device API (`/api/v1/iot/*`) was removed on 2026-12-03. The Webcam
 ### Try-On Cost, Privacy & Grounding Guarantees
 - **Garment & session verification:** `garment_item_id` is resolved strictly server-side from the caller's Supabase wardrobe (`clothing_items`) or FitSync's curated active catalog (`catalog_items WHERE is_active = true`). Inactive or unknown IDs return `404`. Cross-user `session_id` access returns `404`.
 - **PDPA privacy:** `user_consent_fashn` defaults to `false`; FASHN.ai is **never** called without explicit opt-in. Person and garment images are sent strictly as base64 data URIs with `return_base64=true` (no public user URLs). Outputs are stored privately under `tryon-results/{user_id}/{run_id}.png`.
-- **Credit protection:** Per-user cap `5/day`, global cap `FASHN_DAILY_CAP` (default `30/day`), SHA-256 deduplication cache (`0` credits on repeat), automatic fallback to CatVTON if credits `< 10` or FASHN times out, and bilingual EN/BM `PoseError` guidance (`0` credits).
+- **Credit protection:** Per-user cap `FASHN_USER_DAILY_CAP` (default `15/day`), global cap `FASHN_DAILY_CAP` (default `50/day`), SHA-256 deduplication cache (`0` credits on repeat), automatic fallback to CatVTON if credits `< 10` or FASHN times out, and bilingual EN/BM `PoseError` guidance (`0` credits).
 
 ---
 

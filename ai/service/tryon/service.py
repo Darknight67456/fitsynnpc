@@ -1,7 +1,7 @@
 """Dual-Engine Virtual Try-On orchestrator (CatVTON on RunPod + FASHN.ai tryon-v1.6).
 
 Strict cost, privacy & grounding controls:
-1. Per-user daily FASHN cap: FASHN_USER_DAILY_CAP (default 5/day); global cap: FASHN_DAILY_CAP (default 30/day).
+1. Per-user daily FASHN cap: FASHN_USER_DAILY_CAP (default 15/day); global cap: FASHN_DAILY_CAP (default 50/day).
 2. SHA-256 deduplication cache (`person_img + garment_img + category + mode + seed`) returns
    stored output at 0 credits.
 3. Separate PDPA consent (`user_consent_fashn=False` default): FASHN is NEVER called without consent.
@@ -39,7 +39,8 @@ from .providers.fashn import FashnTryOnProvider, check_fashn_credits, provider_i
 
 logger = logging.getLogger("fitsync.tryon")
 
-USER_DAILY_FASHN_CAP = 5
+USER_DAILY_FASHN_CAP = 15
+GLOBAL_DAILY_FASHN_CAP = 50
 MIN_CREDITS_FOR_AUTO = 10
 
 
@@ -108,9 +109,9 @@ class TryOnUsageGuard:
 
     def global_cap(self) -> int:
         try:
-            return max(0, int(os.getenv("FASHN_DAILY_CAP", "30")))
+            return max(0, int(os.getenv("FASHN_DAILY_CAP", str(GLOBAL_DAILY_FASHN_CAP))))
         except ValueError:
-            return 30
+            return GLOBAL_DAILY_FASHN_CAP
 
     def can_use_fashn(self, user_id: str) -> tuple[bool, str | None]:
         with self._lock:
